@@ -22,7 +22,7 @@ namespace QingLan.EditorTools
     static readonly float[,] spots={
         {-2.844f,.934f,2.466f,2.016f},{4.92f,-24.56f,-1.44f,1.68f},{10.82f,-16.71f,-1.67f,1.591f},{4.86f,-5.07f,-1.93f,1.333f},
         {-.69f,-8.97f,1.68f,1.39f},{-12.72f,-16.431f,1.29f,1.56f},{2.784f,-13.6f,-1.67f,1.23f},{-5.583f,-25.91f,1.544f,1.426f}};
-    static bool IsMine {get{return File.Exists("QingLan.project");}}
+    static bool IsMine {get{return File.Exists("yiganbaohu.project");}}
     [InitializeOnLoadMethod]
     static void Install(){
         if(IsMine && !Application.isBatchMode && !File.Exists(SceneFile))

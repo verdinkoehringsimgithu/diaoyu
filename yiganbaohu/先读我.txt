@@ -1,9 +1,9 @@
-﻿青岚湖 · 晴日篇 ｜ Unity 可编辑工程
+﻿一竿爆护 · 青岚湖晴日篇 ｜ Unity 可编辑工程
 ================================
 
 一、打开工程
-1. 完整解压到可写的短路径，例如 D:\Games\QingLan。确认这一层能看到 Assets、Packages、ProjectSettings 和 QingLan.project。
-2. Windows 可双击 Open-QingLan.cmd。它只查找 Program Files 下 Unity Hub 默认安装位置的编辑器，传入这个工程的路径。优先顺序为 2021.3、2022.3、6000、2023、其他 2022。它不下载安装软件，也不改系统设置。
+1. 完整解压到可写的短路径，例如 D:\Games\yiganbaohu。确认这一层能看到 Assets、Packages、ProjectSettings 和 yiganbaohu.project。
+2. Windows 可双击 Open-yiganbaohu.cmd。它只查找 Program Files 下 Unity Hub 默认安装位置的编辑器，传入这个工程的路径。优先顺序为 2021.3、2022.3、6000、2023、其他 2022。它不下载安装软件，也不改系统设置。
 3. 也可以直接在 Unity Hub 的 Projects 页面点 Add / Add project from disk（从磁盘添加），选择上面那一层，不要只选择 Assets。适合自定义安装路径或希望指定编辑器版本的情况。
 4. 使用 Built-in Render Pipeline。工程以 2021.3.45f1 为基线，优先选已安装的 2021.3 LTS 或 2022.3 LTS。Unity 6 可以打开副本并按提示升级，尚未在各版本编辑器内运行验证。若需要登录或激活，按 Unity Hub 提示完成。
 5. 首次导入会编译脚本并生成网格、材质、预制体和场景。等右下角导入进度结束。当前场景若有改动，自动生成会跳过。界面空白时请点 Tools > 青岚湖 > 打开或生成场景。生成后的文件是 Assets/QingLan/Scenes/MoonLake.unity。以后可以直接双击场景文件，原有编辑会保留。
