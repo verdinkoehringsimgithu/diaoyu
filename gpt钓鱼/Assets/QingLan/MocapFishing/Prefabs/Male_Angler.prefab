@@ -2877,7 +2877,6 @@ GameObject:
   m_Component:
   - component: {fileID: 7787763557805153457}
   - component: {fileID: 6182740016440402021}
-  - component: {fileID: 7199661224556617125}
   m_Layer: 0
   m_Name: Male_Angler
   m_TagString: Untagged
@@ -2924,20 +2923,6 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
---- !u!114 &7199661224556617125
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2515208087857036513}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: efbffd1e73a0235449710277e6c439e1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  gender: 0
-  presetIndex: 0
 --- !u!1 &2524275750878927773
 GameObject:
   m_ObjectHideFlags: 0

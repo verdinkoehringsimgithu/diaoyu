@@ -1,5 +1,4 @@
 ﻿using UnityEngine;
-using QingLan.Mocap;
 
 namespace QingLan
 {
@@ -29,7 +28,6 @@ namespace QingLan
         Vector3 start, scale;
         Quaternion turn, pitch, nod, torsoBase, legsBase, leftArmBase, rightArmBase, reelPartBase;
         LineRenderer line;
-        MocapFishingDriver mocapDriver;
 
         float stateStartTime = -5f;
         float reelSpinAngle;
@@ -67,7 +65,6 @@ namespace QingLan
             leftArm = Find(transform, "part_15");
             rightArm = Find(transform, "part_17");
             reelPart = Find(transform, "part_09");
-            mocapDriver = GetComponentInChildren<MocapFishingDriver>(true);
 
             if (rig != null)
             {
@@ -119,8 +116,6 @@ namespace QingLan
             stateStartTime = Time.time + delay;
             castOriginWorld = tip != null ? tip.position : transform.position + Vector3.up * 1.6f;
             splashPending = true;
-            if (mocapDriver != null)
-                mocapDriver.TriggerCast();
         }
 
         public bool AdvanceFishingLifecycle(float deltaProgress, bool isFastBoost, out Vector3 splashWorldPos)
@@ -164,7 +159,6 @@ namespace QingLan
             {
                 state = ActionState.Fighting;
                 stateStartTime = now;
-                if (mocapDriver != null) mocapDriver.TriggerBiteFight();
             }
             else if (progress >= BiteStartProgress && progress < FightStartProgress && state == ActionState.Waiting)
             {
@@ -186,8 +180,6 @@ namespace QingLan
             lastCatchWasBig = isBigFish;
             state = ActionState.Landing;
             stateStartTime = Time.time;
-            if (mocapDriver != null)
-                mocapDriver.TriggerStrike();
         }
 
         public void Pose(float t, int id, bool giant, float spin, float jet, float bang)

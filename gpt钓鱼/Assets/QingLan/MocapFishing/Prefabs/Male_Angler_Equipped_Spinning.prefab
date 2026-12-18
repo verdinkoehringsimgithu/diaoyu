@@ -477,31 +477,6 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 2515208087857036513, guid: 7b5d78c3d7c40ff4080f4d85b7074ab9, type: 3}
   m_PrefabInstance: {fileID: 3179794594792634410}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &9092386059582107545
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1064879451943863499}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d53c8bae2eed31743915b60133cef631, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  animator: {fileID: 8785791833660168271}
-  spinningRod: {fileID: 1784958425783808408}
-  poleRod: {fileID: 8425933580556865810}
-  bobberTarget: {fileID: 6333615943936647787}
-  rodStyle: 0
-  castVariant: 0
-  autoCycleDemo: 1
-  enableKeyboardControl: 1
-  castDistance: 8.5
-  waterLevelY: 0
-  phase: 0
-  fightProgress: 0
-  fishBiting: 0
 --- !u!4 &4626137896064591003 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7787763557805153457, guid: 7b5d78c3d7c40ff4080f4d85b7074ab9, type: 3}
@@ -586,17 +561,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2810151242699286946, guid: 2bab4387f5140b3438ea4d8ef6126c15, type: 3}
   m_PrefabInstance: {fileID: 3232104526738161480}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1784958425783808408 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 3755949082796347088, guid: 2bab4387f5140b3438ea4d8ef6126c15, type: 3}
-  m_PrefabInstance: {fileID: 3232104526738161480}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e68b4f83a48cf6442962e68cd929b6bb, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1001 &8832035427446691133
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -670,14 +634,3 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4919956362385783775, guid: d2fc2b3effe03014baad05ab2c57d7c0, type: 3}
   m_PrefabInstance: {fileID: 8832035427446691133}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &8425933580556865810 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 1044655479403349039, guid: d2fc2b3effe03014baad05ab2c57d7c0, type: 3}
-  m_PrefabInstance: {fileID: 8832035427446691133}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e68b4f83a48cf6442962e68cd929b6bb, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 

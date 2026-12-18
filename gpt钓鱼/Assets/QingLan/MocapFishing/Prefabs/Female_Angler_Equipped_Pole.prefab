@@ -482,31 +482,6 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 679137042038805834, guid: bfbd6154832979d4da8cd3dbbc239870, type: 3}
   m_PrefabInstance: {fileID: 2311050611854522904}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &5957342855996269621
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2989906109105565522}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d53c8bae2eed31743915b60133cef631, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  animator: {fileID: 1916255620953862683}
-  spinningRod: {fileID: 7023547851486006472}
-  poleRod: {fileID: 4509324302004693824}
-  bobberTarget: {fileID: 8394204745898413586}
-  rodStyle: 1
-  castVariant: 0
-  autoCycleDemo: 1
-  enableKeyboardControl: 1
-  castDistance: 8.5
-  waterLevelY: 0
-  phase: 0
-  fightProgress: 0
-  fishBiting: 0
 --- !u!4 &3297524134904001494 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 995762757254203854, guid: bfbd6154832979d4da8cd3dbbc239870, type: 3}
@@ -581,17 +556,6 @@ PrefabInstance:
       addedObject: {fileID: 6467871450979193804}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: d2fc2b3effe03014baad05ab2c57d7c0, type: 3}
---- !u!114 &4509324302004693824 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 1044655479403349039, guid: d2fc2b3effe03014baad05ab2c57d7c0, type: 3}
-  m_PrefabInstance: {fileID: 3524922197259202415}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e68b4f83a48cf6442962e68cd929b6bb, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!4 &8407156377279747248 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4919956362385783775, guid: d2fc2b3effe03014baad05ab2c57d7c0, type: 3}
@@ -665,17 +629,6 @@ PrefabInstance:
       addedObject: {fileID: 3179900303175741009}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 2bab4387f5140b3438ea4d8ef6126c15, type: 3}
---- !u!114 &7023547851486006472 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 3755949082796347088, guid: 2bab4387f5140b3438ea4d8ef6126c15, type: 3}
-  m_PrefabInstance: {fileID: 6154002059311956504}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e68b4f83a48cf6442962e68cd929b6bb, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!4 &8329620739279383482 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2810151242699286946, guid: 2bab4387f5140b3438ea4d8ef6126c15, type: 3}

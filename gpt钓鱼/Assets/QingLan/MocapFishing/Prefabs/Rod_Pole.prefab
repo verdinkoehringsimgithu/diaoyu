@@ -201,7 +201,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4919956362385783775}
-  - component: {fileID: 1044655479403349039}
   m_Layer: 0
   m_Name: Rod_Pole
   m_TagString: Untagged
@@ -227,54 +226,6 @@ Transform:
   - {fileID: 6244177744684968801}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1044655479403349039
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1068279724155628285}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e68b4f83a48cf6442962e68cd929b6bb, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  joints:
-  - {fileID: 8843082037966002145}
-  - {fileID: 4744597291597873948}
-  - {fileID: 5544458171588810229}
-  - {fileID: 2366272492238288409}
-  - {fileID: 325745928862278213}
-  - {fileID: 7675135045663311415}
-  - {fileID: 3831576100571832005}
-  - {fileID: 5789682990766385465}
-  - {fileID: 1275658086428976875}
-  - {fileID: 1679899925521501035}
-  - {fileID: 6772720141746725010}
-  - {fileID: 2096389183434246938}
-  - {fileID: 2148543946550929646}
-  - {fileID: 3340706851783254675}
-  - {fileID: 3423806412039399187}
-  - {fileID: 4264214228827457782}
-  - {fileID: 6468138512575150211}
-  - {fileID: 633836673569563170}
-  - {fileID: 1209274034930008026}
-  - {fileID: 4059305086327816519}
-  - {fileID: 2210957660157695852}
-  lineGuides:
-  - {fileID: 2867091645980851402}
-  tipNode: {fileID: 2210957660157695852}
-  reelHandle: {fileID: 0}
-  reelBail: {fileID: 0}
-  reelLineOrigin: {fileID: 0}
-  bendAmount: 0.08
-  maxPerJointAngle: 4.2
-  reelCrankSpeed: 0
-  bailOpen: 0
-  lineTarget: {fileID: 0}
-  lineSlack: 0.35
-  lineRenderer: {fileID: 0}
-  externalLineSegments: 14
 --- !u!1 &1257414644358706992
 GameObject:
   m_ObjectHideFlags: 0
