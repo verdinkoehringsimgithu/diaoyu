@@ -1,8 +1,8 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
 chcp 65001 >nul
-title QingLan - Unity
-if not exist "%~dp0QingLan.project" goto incomplete
+title yiganbaohu - Unity
+if not exist "%~dp0yiganbaohu.project" goto incomplete
 if not exist "%~dp0Assets\QingLan\Editor\LakeSetup.cs" goto incomplete
 if not exist "%~dp0ProjectSettings\ProjectVersion.txt" goto incomplete
 set "QLUE="

@@ -247,7 +247,9 @@ namespace QingLan {
                 :new Rect(w-menuWidth-10,narrow?h-60-boardHeight:(h-boardHeight)/2,menuWidth,boardHeight);
             crew=new Rect(10,narrow?h-270:h-287,narrow?Min(244,w-menuWidth-28):249,210);
             if(controls){
-                Text(new Rect(9,4,narrow?189:270,48),"钓鱼别捣蛋",narrow?31:42,ivory,lake.brush);
+                const string gameTitle="一竿爆护";
+                Text(new Rect(10,6,narrow?189:270,48),gameTitle,narrow?31:42,new Color(.02f,.12f,.22f,.85f),lake.brush);
+                Text(new Rect(9,4,narrow?189:270,48),gameTitle,narrow?31:42,ivory,lake.brush);
                 if(Click(new Rect(w-222,12,124,34),lake.Touring?"停止连播":"礼物连播  0"))lake.Tour();
             }
             if(!end&&Click(new Rect(w-91,12,81,34),lake.hidePanel?"显示 H":"隐藏 H"))lake.hidePanel=!lake.hidePanel;
