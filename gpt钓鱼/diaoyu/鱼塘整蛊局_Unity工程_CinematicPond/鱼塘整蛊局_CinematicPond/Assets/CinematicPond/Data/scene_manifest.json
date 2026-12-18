@@ -1,0 +1,8348 @@
+{
+ "project": "鱼塘整蛊局 · 暮色山塘（Cinematic Pond）",
+ "exporter": "three.js GLTFExporter → Unity (glTFast)",
+ "coordinateSystem": "glTF: 右手系 / Y-up / 单位=米；Unity 导入后由 glTFast 自动转为左手系 Y-up",
+ "reference": {
+  "pondRadius": 9.44,
+  "bankOuterRadius": 9.86,
+  "waterY": 0,
+  "dockY": 0.42,
+  "streamerPos": [
+   0,
+   0.62,
+   -4
+  ],
+  "bobberBase": [
+   0.42,
+   0.08,
+   1.15
+  ],
+  "cameraPresets": {
+        "third_person_portrait": { "pos": [0.0, 12.50, -20.50], "lookAt": [0.0, 0.32, 0.80], "fov": 66 },
+        "third_person_landscape": { "pos": [0.0, 10.60, -17.20], "lookAt": [0.0, 0.25, 0.80], "fov": 46 },
+        "first_person": { "pos": [0.0, 2.46, -3.70], "lookAt": [0.06, 0.56, 2.50], "fov": 60 }
+      },
+  "viewerSpots": [
+   { "angle": -0.7679, "radius": 11.30, "y": 0.17 },
+   { "angle": -0.5760, "radius": 12.50, "y": 0.17 },
+   { "angle": -0.3840, "radius": 11.30, "y": 0.17 },
+   { "angle": -0.1920, "radius": 11.30, "y": 0.17 },
+   { "angle": 0.0000, "radius": 11.30, "y": 0.17 },
+   { "angle": 0.1920, "radius": 11.30, "y": 0.17 },
+   { "angle": 0.3840, "radius": 11.30, "y": 0.17 },
+   { "angle": 0.5760, "radius": 12.38, "y": 0.17 },
+   { "angle": 0.7679, "radius": 11.30, "y": 0.17 }
+  ],
+  "lighting": {
+   "hemi": {
+    "sky": "#93a8e8",
+    "ground": "#3a4054",
+    "intensity": 1.05
+   },
+   "sun": {
+    "color": "#ffb878",
+    "intensity": 2.6,
+    "position": [
+     10,
+     9.5,
+     -14
+    ],
+    "shadow": true
+   },
+   "rim": {
+    "color": "#7fa8ff",
+    "intensity": 1.4,
+    "position": [
+     -8,
+     7,
+     14
+    ]
+   },
+   "fill": {
+    "color": "#ffc090",
+    "intensity": 1.6,
+    "position": [
+     5.5,
+     5.2,
+     14
+    ]
+   },
+   "fog": {
+    "color": "#2a3258",
+    "density": 0.0075
+   }
+  },
+  "skyDome": {
+   "texture": "sky_dusk.jpg",
+   "rotationY": -2.356194490192345,
+   "intensity": 1.18,
+   "tint": [
+    0.94,
+    0.88,
+    0.92
+   ],
+   "vShift": 0.04
+  },
+  "water": {
+   "shader": "PondWaterShader",
+   "deep": "#03111b",
+   "shallow": "#0c3540",
+   "opacity": 0.9,
+   "distort": 0.4,
+   "foamEdge": [
+    8.95,
+    9.42
+   ],
+   "sunColor": "#ffc490"
+  },
+  "post": {
+   "bloomStrength": 0.36,
+   "bloomRadius": 0.72,
+   "bloomThreshold": 0.9,
+   "exposure": 1.18,
+   "contrast": 1.06,
+   "saturation": 1.12,
+   "vignette": 0.42,
+   "grain": 0.012,
+   "chromaticAberration": 0.003
+  }
+ },
+ "textures": [
+  {
+   "texKey": "woodA",
+   "file": "wood_albedo.jpg"
+  },
+  {
+   "texKey": "woodN",
+   "file": "wood_normal.jpg"
+  },
+  {
+   "texKey": "woodR",
+   "file": "wood_rough.jpg"
+  },
+  {
+   "texKey": "stoneA",
+   "file": "stone_albedo.jpg"
+  },
+  {
+   "texKey": "stoneN",
+   "file": "stone_normal.jpg"
+  },
+  {
+   "texKey": "stoneR",
+   "file": "stone_rough.jpg"
+  },
+  {
+   "texKey": "rockA",
+   "file": "rock_albedo.jpg"
+  },
+  {
+   "texKey": "rockN",
+   "file": "rock_normal.jpg"
+  },
+  {
+   "texKey": "groundA",
+   "file": "ground_albedo.jpg"
+  },
+  {
+   "texKey": "groundN",
+   "file": "ground_normal.jpg"
+  },
+  {
+   "texKey": "strawA",
+   "file": "straw_albedo.jpg"
+  },
+  {
+   "texKey": "strawN",
+   "file": "straw_normal.jpg"
+  },
+  {
+   "texKey": "clothA",
+   "file": "cloth_albedo.jpg"
+  },
+  {
+   "texKey": "clothN",
+   "file": "cloth_normal.jpg"
+  },
+  {
+   "texKey": "skinA",
+   "file": "skin_albedo.jpg"
+  },
+  {
+   "texKey": "skinN",
+   "file": "skin_normal.jpg"
+  },
+  {
+   "texKey": "skinR",
+   "file": "skin_rough.jpg"
+  },
+  {
+   "texKey": "faceE",
+   "file": "face_elder.jpg"
+  },
+  {
+   "texKey": "faceY",
+   "file": "face_youth.jpg"
+  },
+  {
+   "texKey": "paper",
+   "file": "lantern_paper.jpg"
+  },
+  {
+   "texKey": "waterA",
+   "file": "water_normal_a.png"
+  },
+  {
+   "texKey": "waterB",
+   "file": "water_normal_b.png"
+  },
+  {
+   "texKey": "caustics",
+   "file": "caustics.png"
+  }
+ ],
+ "fx": [
+  {
+   "id": "wand",
+   "nodes": [
+    "FX_Wand"
+   ],
+   "meshes": 7,
+   "tris": 1180,
+   "dur": 4400
+  },
+  {
+   "id": "pill",
+   "nodes": [
+    "FX_Pill"
+   ],
+   "meshes": 6,
+   "tris": 2208,
+   "dur": 4700
+  },
+  {
+   "id": "mirror",
+   "nodes": [
+    "FX_Mirror"
+   ],
+   "meshes": 20,
+   "tris": 2392,
+   "dur": 5200
+  },
+  {
+   "id": "donut",
+   "nodes": [
+    "FX_Donut",
+    "FX_Donut",
+    "FX_Donut",
+    "FX_Donut",
+    "FX_Donut",
+    "FX_Donut"
+   ],
+   "meshes": 132,
+   "tris": 26352,
+   "dur": 4900
+  },
+  {
+   "id": "battery",
+   "nodes": [
+    "FX_Battery"
+   ],
+   "meshes": 14,
+   "tris": 2628,
+   "dur": 4600
+  },
+  {
+   "id": "heart",
+   "nodes": [
+    "FX_HeartBomb"
+   ],
+   "meshes": 4,
+   "tris": 2288,
+   "dur": 5400
+  },
+  {
+   "id": "mic",
+   "nodes": [
+    "FX_Mic"
+   ],
+   "meshes": 13,
+   "tris": 3688,
+   "dur": 6100
+  },
+  {
+   "id": "airdrop",
+   "nodes": [
+    "FX_AirdropCrate",
+    "FX_GoldenKoi"
+   ],
+   "meshes": 25,
+   "tris": 8782,
+   "dur": 6600
+  },
+  {
+   "id": "jet",
+   "nodes": [
+    "FX_JetFlame"
+   ],
+   "meshes": 4,
+   "tris": 36,
+   "dur": 7600
+  }
+ ],
+ "files": [
+  {
+   "name": "World_DuskPond.glb",
+   "bytes": 11355088
+  },
+  {
+   "name": "Characters_Viewers.glb",
+   "bytes": 4108600
+  },
+  {
+   "name": "FX_wand.glb",
+   "bytes": 49468
+  },
+  {
+   "name": "FX_pill.glb",
+   "bytes": 68088
+  },
+  {
+   "name": "FX_mirror.glb",
+   "bytes": 95592
+  },
+  {
+   "name": "FX_donut.glb",
+   "bytes": 835836
+  },
+  {
+   "name": "FX_battery.glb",
+   "bytes": 98616
+  },
+  {
+   "name": "FX_heart.glb",
+   "bytes": 109472
+  },
+  {
+   "name": "FX_mic.glb",
+   "bytes": 113288
+  },
+  {
+   "name": "FX_airdrop.glb",
+   "bytes": 268404
+  },
+  {
+   "name": "FX_jet.glb",
+   "bytes": 8372
+  }
+ ],
+ "stats": {
+  "meshes": 1183,
+  "triangles": 329880,
+  "materials": 381,
+  "skipped": 0
+ },
+ "materials": [
+  {
+   "name": "M_ground_11303a",
+   "kind": "standard",
+   "base": "ground",
+   "color": "#11303a",
+   "metalness": 0,
+   "roughness": 0.95,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "ground_albedo.jpg",
+    "normal": "ground_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Glow_3fb4b2_Add",
+   "kind": "basic",
+   "base": "Glow",
+   "color": "#3fb4b2",
+   "metalness": 0,
+   "roughness": 0.8,
+   "emissive": "#000000",
+   "emissiveIntensity": 0,
+   "opacity": 0.16,
+   "transparent": true,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "additive",
+   "maps": {
+    "albedo": "caustics.png",
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_stone_404a5f",
+   "kind": "standard",
+   "base": "stone",
+   "color": "#404a5f",
+   "metalness": 0,
+   "roughness": 0.92,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "double",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "stone_albedo.jpg",
+    "normal": "stone_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_stone_303c52",
+   "kind": "standard",
+   "base": "stone",
+   "color": "#303c52",
+   "metalness": 0,
+   "roughness": 0.9,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "stone_albedo.jpg",
+    "normal": "stone_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_ground_14231f",
+   "kind": "standard",
+   "base": "ground",
+   "color": "#14231f",
+   "metalness": 0,
+   "roughness": 0.96,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "ground_albedo.jpg",
+    "normal": "ground_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_0d1e30",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#0d1e30",
+   "metalness": 0.4,
+   "roughness": 0.68,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_132724",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#132724",
+   "metalness": 0,
+   "roughness": 0.96,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_1a332c",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#1a332c",
+   "metalness": 0,
+   "roughness": 0.95,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_0f1f1d",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#0f1f1d",
+   "metalness": 0,
+   "roughness": 0.96,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_rock_5d6476",
+   "kind": "standard",
+   "base": "rock",
+   "color": "#5d6476",
+   "metalness": 0,
+   "roughness": 0.9,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "rock_albedo.jpg",
+    "normal": "rock_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_wood_a39a90",
+   "kind": "standard",
+   "base": "wood",
+   "color": "#a39a90",
+   "metalness": 0,
+   "roughness": 0.86,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "wood_albedo.jpg",
+    "normal": "wood_normal.jpg",
+    "roughness": "wood_rough.jpg",
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_wood_655d55",
+   "kind": "standard",
+   "base": "wood",
+   "color": "#655d55",
+   "metalness": 0,
+   "roughness": 0.9,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "wood_albedo.jpg",
+    "normal": "wood_normal.jpg",
+    "roughness": "wood_rough.jpg",
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_straw_c9b089",
+   "kind": "standard",
+   "base": "straw",
+   "color": "#c9b089",
+   "metalness": 0,
+   "roughness": 0.9,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "straw_albedo.jpg",
+    "normal": "straw_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_2a2018",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#2a2018",
+   "metalness": 0,
+   "roughness": 0.9,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_paper_fff2dc_Eff9a45",
+   "kind": "standard",
+   "base": "paper",
+   "color": "#fff2dc",
+   "metalness": 0,
+   "roughness": 0.85,
+   "emissive": "#ff9a45",
+   "emissiveIntensity": 1.7,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "lantern_paper.jpg",
+    "normal": null,
+    "roughness": null,
+    "emissive": "lantern_paper.jpg"
+   }
+  },
+  {
+   "name": "M_Flat_241a14",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#241a14",
+   "metalness": 0.3,
+   "roughness": 0.7,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_241a14_2",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#241a14",
+   "metalness": 0.3,
+   "roughness": 0.7,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_c23b2e_E5a120c",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#c23b2e",
+   "metalness": 0,
+   "roughness": 0.8,
+   "emissive": "#5a120c",
+   "emissiveIntensity": 0.5,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_straw_b99c6c",
+   "kind": "standard",
+   "base": "straw",
+   "color": "#b99c6c",
+   "metalness": 0,
+   "roughness": 0.9,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "double",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "straw_albedo.jpg",
+    "normal": "straw_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_5a4630",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#5a4630",
+   "metalness": 0,
+   "roughness": 0.9,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_straw_8a6c46",
+   "kind": "standard",
+   "base": "straw",
+   "color": "#8a6c46",
+   "metalness": 0,
+   "roughness": 0.85,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "straw_albedo.jpg",
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_wood_a8977f",
+   "kind": "standard",
+   "base": "wood",
+   "color": "#a8977f",
+   "metalness": 0,
+   "roughness": 0.85,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "double",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "wood_albedo.jpg",
+    "normal": "wood_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_16323a",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#16323a",
+   "metalness": 0,
+   "roughness": 0.4,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Metal_3c3a38",
+   "kind": "standard",
+   "base": "Metal",
+   "color": "#3c3a38",
+   "metalness": 0.7,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Metal_3c3a38_2",
+   "kind": "standard",
+   "base": "Metal",
+   "color": "#3c3a38",
+   "metalness": 0.7,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_stone_9aa0b2",
+   "kind": "standard",
+   "base": "stone",
+   "color": "#9aa0b2",
+   "metalness": 0,
+   "roughness": 0.9,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "stone_albedo.jpg",
+    "normal": "stone_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_stone_6f7687",
+   "kind": "standard",
+   "base": "stone",
+   "color": "#6f7687",
+   "metalness": 0,
+   "roughness": 0.88,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "stone_albedo.jpg",
+    "normal": "stone_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_stone_3f4452",
+   "kind": "standard",
+   "base": "stone",
+   "color": "#3f4452",
+   "metalness": 0,
+   "roughness": 0.9,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "stone_albedo.jpg",
+    "normal": "stone_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_paper_fff1d8_Eff9c4a",
+   "kind": "standard",
+   "base": "paper",
+   "color": "#fff1d8",
+   "metalness": 0,
+   "roughness": 0.8,
+   "emissive": "#ff9c4a",
+   "emissiveIntensity": 2.1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "lantern_paper.jpg",
+    "normal": null,
+    "roughness": null,
+    "emissive": "lantern_paper.jpg"
+   }
+  },
+  {
+   "name": "M_stone_6f7687_2",
+   "kind": "standard",
+   "base": "stone",
+   "color": "#6f7687",
+   "metalness": 0,
+   "roughness": 0.88,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "stone_albedo.jpg",
+    "normal": "stone_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_stone_3f4452_2",
+   "kind": "standard",
+   "base": "stone",
+   "color": "#3f4452",
+   "metalness": 0,
+   "roughness": 0.9,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "stone_albedo.jpg",
+    "normal": "stone_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_paper_fff1d8_Eff9c4a_2",
+   "kind": "standard",
+   "base": "paper",
+   "color": "#fff1d8",
+   "metalness": 0,
+   "roughness": 0.8,
+   "emissive": "#ff9c4a",
+   "emissiveIntensity": 2.1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "lantern_paper.jpg",
+    "normal": null,
+    "roughness": null,
+    "emissive": "lantern_paper.jpg"
+   }
+  },
+  {
+   "name": "M_stone_6f7687_3",
+   "kind": "standard",
+   "base": "stone",
+   "color": "#6f7687",
+   "metalness": 0,
+   "roughness": 0.88,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "stone_albedo.jpg",
+    "normal": "stone_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_stone_3f4452_3",
+   "kind": "standard",
+   "base": "stone",
+   "color": "#3f4452",
+   "metalness": 0,
+   "roughness": 0.9,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "stone_albedo.jpg",
+    "normal": "stone_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_paper_fff1d8_Eff9c4a_3",
+   "kind": "standard",
+   "base": "paper",
+   "color": "#fff1d8",
+   "metalness": 0,
+   "roughness": 0.8,
+   "emissive": "#ff9c4a",
+   "emissiveIntensity": 2.1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "lantern_paper.jpg",
+    "normal": null,
+    "roughness": null,
+    "emissive": "lantern_paper.jpg"
+   }
+  },
+  {
+   "name": "M_stone_6f7687_4",
+   "kind": "standard",
+   "base": "stone",
+   "color": "#6f7687",
+   "metalness": 0,
+   "roughness": 0.88,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "stone_albedo.jpg",
+    "normal": "stone_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_stone_3f4452_4",
+   "kind": "standard",
+   "base": "stone",
+   "color": "#3f4452",
+   "metalness": 0,
+   "roughness": 0.9,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "stone_albedo.jpg",
+    "normal": "stone_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_paper_fff1d8_Eff9c4a_4",
+   "kind": "standard",
+   "base": "paper",
+   "color": "#fff1d8",
+   "metalness": 0,
+   "roughness": 0.8,
+   "emissive": "#ff9c4a",
+   "emissiveIntensity": 2.1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "lantern_paper.jpg",
+    "normal": null,
+    "roughness": null,
+    "emissive": "lantern_paper.jpg"
+   }
+  },
+  {
+   "name": "M_stone_6f7687_5",
+   "kind": "standard",
+   "base": "stone",
+   "color": "#6f7687",
+   "metalness": 0,
+   "roughness": 0.88,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "stone_albedo.jpg",
+    "normal": "stone_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_stone_3f4452_5",
+   "kind": "standard",
+   "base": "stone",
+   "color": "#3f4452",
+   "metalness": 0,
+   "roughness": 0.9,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "stone_albedo.jpg",
+    "normal": "stone_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_paper_fff1d8_Eff9c4a_5",
+   "kind": "standard",
+   "base": "paper",
+   "color": "#fff1d8",
+   "metalness": 0,
+   "roughness": 0.8,
+   "emissive": "#ff9c4a",
+   "emissiveIntensity": 2.1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "lantern_paper.jpg",
+    "normal": null,
+    "roughness": null,
+    "emissive": "lantern_paper.jpg"
+   }
+  },
+  {
+   "name": "M_wood_4d453c",
+   "kind": "standard",
+   "base": "wood",
+   "color": "#4d453c",
+   "metalness": 0,
+   "roughness": 0.94,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "wood_albedo.jpg",
+    "normal": "wood_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_1b342f",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#1b342f",
+   "metalness": 0,
+   "roughness": 0.95,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_102120",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#102120",
+   "metalness": 0,
+   "roughness": 0.96,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_14282a",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#14282a",
+   "metalness": 0,
+   "roughness": 0.96,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Reed_ffffff",
+   "kind": "standard",
+   "base": "Reed",
+   "color": "#ffffff",
+   "metalness": 0,
+   "roughness": 0.86,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "double",
+   "vertexColors": true,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_5f6c38",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#5f6c38",
+   "metalness": 0,
+   "roughness": 0.85,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "double",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_5b3a24",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#5b3a24",
+   "metalness": 0,
+   "roughness": 0.95,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_2f6a4a",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#2f6a4a",
+   "metalness": 0,
+   "roughness": 0.42,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "double",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e3aebd_E421a24",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e3aebd",
+   "metalness": 0,
+   "roughness": 0.58,
+   "emissive": "#421a24",
+   "emissiveIntensity": 0.26,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_f0d2d8_E421a24",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#f0d2d8",
+   "metalness": 0,
+   "roughness": 0.58,
+   "emissive": "#421a24",
+   "emissiveIntensity": 0.18,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e9c56b_E7a5210",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e9c56b",
+   "metalness": 0,
+   "roughness": 0.6,
+   "emissive": "#7a5210",
+   "emissiveIntensity": 0.35,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_255640",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#255640",
+   "metalness": 0,
+   "roughness": 0.46,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "double",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e9c56b_E7a5210_2",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e9c56b",
+   "metalness": 0,
+   "roughness": 0.6,
+   "emissive": "#7a5210",
+   "emissiveIntensity": 0.35,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e9c56b_E7a5210_3",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e9c56b",
+   "metalness": 0,
+   "roughness": 0.6,
+   "emissive": "#7a5210",
+   "emissiveIntensity": 0.35,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e9c56b_E7a5210_4",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e9c56b",
+   "metalness": 0,
+   "roughness": 0.6,
+   "emissive": "#7a5210",
+   "emissiveIntensity": 0.35,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_d99aac_E34141c",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#d99aac",
+   "metalness": 0,
+   "roughness": 0.62,
+   "emissive": "#34141c",
+   "emissiveIntensity": 0.3,
+   "opacity": 1,
+   "transparent": false,
+   "side": "double",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_paper_fff0d8_Effa050",
+   "kind": "standard",
+   "base": "paper",
+   "color": "#fff0d8",
+   "metalness": 0,
+   "roughness": 0.8,
+   "emissive": "#ffa050",
+   "emissiveIntensity": 1.9,
+   "opacity": 1,
+   "transparent": false,
+   "side": "double",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "lantern_paper.jpg",
+    "normal": null,
+    "roughness": null,
+    "emissive": "lantern_paper.jpg"
+   }
+  },
+  {
+   "name": "M_Flat_c49a62",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#c49a62",
+   "metalness": 0,
+   "roughness": 0.72,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_c49a62_2",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#c49a62",
+   "metalness": 0,
+   "roughness": 0.72,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_c49a62_3",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#c49a62",
+   "metalness": 0,
+   "roughness": 0.72,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_c49a62_4",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#c49a62",
+   "metalness": 0,
+   "roughness": 0.72,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_cloth_40393a",
+   "kind": "standard",
+   "base": "cloth",
+   "color": "#40393a",
+   "metalness": 0,
+   "roughness": 0.95,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": "cloth_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_cloth_8a7c66",
+   "kind": "standard",
+   "base": "cloth",
+   "color": "#8a7c66",
+   "metalness": 0,
+   "roughness": 0.92,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": "cloth_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_cloth_2c2c33",
+   "kind": "standard",
+   "base": "cloth",
+   "color": "#2c2c33",
+   "metalness": 0,
+   "roughness": 0.92,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": "cloth_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_15141a",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#15141a",
+   "metalness": 0,
+   "roughness": 0.88,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_cloth_8a7c66_2",
+   "kind": "standard",
+   "base": "cloth",
+   "color": "#8a7c66",
+   "metalness": 0,
+   "roughness": 0.92,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": "cloth_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_cloth_8a7c66_3",
+   "kind": "standard",
+   "base": "cloth",
+   "color": "#8a7c66",
+   "metalness": 0,
+   "roughness": 0.92,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": "cloth_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_cloth_8a7c66_4",
+   "kind": "standard",
+   "base": "cloth",
+   "color": "#8a7c66",
+   "metalness": 0,
+   "roughness": 0.92,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": "cloth_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_cloth_a2907c",
+   "kind": "standard",
+   "base": "cloth",
+   "color": "#a2907c",
+   "metalness": 0,
+   "roughness": 0.94,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "cloth_albedo.jpg",
+    "normal": "cloth_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_cloth_bfae92",
+   "kind": "standard",
+   "base": "cloth",
+   "color": "#bfae92",
+   "metalness": 0,
+   "roughness": 0.9,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": "cloth_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_3a2a1e",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#3a2a1e",
+   "metalness": 0,
+   "roughness": 0.76,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_straw_82663f",
+   "kind": "standard",
+   "base": "straw",
+   "color": "#82663f",
+   "metalness": 0,
+   "roughness": 0.94,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "double",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "straw_albedo.jpg",
+    "normal": "straw_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_straw_a98a5c",
+   "kind": "standard",
+   "base": "straw",
+   "color": "#a98a5c",
+   "metalness": 0,
+   "roughness": 0.93,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "double",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "straw_albedo.jpg",
+    "normal": "straw_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_cloth_6e6a66",
+   "kind": "standard",
+   "base": "cloth",
+   "color": "#6e6a66",
+   "metalness": 0,
+   "roughness": 0.93,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "cloth_albedo.jpg",
+    "normal": "cloth_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_cloth_6f6b64",
+   "kind": "standard",
+   "base": "cloth",
+   "color": "#6f6b64",
+   "metalness": 0,
+   "roughness": 0.9,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": "cloth_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_skin_b98e6e",
+   "kind": "standard",
+   "base": "skin",
+   "color": "#b98e6e",
+   "metalness": 0,
+   "roughness": 0.7,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "skin_albedo.jpg",
+    "normal": "skin_normal.jpg",
+    "roughness": "skin_rough.jpg",
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_skin_d9b392",
+   "kind": "standard",
+   "base": "skin",
+   "color": "#d9b392",
+   "metalness": 0,
+   "roughness": 0.66,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "skin_albedo.jpg",
+    "normal": "skin_normal.jpg",
+    "roughness": "skin_rough.jpg",
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_face_d2b498",
+   "kind": "standard",
+   "base": "face",
+   "color": "#d2b498",
+   "metalness": 0,
+   "roughness": 0.62,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "face_elder.jpg",
+    "normal": "skin_normal.jpg",
+    "roughness": "skin_rough.jpg",
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_7d7768",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#7d7768",
+   "metalness": 0,
+   "roughness": 0.8,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_686256",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#686256",
+   "metalness": 0,
+   "roughness": 0.72,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_aea798",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#aea798",
+   "metalness": 0,
+   "roughness": 0.64,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_2a1310",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#2a1310",
+   "metalness": 0,
+   "roughness": 0.5,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Metal_ffd27a_Eff5f9e",
+   "kind": "standard",
+   "base": "Metal",
+   "color": "#ffd27a",
+   "metalness": 0.95,
+   "roughness": 0.22,
+   "emissive": "#ff5f9e",
+   "emissiveIntensity": 0.5,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Emissive_ffd6e8_Eff4f9e",
+   "kind": "standard",
+   "base": "Emissive",
+   "color": "#ffd6e8",
+   "metalness": 0,
+   "roughness": 0.2,
+   "emissive": "#ff4f9e",
+   "emissiveIntensity": 2.2,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Emissive_ffd6e8_Eff4f9e_2",
+   "kind": "standard",
+   "base": "Emissive",
+   "color": "#ffd6e8",
+   "metalness": 0,
+   "roughness": 0.2,
+   "emissive": "#ff4f9e",
+   "emissiveIntensity": 2.2,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Emissive_ffd6e8_Eff4f9e_3",
+   "kind": "standard",
+   "base": "Emissive",
+   "color": "#ffd6e8",
+   "metalness": 0,
+   "roughness": 0.2,
+   "emissive": "#ff4f9e",
+   "emissiveIntensity": 2.2,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Emissive_ffd6e8_Eff4f9e_4",
+   "kind": "standard",
+   "base": "Emissive",
+   "color": "#ffd6e8",
+   "metalness": 0,
+   "roughness": 0.2,
+   "emissive": "#ff4f9e",
+   "emissiveIntensity": 2.2,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Emissive_ffd6e8_Eff4f9e_5",
+   "kind": "standard",
+   "base": "Emissive",
+   "color": "#ffd6e8",
+   "metalness": 0,
+   "roughness": 0.2,
+   "emissive": "#ff4f9e",
+   "emissiveIntensity": 2.2,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Emissive_ffd6e8_Eff4f9e_6",
+   "kind": "standard",
+   "base": "Emissive",
+   "color": "#ffd6e8",
+   "metalness": 0,
+   "roughness": 0.2,
+   "emissive": "#ff4f9e",
+   "emissiveIntensity": 2.2,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_1b1417",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#1b1417",
+   "metalness": 0,
+   "roughness": 0.96,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Emissive_d8233f_E8a0a1c",
+   "kind": "standard",
+   "base": "Emissive",
+   "color": "#d8233f",
+   "metalness": 0,
+   "roughness": 0.18,
+   "emissive": "#8a0a1c",
+   "emissiveIntensity": 0.9,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_c98a54",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#c98a54",
+   "metalness": 0,
+   "roughness": 0.72,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e98aa6_Ee98aa6",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e98aa6",
+   "metalness": 0,
+   "roughness": 0.24,
+   "emissive": "#e98aa6",
+   "emissiveIntensity": 0.06,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_fff6e8",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#fff6e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e9c15a",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e9c15a",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fd6b4",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fd6b4",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fc4e8",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fc4e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e98aa6",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e98aa6",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_fff6e8_2",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#fff6e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e9c15a_2",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e9c15a",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fd6b4_2",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fd6b4",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fc4e8_2",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fc4e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e98aa6_2",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e98aa6",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_fff6e8_3",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#fff6e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e9c15a_3",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e9c15a",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fd6b4_3",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fd6b4",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fc4e8_3",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fc4e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e98aa6_3",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e98aa6",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_fff6e8_4",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#fff6e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e9c15a_4",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e9c15a",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fd6b4_4",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fd6b4",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fc4e8_4",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fc4e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e98aa6_4",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e98aa6",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Metal_c08a4e",
+   "kind": "standard",
+   "base": "Metal",
+   "color": "#c08a4e",
+   "metalness": 0.9,
+   "roughness": 0.34,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Metal_2a2f3e",
+   "kind": "standard",
+   "base": "Metal",
+   "color": "#2a2f3e",
+   "metalness": 0.8,
+   "roughness": 0.42,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Glow_ff8a36_Add",
+   "kind": "basic",
+   "base": "Glow",
+   "color": "#ff8a36",
+   "metalness": 0,
+   "roughness": 0.8,
+   "emissive": "#000000",
+   "emissiveIntensity": 0,
+   "opacity": 1,
+   "transparent": true,
+   "side": "double",
+   "vertexColors": false,
+   "blending": "additive",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Glow_fff0b8_Add",
+   "kind": "basic",
+   "base": "Glow",
+   "color": "#fff0b8",
+   "metalness": 0,
+   "roughness": 0.8,
+   "emissive": "#000000",
+   "emissiveIntensity": 0,
+   "opacity": 1,
+   "transparent": true,
+   "side": "double",
+   "vertexColors": false,
+   "blending": "additive",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Glow_ff8a36_Add_2",
+   "kind": "basic",
+   "base": "Glow",
+   "color": "#ff8a36",
+   "metalness": 0,
+   "roughness": 0.8,
+   "emissive": "#000000",
+   "emissiveIntensity": 0,
+   "opacity": 1,
+   "transparent": true,
+   "side": "double",
+   "vertexColors": false,
+   "blending": "additive",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Glow_fff0b8_Add_2",
+   "kind": "basic",
+   "base": "Glow",
+   "color": "#fff0b8",
+   "metalness": 0,
+   "roughness": 0.8,
+   "emissive": "#000000",
+   "emissiveIntensity": 0,
+   "opacity": 1,
+   "transparent": true,
+   "side": "double",
+   "vertexColors": false,
+   "blending": "additive",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_7d6a3f",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#7d6a3f",
+   "metalness": 0.1,
+   "roughness": 0.5,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Metal_d9a94f",
+   "kind": "standard",
+   "base": "Metal",
+   "color": "#d9a94f",
+   "metalness": 0.9,
+   "roughness": 0.3,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Unlit_ffe2a0",
+   "kind": "basic",
+   "base": "Unlit",
+   "color": "#ffe2a0",
+   "metalness": 0,
+   "roughness": 0.8,
+   "emissive": "#000000",
+   "emissiveIntensity": 0,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Glow_a9c4d4_Add",
+   "kind": "basic",
+   "base": "Glow",
+   "color": "#a9c4d4",
+   "metalness": 0,
+   "roughness": 0.8,
+   "emissive": "#000000",
+   "emissiveIntensity": 0,
+   "opacity": 0.42,
+   "transparent": true,
+   "side": "double",
+   "vertexColors": false,
+   "blending": "additive",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_cloth_cba994",
+   "kind": "standard",
+   "base": "cloth",
+   "color": "#cba994",
+   "metalness": 0,
+   "roughness": 0.92,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "cloth_albedo.jpg",
+    "normal": "cloth_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_cloth_684f3f",
+   "kind": "standard",
+   "base": "cloth",
+   "color": "#684f3f",
+   "metalness": 0,
+   "roughness": 0.9,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": "cloth_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_cloth_b3a68c",
+   "kind": "standard",
+   "base": "cloth",
+   "color": "#b3a68c",
+   "metalness": 0,
+   "roughness": 0.9,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": "cloth_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_cloth_be9882",
+   "kind": "standard",
+   "base": "cloth",
+   "color": "#be9882",
+   "metalness": 0,
+   "roughness": 0.93,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "cloth_albedo.jpg",
+    "normal": "cloth_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_skin_cda183",
+   "kind": "standard",
+   "base": "skin",
+   "color": "#cda183",
+   "metalness": 0,
+   "roughness": 0.68,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "skin_albedo.jpg",
+    "normal": "skin_normal.jpg",
+    "roughness": "skin_rough.jpg",
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_skin_e6c4a8",
+   "kind": "standard",
+   "base": "skin",
+   "color": "#e6c4a8",
+   "metalness": 0,
+   "roughness": 0.64,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "skin_albedo.jpg",
+    "normal": "skin_normal.jpg",
+    "roughness": "skin_rough.jpg",
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_paper_fff0d6_Eff9c50",
+   "kind": "standard",
+   "base": "paper",
+   "color": "#fff0d6",
+   "metalness": 0,
+   "roughness": 0.82,
+   "emissive": "#ff9c50",
+   "emissiveIntensity": 1.5,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "lantern_paper.jpg",
+    "normal": null,
+    "roughness": null,
+    "emissive": "lantern_paper.jpg"
+   }
+  },
+  {
+   "name": "M_Flat_140f0c",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#140f0c",
+   "metalness": 0,
+   "roughness": 0.42,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_b63a2c",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#b63a2c",
+   "metalness": 0,
+   "roughness": 0.8,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_face_d6b99e",
+   "kind": "standard",
+   "base": "face",
+   "color": "#d6b99e",
+   "metalness": 0,
+   "roughness": 0.6,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "face_youth.jpg",
+    "normal": "skin_normal.jpg",
+    "roughness": "skin_rough.jpg",
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_1d1613",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#1d1613",
+   "metalness": 0,
+   "roughness": 0.46,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_2d221b",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#2d221b",
+   "metalness": 0,
+   "roughness": 0.52,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_3a1c1c",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#3a1c1c",
+   "metalness": 0,
+   "roughness": 0.5,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_straw_a98a5c_2",
+   "kind": "standard",
+   "base": "straw",
+   "color": "#a98a5c",
+   "metalness": 0,
+   "roughness": 0.9,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "double",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "straw_albedo.jpg",
+    "normal": "straw_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_82663f",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#82663f",
+   "metalness": 0,
+   "roughness": 0.9,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_6d5636",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#6d5636",
+   "metalness": 0,
+   "roughness": 0.92,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_3a2a1e_2",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#3a2a1e",
+   "metalness": 0,
+   "roughness": 0.8,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_3a2a1e_3",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#3a2a1e",
+   "metalness": 0,
+   "roughness": 0.8,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Glow_ffe6b0_Add",
+   "kind": "basic",
+   "base": "Glow",
+   "color": "#ffe6b0",
+   "metalness": 0,
+   "roughness": 0.8,
+   "emissive": "#000000",
+   "emissiveIntensity": 0,
+   "opacity": 0.8,
+   "transparent": true,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "additive",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Glow_a9c4d4_Add_2",
+   "kind": "basic",
+   "base": "Glow",
+   "color": "#a9c4d4",
+   "metalness": 0,
+   "roughness": 0.8,
+   "emissive": "#000000",
+   "emissiveIntensity": 0,
+   "opacity": 0.42,
+   "transparent": true,
+   "side": "double",
+   "vertexColors": false,
+   "blending": "additive",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_cloth_cba994_2",
+   "kind": "standard",
+   "base": "cloth",
+   "color": "#cba994",
+   "metalness": 0,
+   "roughness": 0.92,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "cloth_albedo.jpg",
+    "normal": "cloth_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_cloth_684f3f_2",
+   "kind": "standard",
+   "base": "cloth",
+   "color": "#684f3f",
+   "metalness": 0,
+   "roughness": 0.9,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": "cloth_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_cloth_b3a68c_2",
+   "kind": "standard",
+   "base": "cloth",
+   "color": "#b3a68c",
+   "metalness": 0,
+   "roughness": 0.9,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": "cloth_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_cloth_be9882_2",
+   "kind": "standard",
+   "base": "cloth",
+   "color": "#be9882",
+   "metalness": 0,
+   "roughness": 0.93,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "cloth_albedo.jpg",
+    "normal": "cloth_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_skin_cda183_2",
+   "kind": "standard",
+   "base": "skin",
+   "color": "#cda183",
+   "metalness": 0,
+   "roughness": 0.68,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "skin_albedo.jpg",
+    "normal": "skin_normal.jpg",
+    "roughness": "skin_rough.jpg",
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_skin_e6c4a8_2",
+   "kind": "standard",
+   "base": "skin",
+   "color": "#e6c4a8",
+   "metalness": 0,
+   "roughness": 0.64,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "skin_albedo.jpg",
+    "normal": "skin_normal.jpg",
+    "roughness": "skin_rough.jpg",
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_paper_fff0d6_Eff9c50_2",
+   "kind": "standard",
+   "base": "paper",
+   "color": "#fff0d6",
+   "metalness": 0,
+   "roughness": 0.82,
+   "emissive": "#ff9c50",
+   "emissiveIntensity": 1.5,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "lantern_paper.jpg",
+    "normal": null,
+    "roughness": null,
+    "emissive": "lantern_paper.jpg"
+   }
+  },
+  {
+   "name": "M_Flat_140f0c_2",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#140f0c",
+   "metalness": 0,
+   "roughness": 0.42,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_b63a2c_2",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#b63a2c",
+   "metalness": 0,
+   "roughness": 0.8,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_face_d6b99e_2",
+   "kind": "standard",
+   "base": "face",
+   "color": "#d6b99e",
+   "metalness": 0,
+   "roughness": 0.6,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "face_youth.jpg",
+    "normal": "skin_normal.jpg",
+    "roughness": "skin_rough.jpg",
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_1d1613_2",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#1d1613",
+   "metalness": 0,
+   "roughness": 0.46,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_2d221b_2",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#2d221b",
+   "metalness": 0,
+   "roughness": 0.52,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_3a1c1c_2",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#3a1c1c",
+   "metalness": 0,
+   "roughness": 0.5,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Metal_d9ad55",
+   "kind": "standard",
+   "base": "Metal",
+   "color": "#d9ad55",
+   "metalness": 0.88,
+   "roughness": 0.3,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e1aba7_Ec98a6a",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e1aba7",
+   "metalness": 0,
+   "roughness": 0.3,
+   "emissive": "#c98a6a",
+   "emissiveIntensity": 0.5,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Glow_ffe6b0_Add_2",
+   "kind": "basic",
+   "base": "Glow",
+   "color": "#ffe6b0",
+   "metalness": 0,
+   "roughness": 0.8,
+   "emissive": "#000000",
+   "emissiveIntensity": 0,
+   "opacity": 0.8,
+   "transparent": true,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "additive",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Glow_a9c4d4_Add_3",
+   "kind": "basic",
+   "base": "Glow",
+   "color": "#a9c4d4",
+   "metalness": 0,
+   "roughness": 0.8,
+   "emissive": "#000000",
+   "emissiveIntensity": 0,
+   "opacity": 0.42,
+   "transparent": true,
+   "side": "double",
+   "vertexColors": false,
+   "blending": "additive",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_cloth_cba994_3",
+   "kind": "standard",
+   "base": "cloth",
+   "color": "#cba994",
+   "metalness": 0,
+   "roughness": 0.92,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "cloth_albedo.jpg",
+    "normal": "cloth_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_cloth_684f3f_3",
+   "kind": "standard",
+   "base": "cloth",
+   "color": "#684f3f",
+   "metalness": 0,
+   "roughness": 0.9,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": "cloth_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_cloth_b3a68c_3",
+   "kind": "standard",
+   "base": "cloth",
+   "color": "#b3a68c",
+   "metalness": 0,
+   "roughness": 0.9,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": "cloth_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_cloth_be9882_3",
+   "kind": "standard",
+   "base": "cloth",
+   "color": "#be9882",
+   "metalness": 0,
+   "roughness": 0.93,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "cloth_albedo.jpg",
+    "normal": "cloth_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_skin_cda183_3",
+   "kind": "standard",
+   "base": "skin",
+   "color": "#cda183",
+   "metalness": 0,
+   "roughness": 0.68,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "skin_albedo.jpg",
+    "normal": "skin_normal.jpg",
+    "roughness": "skin_rough.jpg",
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_skin_e6c4a8_3",
+   "kind": "standard",
+   "base": "skin",
+   "color": "#e6c4a8",
+   "metalness": 0,
+   "roughness": 0.64,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "skin_albedo.jpg",
+    "normal": "skin_normal.jpg",
+    "roughness": "skin_rough.jpg",
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_paper_fff0d6_Eff9c50_3",
+   "kind": "standard",
+   "base": "paper",
+   "color": "#fff0d6",
+   "metalness": 0,
+   "roughness": 0.82,
+   "emissive": "#ff9c50",
+   "emissiveIntensity": 1.5,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "lantern_paper.jpg",
+    "normal": null,
+    "roughness": null,
+    "emissive": "lantern_paper.jpg"
+   }
+  },
+  {
+   "name": "M_Flat_140f0c_3",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#140f0c",
+   "metalness": 0,
+   "roughness": 0.42,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_b63a2c_3",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#b63a2c",
+   "metalness": 0,
+   "roughness": 0.8,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_face_d6b99e_3",
+   "kind": "standard",
+   "base": "face",
+   "color": "#d6b99e",
+   "metalness": 0,
+   "roughness": 0.6,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "face_youth.jpg",
+    "normal": "skin_normal.jpg",
+    "roughness": "skin_rough.jpg",
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_1d1613_3",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#1d1613",
+   "metalness": 0,
+   "roughness": 0.46,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_2d221b_3",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#2d221b",
+   "metalness": 0,
+   "roughness": 0.52,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_3a1c1c_3",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#3a1c1c",
+   "metalness": 0,
+   "roughness": 0.5,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Metal_e9bf62_E8a4f10",
+   "kind": "standard",
+   "base": "Metal",
+   "color": "#e9bf62",
+   "metalness": 0.92,
+   "roughness": 0.24,
+   "emissive": "#8a4f10",
+   "emissiveIntensity": 0.35,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Glow_ffe6b0_Add_3",
+   "kind": "basic",
+   "base": "Glow",
+   "color": "#ffe6b0",
+   "metalness": 0,
+   "roughness": 0.8,
+   "emissive": "#000000",
+   "emissiveIntensity": 0,
+   "opacity": 0.8,
+   "transparent": true,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "additive",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Glow_a9c4d4_Add_4",
+   "kind": "basic",
+   "base": "Glow",
+   "color": "#a9c4d4",
+   "metalness": 0,
+   "roughness": 0.8,
+   "emissive": "#000000",
+   "emissiveIntensity": 0,
+   "opacity": 0.42,
+   "transparent": true,
+   "side": "double",
+   "vertexColors": false,
+   "blending": "additive",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_cloth_cba994_4",
+   "kind": "standard",
+   "base": "cloth",
+   "color": "#cba994",
+   "metalness": 0,
+   "roughness": 0.92,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "cloth_albedo.jpg",
+    "normal": "cloth_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_cloth_684f3f_4",
+   "kind": "standard",
+   "base": "cloth",
+   "color": "#684f3f",
+   "metalness": 0,
+   "roughness": 0.9,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": "cloth_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_cloth_b3a68c_4",
+   "kind": "standard",
+   "base": "cloth",
+   "color": "#b3a68c",
+   "metalness": 0,
+   "roughness": 0.9,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": "cloth_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_cloth_be9882_4",
+   "kind": "standard",
+   "base": "cloth",
+   "color": "#be9882",
+   "metalness": 0,
+   "roughness": 0.93,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "cloth_albedo.jpg",
+    "normal": "cloth_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_skin_cda183_4",
+   "kind": "standard",
+   "base": "skin",
+   "color": "#cda183",
+   "metalness": 0,
+   "roughness": 0.68,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "skin_albedo.jpg",
+    "normal": "skin_normal.jpg",
+    "roughness": "skin_rough.jpg",
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_skin_e6c4a8_4",
+   "kind": "standard",
+   "base": "skin",
+   "color": "#e6c4a8",
+   "metalness": 0,
+   "roughness": 0.64,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "skin_albedo.jpg",
+    "normal": "skin_normal.jpg",
+    "roughness": "skin_rough.jpg",
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_paper_fff0d6_Eff9c50_4",
+   "kind": "standard",
+   "base": "paper",
+   "color": "#fff0d6",
+   "metalness": 0,
+   "roughness": 0.82,
+   "emissive": "#ff9c50",
+   "emissiveIntensity": 1.5,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "lantern_paper.jpg",
+    "normal": null,
+    "roughness": null,
+    "emissive": "lantern_paper.jpg"
+   }
+  },
+  {
+   "name": "M_Flat_140f0c_4",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#140f0c",
+   "metalness": 0,
+   "roughness": 0.42,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_b63a2c_4",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#b63a2c",
+   "metalness": 0,
+   "roughness": 0.8,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_face_d6b99e_4",
+   "kind": "standard",
+   "base": "face",
+   "color": "#d6b99e",
+   "metalness": 0,
+   "roughness": 0.6,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "face_youth.jpg",
+    "normal": "skin_normal.jpg",
+    "roughness": "skin_rough.jpg",
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_1d1613_4",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#1d1613",
+   "metalness": 0,
+   "roughness": 0.46,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_2d221b_4",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#2d221b",
+   "metalness": 0,
+   "roughness": 0.52,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_3a1c1c_4",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#3a1c1c",
+   "metalness": 0,
+   "roughness": 0.5,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_ground_33704a",
+   "kind": "standard",
+   "base": "ground",
+   "color": "#33704a",
+   "metalness": 0,
+   "roughness": 0.5,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "double",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": "ground_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_6a8f4a",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#6a8f4a",
+   "metalness": 0,
+   "roughness": 0.75,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Glow_ffe6b0_Add_4",
+   "kind": "basic",
+   "base": "Glow",
+   "color": "#ffe6b0",
+   "metalness": 0,
+   "roughness": 0.8,
+   "emissive": "#000000",
+   "emissiveIntensity": 0,
+   "opacity": 0.8,
+   "transparent": true,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "additive",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Glow_ffd27a_Add",
+   "kind": "basic",
+   "base": "Glow",
+   "color": "#ffd27a",
+   "metalness": 0,
+   "roughness": 0.8,
+   "emissive": "#000000",
+   "emissiveIntensity": 0,
+   "opacity": 0.42,
+   "transparent": true,
+   "side": "double",
+   "vertexColors": false,
+   "blending": "additive",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_cloth_cbad8c",
+   "kind": "standard",
+   "base": "cloth",
+   "color": "#cbad8c",
+   "metalness": 0,
+   "roughness": 0.92,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "cloth_albedo.jpg",
+    "normal": "cloth_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_cloth_685337",
+   "kind": "standard",
+   "base": "cloth",
+   "color": "#685337",
+   "metalness": 0,
+   "roughness": 0.9,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": "cloth_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_cloth_b3a68c_5",
+   "kind": "standard",
+   "base": "cloth",
+   "color": "#b3a68c",
+   "metalness": 0,
+   "roughness": 0.9,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": "cloth_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_cloth_be9e77",
+   "kind": "standard",
+   "base": "cloth",
+   "color": "#be9e77",
+   "metalness": 0,
+   "roughness": 0.93,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "cloth_albedo.jpg",
+    "normal": "cloth_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_skin_cda183_5",
+   "kind": "standard",
+   "base": "skin",
+   "color": "#cda183",
+   "metalness": 0,
+   "roughness": 0.68,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "skin_albedo.jpg",
+    "normal": "skin_normal.jpg",
+    "roughness": "skin_rough.jpg",
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_skin_e6c4a8_5",
+   "kind": "standard",
+   "base": "skin",
+   "color": "#e6c4a8",
+   "metalness": 0,
+   "roughness": 0.64,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "skin_albedo.jpg",
+    "normal": "skin_normal.jpg",
+    "roughness": "skin_rough.jpg",
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_paper_fff0d6_Effc266",
+   "kind": "standard",
+   "base": "paper",
+   "color": "#fff0d6",
+   "metalness": 0,
+   "roughness": 0.82,
+   "emissive": "#ffc266",
+   "emissiveIntensity": 1.5,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "lantern_paper.jpg",
+    "normal": null,
+    "roughness": null,
+    "emissive": "lantern_paper.jpg"
+   }
+  },
+  {
+   "name": "M_Flat_140f0c_5",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#140f0c",
+   "metalness": 0,
+   "roughness": 0.42,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_b63a2c_5",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#b63a2c",
+   "metalness": 0,
+   "roughness": 0.8,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_face_d6b99e_5",
+   "kind": "standard",
+   "base": "face",
+   "color": "#d6b99e",
+   "metalness": 0,
+   "roughness": 0.6,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "face_youth.jpg",
+    "normal": "skin_normal.jpg",
+    "roughness": "skin_rough.jpg",
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_2b1e17",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#2b1e17",
+   "metalness": 0,
+   "roughness": 0.46,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_3d2c20",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#3d2c20",
+   "metalness": 0,
+   "roughness": 0.52,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_3a1c1c_5",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#3a1c1c",
+   "metalness": 0,
+   "roughness": 0.5,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Metal_e9bf62_E8a4f10_2",
+   "kind": "standard",
+   "base": "Metal",
+   "color": "#e9bf62",
+   "metalness": 0.92,
+   "roughness": 0.24,
+   "emissive": "#8a4f10",
+   "emissiveIntensity": 0.35,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Glow_ffd27a_Add_2",
+   "kind": "basic",
+   "base": "Glow",
+   "color": "#ffd27a",
+   "metalness": 0,
+   "roughness": 0.8,
+   "emissive": "#000000",
+   "emissiveIntensity": 0,
+   "opacity": 0.8,
+   "transparent": true,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "additive",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_7a2f3e",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#7a2f3e",
+   "metalness": 0.2,
+   "roughness": 0.4,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Metal_e6b866",
+   "kind": "standard",
+   "base": "Metal",
+   "color": "#e6b866",
+   "metalness": 0.95,
+   "roughness": 0.2,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Metal_ffe6b8_Eff9a5c",
+   "kind": "standard",
+   "base": "Metal",
+   "color": "#ffe6b8",
+   "metalness": 0.6,
+   "roughness": 0.16,
+   "emissive": "#ff9a5c",
+   "emissiveIntensity": 1.5,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Emissive_ffd0e0_Eff6fa8",
+   "kind": "standard",
+   "base": "Emissive",
+   "color": "#ffd0e0",
+   "metalness": 0.2,
+   "roughness": 0.05,
+   "emissive": "#ff6fa8",
+   "emissiveIntensity": 2,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Glow_ffd9a8_Add",
+   "kind": "basic",
+   "base": "Glow",
+   "color": "#ffd9a8",
+   "metalness": 0,
+   "roughness": 0.8,
+   "emissive": "#000000",
+   "emissiveIntensity": 0,
+   "opacity": 1,
+   "transparent": true,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "additive",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_c9273f_E5a0c18",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#c9273f",
+   "metalness": 0.25,
+   "roughness": 0.16,
+   "emissive": "#5a0c18",
+   "emissiveIntensity": 0.5,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_2fb8a6_E0a4a44",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#2fb8a6",
+   "metalness": 0.25,
+   "roughness": 0.16,
+   "emissive": "#0a4a44",
+   "emissiveIntensity": 0.5,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_f0e6d0",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#f0e6d0",
+   "metalness": 0.5,
+   "roughness": 0.3,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Glow_fff6e0_Add",
+   "kind": "basic",
+   "base": "Glow",
+   "color": "#fff6e0",
+   "metalness": 0,
+   "roughness": 0.8,
+   "emissive": "#000000",
+   "emissiveIntensity": 0,
+   "opacity": 1,
+   "transparent": true,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "additive",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Metal_d9a850",
+   "kind": "standard",
+   "base": "Metal",
+   "color": "#d9a850",
+   "metalness": 0.95,
+   "roughness": 0.24,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Emissive_9a2f4a_E5a0f22",
+   "kind": "standard",
+   "base": "Emissive",
+   "color": "#9a2f4a",
+   "metalness": 0,
+   "roughness": 0.2,
+   "emissive": "#5a0f22",
+   "emissiveIntensity": 1.2,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Metal_bfd4e6_E5a4a8a",
+   "kind": "standard",
+   "base": "Metal",
+   "color": "#bfd4e6",
+   "metalness": 1,
+   "roughness": 0.04,
+   "emissive": "#5a4a8a",
+   "emissiveIntensity": 0.35,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_c98a54_2",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#c98a54",
+   "metalness": 0,
+   "roughness": 0.72,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e98aa6_Ee98aa6_2",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e98aa6",
+   "metalness": 0,
+   "roughness": 0.24,
+   "emissive": "#e98aa6",
+   "emissiveIntensity": 0.06,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_fff6e8_5",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#fff6e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e9c15a_5",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e9c15a",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fd6b4_5",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fd6b4",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fc4e8_5",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fc4e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e98aa6_5",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e98aa6",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_fff6e8_6",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#fff6e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e9c15a_6",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e9c15a",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fd6b4_6",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fd6b4",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fc4e8_6",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fc4e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e98aa6_6",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e98aa6",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_fff6e8_7",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#fff6e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e9c15a_7",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e9c15a",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fd6b4_7",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fd6b4",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fc4e8_7",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fc4e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e98aa6_7",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e98aa6",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_fff6e8_8",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#fff6e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e9c15a_8",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e9c15a",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fd6b4_8",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fd6b4",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fc4e8_8",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fc4e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e98aa6_8",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e98aa6",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_c98a54_3",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#c98a54",
+   "metalness": 0,
+   "roughness": 0.72,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_f0d9a8_Ef0d9a8",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#f0d9a8",
+   "metalness": 0,
+   "roughness": 0.24,
+   "emissive": "#f0d9a8",
+   "emissiveIntensity": 0.06,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_fff6e8_9",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#fff6e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e9c15a_9",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e9c15a",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fd6b4_9",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fd6b4",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fc4e8_9",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fc4e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e98aa6_9",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e98aa6",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_fff6e8_10",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#fff6e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e9c15a_10",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e9c15a",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fd6b4_10",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fd6b4",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fc4e8_10",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fc4e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e98aa6_10",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e98aa6",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_fff6e8_11",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#fff6e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e9c15a_11",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e9c15a",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fd6b4_11",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fd6b4",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fc4e8_11",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fc4e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e98aa6_11",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e98aa6",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_fff6e8_12",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#fff6e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e9c15a_12",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e9c15a",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fd6b4_12",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fd6b4",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fc4e8_12",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fc4e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e98aa6_12",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e98aa6",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_c98a54_4",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#c98a54",
+   "metalness": 0,
+   "roughness": 0.72,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fc9a8_E8fc9a8",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fc9a8",
+   "metalness": 0,
+   "roughness": 0.24,
+   "emissive": "#8fc9a8",
+   "emissiveIntensity": 0.06,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_fff6e8_13",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#fff6e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e9c15a_13",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e9c15a",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fd6b4_13",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fd6b4",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fc4e8_13",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fc4e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e98aa6_13",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e98aa6",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_fff6e8_14",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#fff6e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e9c15a_14",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e9c15a",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fd6b4_14",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fd6b4",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fc4e8_14",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fc4e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e98aa6_14",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e98aa6",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_fff6e8_15",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#fff6e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e9c15a_15",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e9c15a",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fd6b4_15",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fd6b4",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fc4e8_15",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fc4e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e98aa6_15",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e98aa6",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_fff6e8_16",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#fff6e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e9c15a_16",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e9c15a",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fd6b4_16",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fd6b4",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fc4e8_16",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fc4e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e98aa6_16",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e98aa6",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_c98a54_5",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#c98a54",
+   "metalness": 0,
+   "roughness": 0.72,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8a5a3c_E8a5a3c",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8a5a3c",
+   "metalness": 0,
+   "roughness": 0.24,
+   "emissive": "#8a5a3c",
+   "emissiveIntensity": 0.06,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_fff6e8_17",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#fff6e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e9c15a_17",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e9c15a",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fd6b4_17",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fd6b4",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fc4e8_17",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fc4e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e98aa6_17",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e98aa6",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_fff6e8_18",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#fff6e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e9c15a_18",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e9c15a",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fd6b4_18",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fd6b4",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fc4e8_18",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fc4e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e98aa6_18",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e98aa6",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_fff6e8_19",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#fff6e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e9c15a_19",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e9c15a",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fd6b4_19",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fd6b4",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fc4e8_19",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fc4e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e98aa6_19",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e98aa6",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_fff6e8_20",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#fff6e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e9c15a_20",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e9c15a",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fd6b4_20",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fd6b4",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fc4e8_20",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fc4e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e98aa6_20",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e98aa6",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_c98a54_6",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#c98a54",
+   "metalness": 0,
+   "roughness": 0.72,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e9c15a_Ee9c15a",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e9c15a",
+   "metalness": 0,
+   "roughness": 0.24,
+   "emissive": "#e9c15a",
+   "emissiveIntensity": 0.06,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_fff6e8_21",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#fff6e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e9c15a_21",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e9c15a",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fd6b4_21",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fd6b4",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fc4e8_21",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fc4e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e98aa6_21",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e98aa6",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_fff6e8_22",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#fff6e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e9c15a_22",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e9c15a",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fd6b4_22",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fd6b4",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fc4e8_22",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fc4e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e98aa6_22",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e98aa6",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_fff6e8_23",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#fff6e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e9c15a_23",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e9c15a",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fd6b4_23",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fd6b4",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fc4e8_23",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fc4e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e98aa6_23",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e98aa6",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_fff6e8_24",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#fff6e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e9c15a_24",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e9c15a",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fd6b4_24",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fd6b4",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fc4e8_24",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fc4e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e98aa6_24",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e98aa6",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_c98a54_7",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#c98a54",
+   "metalness": 0,
+   "roughness": 0.72,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_f2b6c6_Ef2b6c6",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#f2b6c6",
+   "metalness": 0,
+   "roughness": 0.24,
+   "emissive": "#f2b6c6",
+   "emissiveIntensity": 0.06,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_fff6e8_25",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#fff6e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e9c15a_25",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e9c15a",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fd6b4_25",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fd6b4",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fc4e8_25",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fc4e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e98aa6_25",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e98aa6",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_fff6e8_26",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#fff6e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e9c15a_26",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e9c15a",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fd6b4_26",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fd6b4",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fc4e8_26",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fc4e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e98aa6_26",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e98aa6",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_fff6e8_27",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#fff6e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e9c15a_27",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e9c15a",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fd6b4_27",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fd6b4",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fc4e8_27",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fc4e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e98aa6_27",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e98aa6",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_fff6e8_28",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#fff6e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e9c15a_28",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e9c15a",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fd6b4_28",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fd6b4",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_8fc4e8_28",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#8fc4e8",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e98aa6_28",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e98aa6",
+   "metalness": 0,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Metal_24222c",
+   "kind": "standard",
+   "base": "Metal",
+   "color": "#24222c",
+   "metalness": 0.7,
+   "roughness": 0.45,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_bff6ff_E4fd8ff",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#bff6ff",
+   "metalness": 0.1,
+   "roughness": 0.1,
+   "emissive": "#4fd8ff",
+   "emissiveIntensity": 0.5,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Metal_d9a850_2",
+   "kind": "standard",
+   "base": "Metal",
+   "color": "#d9a850",
+   "metalness": 0.95,
+   "roughness": 0.22,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Metal_b8733a",
+   "kind": "standard",
+   "base": "Metal",
+   "color": "#b8733a",
+   "metalness": 0.92,
+   "roughness": 0.3,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Glow_9fe8ff_Add",
+   "kind": "basic",
+   "base": "Glow",
+   "color": "#9fe8ff",
+   "metalness": 0,
+   "roughness": 0.8,
+   "emissive": "#000000",
+   "emissiveIntensity": 0,
+   "opacity": 0.2,
+   "transparent": true,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "additive",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Emissive_e03558_Eb01030",
+   "kind": "standard",
+   "base": "Emissive",
+   "color": "#e03558",
+   "metalness": 0.15,
+   "roughness": 0.06,
+   "emissive": "#b01030",
+   "emissiveIntensity": 1.45,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Metal_e6b866_2",
+   "kind": "standard",
+   "base": "Metal",
+   "color": "#e6b866",
+   "metalness": 0.95,
+   "roughness": 0.2,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Metal_cfa650",
+   "kind": "standard",
+   "base": "Metal",
+   "color": "#cfa650",
+   "metalness": 0.9,
+   "roughness": 0.32,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Metal_2a2622",
+   "kind": "standard",
+   "base": "Metal",
+   "color": "#2a2622",
+   "metalness": 0.6,
+   "roughness": 0.4,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Metal_d9a850_3",
+   "kind": "standard",
+   "base": "Metal",
+   "color": "#d9a850",
+   "metalness": 0.95,
+   "roughness": 0.2,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_wood_b9a382",
+   "kind": "standard",
+   "base": "wood",
+   "color": "#b9a382",
+   "metalness": 0,
+   "roughness": 0.85,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "wood_albedo.jpg",
+    "normal": "wood_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Metal_e6b866_E6a4508",
+   "kind": "standard",
+   "base": "Metal",
+   "color": "#e6b866",
+   "metalness": 0.95,
+   "roughness": 0.2,
+   "emissive": "#6a4508",
+   "emissiveIntensity": 0.25,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_wood_cdb590",
+   "kind": "standard",
+   "base": "wood",
+   "color": "#cdb590",
+   "metalness": 0,
+   "roughness": 0.85,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": "wood_albedo.jpg",
+    "normal": "wood_normal.jpg",
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_d9a6a0_E3a2018",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#d9a6a0",
+   "metalness": 0,
+   "roughness": 0.85,
+   "emissive": "#3a2018",
+   "emissiveIntensity": 0.3,
+   "opacity": 1,
+   "transparent": false,
+   "side": "double",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_f2e6d2_E3a2c1c",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#f2e6d2",
+   "metalness": 0,
+   "roughness": 0.85,
+   "emissive": "#3a2c1c",
+   "emissiveIntensity": 0.3,
+   "opacity": 1,
+   "transparent": false,
+   "side": "double",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_c9a25a",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#c9a25a",
+   "metalness": 0,
+   "roughness": 0.6,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e6d6b8",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e6d6b8",
+   "metalness": 0,
+   "roughness": 0.9,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e6d6b8_2",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e6d6b8",
+   "metalness": 0,
+   "roughness": 0.9,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e6d6b8_3",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e6d6b8",
+   "metalness": 0,
+   "roughness": 0.9,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e6d6b8_4",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e6d6b8",
+   "metalness": 0,
+   "roughness": 0.9,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e6d6b8_5",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e6d6b8",
+   "metalness": 0,
+   "roughness": 0.9,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Flat_e6d6b8_6",
+   "kind": "standard",
+   "base": "Flat",
+   "color": "#e6d6b8",
+   "metalness": 0,
+   "roughness": 0.9,
+   "emissive": "#000000",
+   "emissiveIntensity": 1,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Glow_ffd88a_Add",
+   "kind": "basic",
+   "base": "Glow",
+   "color": "#ffd88a",
+   "metalness": 0,
+   "roughness": 0.8,
+   "emissive": "#000000",
+   "emissiveIntensity": 0,
+   "opacity": 0,
+   "transparent": true,
+   "side": "double",
+   "vertexColors": false,
+   "blending": "additive",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Metal_ffffff_Eb87a1c",
+   "kind": "standard",
+   "base": "Metal",
+   "color": "#ffffff",
+   "metalness": 0.75,
+   "roughness": 0.22,
+   "emissive": "#b87a1c",
+   "emissiveIntensity": 0.6,
+   "opacity": 1,
+   "transparent": false,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "normal",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Glow_ffb35c_Add",
+   "kind": "basic",
+   "base": "Glow",
+   "color": "#ffb35c",
+   "metalness": 0,
+   "roughness": 0.8,
+   "emissive": "#000000",
+   "emissiveIntensity": 0,
+   "opacity": 0.72,
+   "transparent": true,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "additive",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Glow_fff3d6_Add",
+   "kind": "basic",
+   "base": "Glow",
+   "color": "#fff3d6",
+   "metalness": 0,
+   "roughness": 0.8,
+   "emissive": "#000000",
+   "emissiveIntensity": 0,
+   "opacity": 0.92,
+   "transparent": true,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "additive",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Glow_7fd6ff_Add",
+   "kind": "basic",
+   "base": "Glow",
+   "color": "#7fd6ff",
+   "metalness": 0,
+   "roughness": 0.8,
+   "emissive": "#000000",
+   "emissiveIntensity": 0,
+   "opacity": 0.72,
+   "transparent": true,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "additive",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  },
+  {
+   "name": "M_Glow_fff3d6_Add_2",
+   "kind": "basic",
+   "base": "Glow",
+   "color": "#fff3d6",
+   "metalness": 0,
+   "roughness": 0.8,
+   "emissive": "#000000",
+   "emissiveIntensity": 0,
+   "opacity": 0.92,
+   "transparent": true,
+   "side": "front",
+   "vertexColors": false,
+   "blending": "additive",
+   "maps": {
+    "albedo": null,
+    "normal": null,
+    "roughness": null,
+    "emissive": null
+   }
+  }
+ ]
+}
