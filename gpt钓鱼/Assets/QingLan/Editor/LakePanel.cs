@@ -32,7 +32,7 @@ namespace QingLan.EditorTools
     void OnGUI(){
         if(!d)d=Object.FindObjectOfType<LakeDirector>();
         GUILayout.Space(10);
-        GUILayout.Label("青岚湖   /   月夜篇",EditorStyles.boldLabel);
+        GUILayout.Label("青岚湖   /   晴日篇",EditorStyles.boldLabel);
         if(!d){
             if(GUILayout.Button("打开或生成场景",GUILayout.Height(34)))LakeSetup.Open();return;
         }
@@ -64,24 +64,32 @@ namespace QingLan.EditorTools
                 if(GUILayout.Button("选中主相机"))Selection.activeGameObject=d.main.gameObject;
             }
         }else if(tab==1){
-            string[] choices=new string[d.gifts.Length];
-            for(int i=0;i<choices.Length;i++)choices[i]=(1+i)+"  "+d.gifts[i].title;
-            gift=GUILayout.SelectionGrid(gift,choices,2,GUILayout.Height(99));
+            string[] choices=new string[9];
+            for(int i=0;i<8;i++)choices[i]=(1+i)+"  "+d.Gift(LakeDirector.GiftAt(i)).title;
+            choices[8]="L  点赞";
+            gift=GUILayout.SelectionGrid(gift,choices,2,GUILayout.Height(121));
             if(gift>=0&&gift<choices.Length){
-                var node=so.FindProperty("gifts").GetArrayElementAtIndex(gift);
+                int id=gift==8?0:LakeDirector.GiftAt(gift);
+                var node=id==LakeDirector.Mirror?so.FindProperty("mirror"):so.FindProperty("gifts").GetArrayElementAtIndex(id);
                 string[] keys={"title","caption","model","color","seconds","scale","power","sound"};
                 string[] labels={"礼物名","演出名","模型预制体","特效色","生效时长（秒）","模型大小","光照强度","音效"};
                 for(int i=0;i<keys.Length;i++)EditorGUILayout.PropertyField(node.FindPropertyRelative(keys[i]),new GUIContent(labels[i]));
-                using(new EditorGUI.DisabledScope(!Application.isPlaying||!d.fx))
-                    if(GUILayout.Button("触发本件礼物",GUILayout.Height(33)))d.PlayGift(gift);
-                if(GUILayout.Button("在 Project 中定位预制体"))EditorGUIUtility.PingObject(d.gifts[gift].model);
+                using(new EditorGUI.DisabledScope(!Application.isPlaying||!d.fx)){
+                    using(new EditorGUILayout.HorizontalScope()){
+                        foreach(int n in new[]{1,5,10}){
+                            if(id==0&&n>1)break;
+                            if(GUILayout.Button("触发 ×"+n,GUILayout.Height(33)))d.PlayGift(id,"调校台",n);
+                        }
+                    }
+                }
+                if(d.Gift(id).model&&GUILayout.Button("在 Project 中定位预制体"))EditorGUIUtility.PingObject(d.Gift(id).model);
                 EditorGUILayout.HelpBox("空投模型保留 lid、cords、canopy。苍龙保留 dragon_head、segment_1 至 segment_52。能量电池的电弧最长 4.2 秒，加速按生效时长。",MessageType.None);
             }
         }else{
             var lake=LakeSetup.Get("Lake");var sky=LakeSetup.Get("Mountain");
-            GUILayout.Label("月夜布景",EditorStyles.boldLabel);
+            GUILayout.Label("晴日布景",EditorStyles.boldLabel);
             Edit("远山亮度",.1f,2,sky,"_Brightness");Edit("岸边薄雾",0,1,sky,"_Mist");
-            Edit("波浪幅度",0,2,lake,"_Waves");Edit("湖面流速",0,3,lake,"_Pace");Edit("月光倒影",0,3,lake,"_Glint");
+            Edit("波浪幅度",0,2,lake,"_Waves");Edit("湖面流速",0,3,lake,"_Pace");Edit("日光倒影",0,3,lake,"_Glint");
             if(GUILayout.Button("选中湖面材质"))Selection.activeObject=lake;
             if(GUILayout.Button("选中远景材质"))Selection.activeObject=sky;
             GUILayout.Label("钓位与人物",EditorStyles.boldLabel);

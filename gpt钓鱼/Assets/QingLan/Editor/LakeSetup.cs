@@ -14,10 +14,10 @@ namespace QingLan.EditorTools
     public const string Root="Assets/QingLan/";
     public const string SceneFile=Root+"Scenes/MoonLake.unity";
     public static readonly string[] Models={"Angler","Guest","Carp","Boat","Pier","Boot","Heart","Wand","Pill","Ring","Battery","Blast","Chest","Dragon","Lamp","Koi"};
-    static readonly string[] names={"点赞","红仙女棒","能力药丸","甜甜圈","能量电池","爱的爆炸","神秘空投","超能喷射"};
+    static readonly string[] names={"点赞","仙女棒","能力药丸","甜甜圈","能量电池","爱的爆炸","神秘空投","超能喷射"};
     static readonly string[] captions={"赤心引线","焰星咒","金鳞跃水","糖霜漩涡","雷霆过载","绯心焰火","天降秘藏","苍龙出水"};
     static readonly string[] colors={"ff476d","ff5826","ffc357","ff76bc","42ffe6","ff3094","ffb53b","36d9ff"};
-    static readonly float[] times={1.58f,2.32f,3.51f,5,10,3.46f,4.14f,6};
+    static readonly float[] times={1.58f,2.32f,3.51f,2,3,3.46f,1,1.5f};
     static readonly string[] actors={"老周","山野阿远","江上清风","空军队长","钓友五","钓友六","钓友七","钓友八"};
     static readonly float[,] spots={
         {-2.844f,.934f,2.466f,2.016f},{4.92f,-24.56f,-1.44f,1.68f},{10.82f,-16.71f,-1.67f,1.591f},{4.86f,-5.07f,-1.93f,1.333f},
@@ -135,10 +135,10 @@ namespace QingLan.EditorTools
     static void Build(){
         foreach(var f in new[]{"Meshes","Materials","Scenes","Prefabs"})
             if(!AssetDatabase.IsValidFolder(Root+f))AssetDatabase.CreateFolder("Assets/QingLan",f);
-        var pano=Read<Texture2D>("Art/Moon.png");
-        var wood=Mat("Wood","MoonCraft",m=>m.mainTexture=Read<Texture2D>("Art/Wood.png"));
+        var pano=Read<Texture2D>("Art/Spring.png");
+        var wood=Mat("Wood","MoonCraft",m=>{m.mainTexture=Read<Texture2D>("Art/Wood.png");m.SetColor("_Tint",new Color(1.48f,1.22f,.93f));});
         var shade=Mat("Contact","Silk",m=>{m.mainTexture=Read<Texture2D>("Art/Occlusion.png");m.SetFloat("_Dst",10);});
-        var flame=Mat("Flame","MoonCraft",m=>m.SetColor("_Emission",new Color(2.7f,1.07f,.21f)));
+        var flame=Mat("Flame","MoonCraft",m=>m.SetColor("_Emission",new Color(.19f,.074f,.01f)));
         var lake=Mat("Lake","Lake",m=>{m.mainTexture=pano;m.SetTexture("_Noise",Read<Texture2D>("Art/Wave.png"));});
         var mountain=Mat("Mountain","Mountain",m=>m.mainTexture=pano);
         var line=Mat("Ribbon","Silk",m=>m.SetColor("_Tint",new Color(1.44f,1.44f,1.44f,1)));
@@ -152,7 +152,7 @@ namespace QingLan.EditorTools
         AssetDatabase.SaveAssets();
         var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
         var director=Node("00 · 对局与礼物参数",null,Vector3.zero).AddComponent<LakeDirector>();
-        var env=Node("01 · 月色与湖景",null,Vector3.zero).transform;
+        var env=Node("01 · 晴日与湖景",null,Vector3.zero).transform;
         var actorsRoot=Node("02 · 主播与钓友",null,Vector3.zero).transform;
         var camRoot=Node("03 · 镜头与后期",null,Vector3.zero).transform;
         var light=Node("04 · 灯光",null,Vector3.zero).transform;
@@ -166,18 +166,19 @@ namespace QingLan.EditorTools
         director.GetComponent<AudioSource>().playOnAwake=false;
         director.font=Read<Font>("Art/QingLan.ttf");director.brush=Read<Font>("Art/Brush.ttf");
         director.icons=Read<Texture2D>("Art/Gifts.png");
+        director.likeIcon=Read<Texture2D>("Art/LikeHeart.png");
         director.lineMaterial=line;director.particleMaterial=particle;
         director.carp=models[2];director.boot=models[5];director.koi=models[15];
-        Surface(PrimitiveType.Cube,"雪山远景",env,Vector3.one*242,mountain,2);
+        Surface(PrimitiveType.Cube,"青山远景",env,Vector3.one*242,mountain,2);
         Surface(PrimitiveType.Plane,"湖面",env,new Vector3(61,1,61),lake,4);
         Spawn(models[4],env,"木栈桥",Vector3.zero,1);
-        var sun=MakeLight(light,"冷月",new Vector3(6,6,7),LightType.Directional,new Color(.62f,.82f,1),1.6f,100);
-        sun.transform.LookAt(Vector3.zero);sun.shadows=LightShadows.Soft;sun.shadowStrength=.68f;
+        var sun=MakeLight(light,"晨阳",new Vector3(6,10,-5),LightType.Directional,new Color(1,.946f,.824f),1.23f,100);
+        sun.transform.LookAt(Vector3.zero);sun.shadows=LightShadows.Soft;sun.shadowStrength=.44f;
         RenderSettings.sun=sun;RenderSettings.ambientMode=AmbientMode.Trilight;
-        RenderSettings.ambientSkyColor=new Color(.36f,.48f,.59f);
-        RenderSettings.ambientEquatorColor=new Color(.18f,.27f,.36f);
-        RenderSettings.ambientGroundColor=new Color(.09f,.14f,.2f);
-        MakeLight(light,"码头暖光",new Vector3(-1.61f,1.1f,-1.69f),LightType.Point,new Color(1,.47f,.12f),3.1f,4.9f);
+        RenderSettings.ambientSkyColor=new Color(.74f,.86f,.97f);
+        RenderSettings.ambientEquatorColor=new Color(.56f,.68f,.73f);
+        RenderSettings.ambientGroundColor=new Color(.43f,.49f,.45f);
+        MakeLight(light,"码头暖光",new Vector3(-1.61f,1.1f,-1.69f),LightType.Point,new Color(1,.47f,.12f),0f,4.9f);
         director.seats=new LakeActor[8];
         for(int i=0;i<8;i++){
             float x=spots[i,0],z=-spots[i,1],yaw=spots[i,2],size=spots[i,3];
@@ -201,7 +202,7 @@ namespace QingLan.EditorTools
             if(i>0){
                 Vector3 bulb=body.transform.TransformPoint(new Vector3(.30f,.79f,.82f));
                 Spawn(models[14],p.transform,"渔灯",bulb-p.transform.position,.79f);
-                MakeLight(p.transform,"渔灯暖光",bulb-p.transform.position,LightType.Point,new Color(1,.51f,.17f),1.63f,3.6f);
+                MakeLight(p.transform,"渔灯暖光",bulb-p.transform.position,LightType.Point,new Color(1,.51f,.17f),0f,3.6f);
             }
             p.SetActive(i<4);
         }
@@ -212,7 +213,7 @@ namespace QingLan.EditorTools
         }
         var air=Node("空中渔灯",env,Vector3.zero);
         for(int i=0;i<16;i++)Spawn(models[14],air.transform,"远灯 "+i,new Vector3(23*Mathf.Sin(i*21.8f),4.7f+3.21f*Mathf.Abs(Mathf.Sin(i*22.74f)),12+i*1.39f),.55f);
-        air.AddComponent<SkyLights>();
+        air.AddComponent<SkyLights>();air.SetActive(false);
         EditorUtility.SetDirty(director);
         if(!EditorSceneManager.SaveScene(scene,SceneFile))throw new IOException("场景保存失败");
         if(IsMine&&EditorBuildSettings.scenes.Length==0)EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene(SceneFile,true)};
@@ -228,7 +229,7 @@ namespace QingLan.EditorTools
     public static void Check(){
         List<string> errors=new List<string>();
         var d=UnityEngine.Object.FindObjectOfType<LakeDirector>();
-        if(!d||!d.main||!d.font||!d.brush||!d.icons||d.seats.Length!=8||d.gifts.Length!=8)errors.Add("请先打开月夜场景并检查对局引用");
+        if(!d||!d.main||!d.font||!d.brush||!d.icons||!d.likeIcon||d.seats.Length!=8||d.gifts.Length!=8)errors.Add("请先打开晴日场景并检查对局引用");
         else{
             foreach(var a in d.seats)if(!a||!a.hook||!LakeActor.Find(a.transform,"tip")||!LakeActor.Find(a.transform,"rod"))errors.Add("钓位节点缺失");
             foreach(var g in d.gifts)if(g==null||!g.model||!g.sound)errors.Add("礼物模型或音效缺失");

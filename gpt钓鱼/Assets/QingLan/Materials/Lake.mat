@@ -21,7 +21,7 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _MainTex:
-        m_Texture: {fileID: 2800000, guid: f0c248d24e4615a4b9b554ef26e90b2a, type: 3}
+        m_Texture: {fileID: 2800000, guid: ee8ae39ab3364715acf869da78ade86e, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _Noise:
@@ -33,7 +33,7 @@ Material:
     - _Glint: 0.91
     - _Pace: 1
     - _Shift: 0
-    - _Waves: 0.9
+    - _Waves: 0.56
     m_Colors:
-    - _Deep: {r: 0.014, g: 0.092, b: 0.157, a: 1}
+    - _Deep: {r: 0.054, g: 0.51, b: 0.59, a: 1}
   m_BuildTextureStacks: []

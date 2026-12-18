@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 namespace QingLan
 {
@@ -37,14 +37,32 @@ namespace QingLan
         Vector3 currentFloatPos;
         bool hasWaterSpot;
 
+        public const float Cycle=2.32f;
+        float reel=-10, rippleAt;
+        LineRenderer wave;
+        bool surfaced, landed, biting;
+        public float Age => Time.time-reel;
+        public Vector3 Lure => hook.position;
+        static float Ease(float a,float b,float t)=>Mathf.SmoothStep(0,1,Mathf.InverseLerp(a,b,t));
+        public void Anchor(){UpdateWaterSpot(hook.position);}
+        public void Bind(string id,int fish,float lineProgress){
+            if(nickname!=id) ResetForNewRound(.1f);
+            nickname=id; caught=fish; progress=lineProgress;
+        }
+        public void Stow(bool hide){
+            if(rod)rod.gameObject.SetActive(!hide);
+            if(line)line.enabled=!hide;
+            if(hook)hook.gameObject.SetActive(!hide);
+            if(hide&&wave)wave.enabled=false;
+        }
         public const float CastDuration = 0.80f;
-        public const float LandingDuration = 1.25f;
+        public const float LandingDuration = 1.48f;
         public const float BiteStartProgress = 0.66f;
         public const float FightStartProgress = 0.84f;
 
         public Vector3 LabelPosition
         {
-            get { return rig.position + Vector3.up * (1.55f * rig.lossyScale.y); }
+            get { return head ? head.position+Vector3.up*(.36f*rig.lossyScale.y) : rig.position + Vector3.up * (1.55f * rig.lossyScale.y); }
         }
 
         public static Transform Find(Transform root, string key)
@@ -90,6 +108,7 @@ namespace QingLan
                 hasWaterSpot = true;
             }
 
+            if(!wave)wave=LakeEffects.Ribbon("漂纹",transform,mat,Color.white,.02f,33);
             ResetForNewRound(0f);
         }
 
@@ -103,6 +122,7 @@ namespace QingLan
 
         public void ResetForNewRound(float staggerDelay = 0f)
         {
+            reel=-10;biting=false;rippleAt=0;if(wave)wave.enabled=false;
             caught = 0;
             progress = 0f;
             lastCatchWasBoot = false;
@@ -127,7 +147,7 @@ namespace QingLan
 
             if (state == ActionState.Landing)
             {
-                if (now - stateStartTime >= LandingDuration || progress > 0.25f)
+                if (now - stateStartTime >= LandingDuration)
                     BeginCast(0f);
                 return false;
             }
@@ -176,17 +196,29 @@ namespace QingLan
 
         public void PullWithResult(bool isBoot, bool isBigFish)
         {
+            reel=Time.time;surfaced=landed=false;
             lastCatchWasBoot = isBoot;
             lastCatchWasBig = isBigFish;
             state = ActionState.Landing;
             stateStartTime = Time.time;
         }
 
-        public void Pose(float t, int id, bool giant, float spin, float jet, float bang)
+        public void Pose(float t, int id, bool giant, float spin, float jet, float bang,LakeEffects fx)
         {
             if (rig == null || rod == null || tip == null || hook == null) return;
             if (!hasWaterSpot) { waterSpot = hook.position; hasWaterSpot = true; }
 
+            bool host=id==0;
+            float age=Age;
+            if(AdvanceFishingLifecycle(0,fx.Fast,out var castSplash)&&age>=Cycle)
+                fx.Water(castSplash,host,2);
+            float bite=age>=Cycle?Ease(.66f,.9f,progress):0;
+            if(bite>0&&!biting)fx.Water(waterSpot,host,0);
+            biting=bite>0;
+            if(host&&progress>=.68f&&t>=rippleAt){
+                rippleAt=t+.30f;
+                fx.Splash(hook.position,new Color(.38f,.85f,1),10);
+            }
             float now = Time.time;
             float idle = Mathf.Sin(t * 1.45f + id * 1.1f);
 
@@ -367,10 +399,41 @@ namespace QingLan
 
             rod.localRotation = pitch * Quaternion.Euler(rodPitch, rodYaw, 0f);
 
-            currentFloatPos = Vector3.Lerp(currentFloatPos, targetFloat, Time.deltaTime * 22f);
+            // The boat roster owns progress; the catch and the line share one animated lure.
+            var surface=waterSpot+Vector3.up*.04f;
+            var end=targetFloat;
+            float ring=bite>0?Mathf.Repeat(t*1.65f,1):2;
+            if(age<Cycle){
+                float haul=Ease(.26f,1.4f,age);
+                var basket=transform.position+Vector3.up*(host?1.74f:1.1f)+rig.right*.48f;
+                var splash=surface+Vector3.ClampMagnitude(Vector3.ProjectOnPlane(basket-surface,Vector3.up),.85f);
+                end=Vector3.Lerp(surface,splash,Ease(0,.26f,age));
+                if(age>=.26f){
+                    end=Vector3.Lerp(splash,basket,haul)+Vector3.up*(4*haul*(1-haul)*(host?2.55f:1.45f))
+                       +rig.right*(.16f*Mathf.Sin(age*21)*Mathf.Sin(haul*Mathf.PI));
+                    if(!surfaced){fx.Water(splash,host,1);surfaced=true;}
+                    surface=splash;ring=(age-.26f)/.89f;
+                }
+                if(age>=1.48f){
+                    float fly=Ease(1.48f,2.22f,age);
+                    end=Vector3.Lerp(basket,waterSpot+Vector3.up*.04f,fly)+Vector3.up*(fly*(1-fly)*7);
+                    if(age>=2.22f&&!landed){fx.Water(waterSpot,host,2);landed=true;}
+                }
+            }
+            if(age>=2.22f&&age<2.9f){surface=waterSpot+Vector3.up*.04f;ring=(age-2.22f)/.68f;}
+            wave.enabled=ring<1;
+            if(wave.enabled){
+                float radius=.1f+ring*(biting?.52f:1.22f);
+                wave.startColor=wave.endColor=new Color(.52f,.91f,1,.84f*(1-ring));
+                for(int k=0;k<=32;k++){
+                    float a=k*Mathf.PI/16;
+                    wave.SetPosition(k,surface+new Vector3(Mathf.Cos(a)*radius,.028f,Mathf.Sin(a)*radius));
+                }
+            }
+            currentFloatPos = age<Cycle?end:Vector3.Lerp(currentFloatPos,end,Time.deltaTime*22f);
             hook.position = currentFloatPos;
 
-            Vector3 lineEnd = currentFloatPos + Vector3.up * 0.15f;
+            Vector3 lineEnd = currentFloatPos;
             if (line != null)
             {
                 for (int k = 0; k < 12; k++)

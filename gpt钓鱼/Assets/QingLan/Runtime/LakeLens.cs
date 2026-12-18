@@ -9,9 +9,9 @@ namespace QingLan
     [Header("电影光效")]
     public bool reflections = true;
     [Range(.2f,1f)] public float mirrorResolution = .5f;
-    [Range(0,2)] public float bloom = .58f;
+    [Range(0,2)] public float bloom = .2f;
     [Range(.1f,1.4f)] public float threshold = .73f;
-    [Range(0,1.4f)] public float vignette = .59f;
+    [Range(0,1.4f)] public float vignette = .12f;
     Camera mirror;
     RenderTexture reflection;
     void OnPreCull(){
