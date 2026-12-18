@@ -8,7 +8,7 @@ namespace QingLan
  {
     class Shot {
         public int id;
-        public float time,span;
+        public float time,span,baseSpan;
         public bool impact,second;
         public LakeGift gift;
         public GameObject root;
@@ -66,12 +66,58 @@ namespace QingLan
         catches.Add(new CatchArc{fish=f,from=a.hook.position,to=a.transform.position+Vector3.up*1.26f,start=lake.Clock,scale=large?2.4f:1.32f});
         Splash(a.hook.position,new Color(.34f,.81f,1),24);
     }
+    static int Limit(int k){return k==3||k==4?1:k==7?3:k==0?8:6;}
+    Vector3 ImpactPoint(int id){
+        var h=lake.seats[0];Vector3 at=h.rig.position+Vector3.up*1.33f;
+        float mid=lake.Vertical?-.95f:0;
+        if(id==1)return h.hook.position;
+        if(id==2){
+            float f=Clamp01((.1f-.04f)/.69f);
+            return Arc(new Vector3(mid+(lake.Vertical?1.6f:3.21f),.03f,3.96f),new Vector3(mid-(lake.Vertical?1.36f:2.66f),.03f,.3f),f,3.68f);
+        }
+        if(id==4)return new Vector3(mid,2.42f,2.5f);
+        if(id==6)return new Vector3(mid,.41f,1.82f);
+        if(id==7)return Dragon(.018f);
+        return at;
+    }
     public void Cast(int k,LakeGift g){
         if(!g.model)return;
-        for(int i=shots.Count-1;i>=0;i--)if(shots[i].id==k&&k!=5&&k!=6){Destroy(shots[i].root);shots.RemoveAt(i);}
-        if(shots.Count>=24)return;
-        var s=new Shot{gift=g,id=k,time=lake.Clock,span=Max(.1f,k==4?Min(4.2f,g.seconds):g.seconds),root=new GameObject("演出 · "+g.title)};
+        float now=lake.Clock,dur=Max(.1f,k==4?Min(4.2f,g.seconds):g.seconds);
+        if(k==3||k==4){
+            for(int i=shots.Count-1;i>=0;i--){
+                if(shots[i].id!=k)continue;
+                var cur=shots[i];float remain=cur.time+cur.span-now;
+                if(remain>0){
+                    cur.baseSpan=dur;
+                    float fadeLen=dur/7f,elapsed=now-cur.time;
+                    if(remain<fadeLen&&remain<elapsed){cur.time=now-remain;cur.span=remain*2f+dur;}
+                    else cur.span+=dur;
+                    return;
+                }
+                Destroy(cur.root);shots.RemoveAt(i);
+            }
+        }else{
+            int limit=Limit(k),active=0;
+            for(int i=0;i<shots.Count;i++)if(shots[i].id==k)active++;
+            while(active>=limit){
+                int oldest=-1;
+                for(int i=0;i<shots.Count;i++)if(shots[i].id==k){oldest=i;break;}
+                if(oldest<0)break;
+                var old=shots[oldest];
+                if(!old.impact){old.impact=true;lake.Impact(old.id,ImpactPoint(old.id),old.gift.color);}
+                Destroy(old.root);shots.RemoveAt(oldest);active--;
+            }
+        }
+        float startTime=now;
+        if(k!=3&&k!=4){
+            for(int i=shots.Count-1;i>=0;i--)if(shots[i].id==k){
+                if(shots[i].time+.1f>startTime)startTime=Min(now+.5f,shots[i].time+.1f);
+                break;
+            }
+        }
+        var s=new Shot{gift=g,id=k,time=startTime,span=dur,baseSpan=dur,root=new GameObject("演出 · "+g.title)};
         s.root.transform.SetParent(transform,false);
+        if(startTime>now)s.root.SetActive(false);
         s.model=Instantiate(g.model,s.root.transform).transform;
         if(k==2&&lake.koi)s.carp=Instantiate(lake.koi,s.root.transform).transform;
         if(k==6){
@@ -109,16 +155,26 @@ namespace QingLan
             if(u>=1){Destroy(k.fish.gameObject);catches.RemoveAt(i);}
         }
         zoom=0;flash.intensity=0;
+        Shot leadJet=null;float leadJetFade=-1;
+        for(int i=0;i<shots.Count;i++){
+            var s=shots[i];if(s.id!=7||t<s.time)continue;
+            float b=Max(.1f,s.baseSpan),f=SmoothStep(0,1,Min(t-s.time,Max(0,s.time+s.span-t))*7f/b);
+            if(f>=leadJetFade){leadJetFade=f;leadJet=s;}
+        }
         for(int i=shots.Count-1;i>=0;i--){
-            var s=shots[i];float u=Clamp01((t-s.time)/s.span);
-            Act(s,u,t);
+            var s=shots[i];
+            if(t<s.time){if(s.root.activeSelf)s.root.SetActive(false);continue;}
+            if(!s.root.activeSelf)s.root.SetActive(true);
+            float u=Clamp01((t-s.time)/s.span);
+            Act(s,u,t,s==leadJet);
             if(u>=1){Destroy(s.root);shots.RemoveAt(i);}
         }
     }
-    void Act(Shot s,float u,float t){
+    void Act(Shot s,float u,float t,bool jetStream){
         var h=lake.seats[0];int id=s.id;
         float power=s.gift.power,size=s.gift.scale;
-        float fade=SmoothStep(0,1,Min(u*7,(1-u)*7)),mid=lake.Vertical?-.95f:0;
+        float elapsed=Max(0,t-s.time),remain=Max(0,s.time+s.span-t),baseSpan=Max(.1f,s.baseSpan);
+        float fade=SmoothStep(0,1,Min(elapsed,remain)*7f/baseSpan),mid=lake.Vertical?-.95f:0;
         Color c=s.gift.color;
         Vector3 at=h.rig.position+Vector3.up*1.33f,light=at,contact=at;
         Vector3 centre=new Vector3(mid,2.42f,2.5f);
@@ -150,7 +206,7 @@ namespace QingLan
         }else if(id==2){
             float f=Clamp01((u-.04f)/.69f);
             var p=Arc(new Vector3(mid+(lake.Vertical?1.6f:3.21f),.03f,3.96f),new Vector3(mid-(lake.Vertical?1.36f:2.66f),.03f,.3f),f,3.68f);
-            m.position=at+Vector3.up*1.69f;m.localScale*=.49f;m.Rotate(0,100*Time.deltaTime,0);
+            m.position=at+Vector3.up*(1.55f+.35f*u);m.localScale*=.49f;m.Rotate(0,100*Time.deltaTime,0);
             light=p;contact=p;
             if(s.carp){s.carp.position=p;s.carp.localScale=Vector3.one*(2.35f*size*fade*Clamp01((1-f)*9));s.carp.rotation=Quaternion.Euler(0,180+Sin(t*8)*17,67*Cos(f*PI));}
             if(f>=1&&!s.second){s.second=true;Splash(p,c,76);}
@@ -165,7 +221,7 @@ namespace QingLan
             }
         }else if(id==4){
             light=contact=m.position=centre;m.localScale*=.73f;m.rotation=Quaternion.Euler(0,70*Sin(t*3),24);
-            if(u>.17f&&u<.9f){
+            if((s.impact||elapsed>.17f*baseSpan)&&remain>.1f*baseSpan){
                 Zap(s.lines[8],centre+new Vector3(1.7f,5.3f,0),centre);
                 for(int j=0;j<lake.seats.Length;j++){
                     var a=lake.seats[j];if(a.gameObject.activeSelf&&(j==0||Sin(5*t+j*2)>-.33f))Zap(s.lines[j],centre,a.rig.position+Vector3.up);
@@ -207,14 +263,16 @@ namespace QingLan
                     l.SetPosition(j,Dragon(f)+new Vector3(Sin(a),Cos(a),Sin(a))*(.37f*fade*Sin(PI*f)));
                 }
             }
-            var stream=s.lines[3];stream.enabled=true;stream.startWidth=.33f*fade;
-            for(int j=0;j<36;j++){
-                float a=j*.23f+t*11;
-                stream.SetPosition(j,Vector3.Lerp(h.transform.position,at,j/35f)+new Vector3(.08f*Cos(a),0,.08f*Sin(a)));
+            if(jetStream){
+                var stream=s.lines[3];stream.enabled=true;stream.startWidth=.33f*fade;
+                for(int j=0;j<36;j++){
+                    float a=j*.23f+t*11;
+                    stream.SetPosition(j,Vector3.Lerp(h.transform.position,at,j/35f)+new Vector3(.08f*Cos(a),0,.08f*Sin(a)));
+                }
+                for(int k=0;k<6;k++)Speck(h.transform.position+Vector3.up*.29f,Vector3.up*Random.Range(2.4f,4.7f)+Random.insideUnitSphere,c,.16f,.61f);
             }
-            for(int k=0;k<6;k++)Speck(h.transform.position+Vector3.up*.29f,Vector3.up*Random.Range(2.4f,4.7f)+Random.insideUnitSphere,c,.16f,.61f);
         }
-        if(!s.impact&&u>=when){s.impact=true;lake.Impact(id,contact,c);}
+        if(!s.impact&&elapsed>=when*baseSpan){s.impact=true;lake.Impact(id,contact,c);}
         float energy=fade*power*(id==6?3.9f:6.1f);
         if(energy>flash.intensity){flash.intensity=energy;flash.color=c;flash.transform.position=light+new Vector3(.25f,.5f,-.64f);}
         for(int j=0;j<3;j++)Speck(light+Random.insideUnitSphere*.38f,Vector3.up*1.66f+Random.insideUnitSphere,c,.15f*fade,.62f);

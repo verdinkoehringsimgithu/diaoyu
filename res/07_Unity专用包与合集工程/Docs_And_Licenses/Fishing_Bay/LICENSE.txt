@@ -1,0 +1,9 @@
+FISHING BAY | HARMASHYN • Asset license v1.0
+
+You may use and modify these models and textures in personal and commercial games, including game jams and paid releases. You may distribute games that incorporate the assets. You may show the assets in screenshots, trailers and other promotional material for those games.
+
+Credit is optional. No royalties or payment are required. A donation does not change these permissions.
+
+You may share source files with team members working on the same game under these terms. You may not sell, sublicense or redistribute the standalone models or textures, including modified versions, as individual assets, in asset packs or as downloadable source files for others to reuse. Direct other developers to the original project page.
+
+The assets are supplied as is.

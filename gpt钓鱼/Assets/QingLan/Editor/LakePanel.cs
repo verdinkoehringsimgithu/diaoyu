@@ -14,10 +14,10 @@ namespace QingLan.EditorTools
  public class LakePanel : EditorWindow {
     int tab,gift;Vector2 scroll;
     LakeDirector d;
-    static readonly string[] fields={"规则与镜头","礼物演出","场景材质"};
+    static readonly string[] fields={"规则与镜头","礼物演出","场景材质","拆包动作库"};
     [MenuItem("Tools/青岚湖/调校台",false,2)]
     public static void ShowPanel(){
-        var w=GetWindow<LakePanel>("青岚湖调校台");w.minSize=new Vector2(364,430);w.Show();
+        var w=GetWindow<LakePanel>("青岚湖调校台");w.minSize=new Vector2(384,450);w.Show();
     }
     void OnEnable(){Selection.selectionChanged+=Repaint;}
     void OnDisable(){Selection.selectionChanged-=Repaint;}
@@ -34,7 +34,11 @@ namespace QingLan.EditorTools
         GUILayout.Space(10);
         GUILayout.Label("青岚湖   /   月夜篇",EditorStyles.boldLabel);
         if(!d){
-            if(GUILayout.Button("打开或生成场景",GUILayout.Height(34)))LakeSetup.Open();return;
+            EditorGUILayout.HelpBox("当前处于非月夜主场景（例如动作库预览场）。可一键切回青岚湖主场景或管理拆包动作库。",MessageType.Info);
+            if(GUILayout.Button("返回 青岚湖 · 月夜篇 主场景",GUILayout.Height(34)))LakeSetup.Open();
+            GUILayout.Space(6);
+            DrawMocapToolsSection();
+            return;
         }
         if(EditorApplication.isPlaying)EditorGUILayout.HelpBox("播放中的场景改动会在退出后还原。材质编辑会保留。",MessageType.Info);
         else EditorGUILayout.HelpBox("在编辑模式调整，下方保存。播放后点礼物测试，0 键连播。",MessageType.None);
@@ -77,7 +81,7 @@ namespace QingLan.EditorTools
                 if(GUILayout.Button("在 Project 中定位预制体"))EditorGUIUtility.PingObject(d.gifts[gift].model);
                 EditorGUILayout.HelpBox("空投模型保留 lid、cords、canopy。苍龙保留 dragon_head、segment_1 至 segment_52。能量电池的电弧最长 4.2 秒，加速按生效时长。",MessageType.None);
             }
-        }else{
+        }else if(tab==2){
             var lake=LakeSetup.Get("Lake");var sky=LakeSetup.Get("Mountain");
             GUILayout.Label("月夜布景",EditorStyles.boldLabel);
             Edit("远山亮度",.1f,2,sky,"_Brightness");Edit("岸边薄雾",0,1,sky,"_Mist");
@@ -89,11 +93,36 @@ namespace QingLan.EditorTools
                 var a=d.seats[i];if(!a)continue;
                 if(GUILayout.Button((i==0?"主播  ":"钓位 "+i+"   ")+a.nickname))Selection.activeGameObject=a.gameObject;
             }
+        }else{
+            DrawMocapToolsSection();
         }
         so.ApplyModifiedProperties();EditorGUILayout.EndScrollView();
         using(new EditorGUI.DisabledScope(EditorApplication.isPlaying)){
             if(GUILayout.Button("保存场景与材质",GUILayout.Height(32))){
                 EditorSceneManager.SaveScene(d.gameObject.scene);AssetDatabase.SaveAssets();ShowNotification(new GUIContent("已保存"));
+            }
+        }
+    }
+
+    void DrawMocapToolsSection(){
+        GUILayout.Label("拆包 Humanoid 钓鱼动作库与角色鱼竿预制体",EditorStyles.boldLabel);
+        EditorGUILayout.HelpBox(
+            "已从 Pro Fishing Simulator 拆解出 164 条标准 Humanoid (.anim) 动捕钓鱼动作（路亚高抛/侧抛/单手抛/水漂抛、守漂微动、四向逗钓、左手摇轮、刺鱼、抄网、双手抱大鱼展示、台钓手竿、水滴轮与飞蝇钓），以及 55 骨骼男女钓手（4套穿搭）与多节柔性可弯弓鱼竿/纺车轮预制体。",
+            MessageType.None);
+        using(new EditorGUI.DisabledScope(EditorApplication.isPlaying)){
+            if(GUILayout.Button("打开 拆包钓鱼动作库 3D 预览场",GUILayout.Height(32)))
+                MocapFishingImporter.OpenOrBuildShowcaseScene();
+            if(GUILayout.Button("生成 / 刷新 164 条拆包动作库与预制体",GUILayout.Height(28)))
+                MocapFishingImporter.BuildAllAssets();
+        }
+        using(new EditorGUILayout.HorizontalScope()){
+            if(GUILayout.Button("定位 .anim 动作库")){
+                var obj=AssetDatabase.LoadAssetAtPath<Object>(MocapFishingImporter.AnimDir);
+                if(obj){Selection.activeObject=obj;EditorGUIUtility.PingObject(obj);}
+            }
+            if(GUILayout.Button("定位 角色与鱼竿预制体")){
+                var obj=AssetDatabase.LoadAssetAtPath<Object>(MocapFishingImporter.PrefabDir);
+                if(obj){Selection.activeObject=obj;EditorGUIUtility.PingObject(obj);}
             }
         }
     }

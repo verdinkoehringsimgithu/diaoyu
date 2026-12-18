@@ -1,0 +1,31 @@
+{
+ "app": "EasyFish",
+ "kind": "wall mount",
+ "glb": "rainbow-trout_Mount.glb",
+ "fbx": "rainbow-trout_Mount.fbx",
+ "facing": "+X",
+ "min": [
+  -0.038,
+  -0.0664,
+  -0.199
+ ],
+ "max": [
+  0.0633,
+  0.0835,
+  0.1975
+ ],
+ "size": [
+  0.1013,
+  0.1499,
+  0.3965
+ ],
+ "anchor": [
+  -0.038,
+  0.0085,
+  -0.0008
+ ],
+ "plaque": {
+  "width": 0.456,
+  "height": 0.225
+ }
+}

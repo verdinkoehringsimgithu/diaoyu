@@ -1,0 +1,4 @@
+DEEP LURE 3D - Fishing, Boats & Lakeside Kit - LICENCE (draft, Jake to confirm)
+Use the models and textures in commercial and personal projects, including games you sell. You may modify them.
+You may not resell, redistribute or re-upload the asset files themselves (alone or in another asset pack).
+Made with AI assistance (image-to-3D generated models, cleaned, decimated and rigged by hand/script).

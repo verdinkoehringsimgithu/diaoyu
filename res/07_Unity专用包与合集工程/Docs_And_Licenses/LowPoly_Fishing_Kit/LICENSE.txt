@@ -1,0 +1,37 @@
+LOW POLY FISHING KIT - LICENSE
+(applies to the free and the full edition)
+
+YOU MAY
+- use the models in an unlimited number of personal and commercial projects,
+  for example games, apps, videos, animations, renders and prototypes;
+- modify the models in any way;
+- ship the models as part of a compiled / packaged project (e.g. inside a game build).
+
+YOU MAY NOT
+- sell, share or give away the model files themselves, modified or unmodified,
+  on their own or as part of another asset pack, template, library or collection;
+- claim that you created the original models.
+
+Credit is appreciated but not required.
+
+The assets are provided "as is", without warranty of any kind.
+
+If you bought this pack on a marketplace that has its own license
+(for example the Fab Standard License), that marketplace license applies instead.
+
+--------------------------------------------------------------------
+DEUTSCHE ZUSAMMENFASSUNG (verbindlich ist der englische Text oben)
+
+ERLAUBT
+- Nutzung in beliebig vielen privaten und kommerziellen Projekten
+  (Spiele, Apps, Videos, Animationen, Renderbilder, Prototypen);
+- Veraendern der Modelle;
+- Ausliefern als Teil eines fertigen Projekts (z. B. in einem Spiel).
+
+NICHT ERLAUBT
+- Die Modell-Dateien selbst (veraendert oder unveraendert) verkaufen,
+  verschenken oder weitergeben, auch nicht in einem anderen Asset-Paket;
+- behaupten, die Original-Modelle selbst erstellt zu haben.
+
+Namensnennung ist willkommen, aber nicht Pflicht. Keine Gewaehrleistung.
+Bei Kauf ueber einen Marktplatz mit eigener Lizenz (z. B. Fab) gilt dessen Lizenz.

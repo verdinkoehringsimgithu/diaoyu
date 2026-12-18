@@ -1,0 +1,51 @@
+{
+ "name": "Rainbow trout",
+ "latin": "Oncorhynchus mykiss",
+ "family": "Salmonidae",
+ "aka": [
+  "steelhead (sea-run)"
+ ],
+ "length": [
+  0.2,
+  0.4,
+  0.65,
+  1
+ ],
+ "ws": [
+  -5.023,
+  3.024
+ ],
+ "recordKg": 21.8,
+ "habitat": "Cold, clear rivers and lakes; riffles, pool tails and drop-offs",
+ "water": "fresh",
+ "depth": [
+  0.5,
+  10
+ ],
+ "tempC": [
+  10,
+  16
+ ],
+ "regions": "Native to the Pacific slope of North America; stocked worldwide",
+ "active": [
+  "dawn",
+  "dusk"
+ ],
+ "baits": [
+  "worms",
+  "salmon eggs",
+  "spinners",
+  "dry and wet flies",
+  "small minnows"
+ ],
+ "fight": {
+  "strength": 0.6,
+  "jumps": 0.9,
+  "runs": 0.6,
+  "stamina": 0.6
+ },
+ "fish": {
+  "lengthM": 0.4,
+  "weightKg": 0.701
+ }
+}

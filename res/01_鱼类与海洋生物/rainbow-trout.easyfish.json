@@ -1,0 +1,44 @@
+{
+ "version": 1,
+ "name": "rainbow-trout",
+ "fbx": "rainbow-trout.fbx",
+ "length": 0.4,
+ "lodScreen": [
+  0.12,
+  0.04,
+  0.006
+ ],
+ "materials": [
+  {
+   "name": "rainbow-trout_Body",
+   "map": "rainbow-trout_Body.png",
+   "normal": "rainbow-trout_Normal.png",
+   "mask": "rainbow-trout_MetallicSmoothness.png",
+   "alpha": false,
+   "smoothness": 0.62
+  },
+  {
+   "name": "rainbow-trout_Fins",
+   "map": "rainbow-trout_Fins.png",
+   "normal": "",
+   "mask": "rainbow-trout_MetallicSmoothness.png",
+   "alpha": true,
+   "smoothness": 0.52
+  }
+ ],
+ "clips": [
+  "Swim",
+  "FastSwim",
+  "TurnLeft",
+  "TurnRight",
+  "Idle",
+  "Flop",
+  "Strike",
+  "Hooked",
+  "Eat",
+  "Startle",
+  "Die",
+  "Dead"
+ ],
+ "defaultClip": "Swim"
+}
