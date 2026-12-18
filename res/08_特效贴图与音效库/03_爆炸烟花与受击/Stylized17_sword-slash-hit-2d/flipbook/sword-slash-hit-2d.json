@@ -1,0 +1,17 @@
+{
+ "name": "sword-slash-hit-2d",
+ "title": "Sword Slash Hit (2D)",
+ "sheet_alpha": "sword-slash-hit-2d_alpha.png",
+ "sheet_additive": "sword-slash-hit-2d_black.png",
+ "cols": 3,
+ "rows": 3,
+ "frames": 9,
+ "frame_width": 512,
+ "frame_height": 465,
+ "frame_ms": 46.67,
+ "fps": 21.43,
+ "duration_ms": 420,
+ "order": "left-to-right, top-to-bottom",
+ "alpha": "straight",
+ "copyright": "(c) 2026 Runan Studio. Licensed asset: copying, sharing and resale prohibited. See LICENSE.txt"
+}

@@ -1,0 +1,28 @@
+ABYSSAL — Deep-Sea Atmosphere Shaders for Unity 6 URP
+Copyright (c) 2026 Kerem Albayrak. All rights reserved.
+
+LICENSE (per purchase / download)
+
+1. GRANT. You may use, modify and include the shaders, scripts and generated
+   content of this pack ("the Asset") in any number of games, apps, films,
+   prototypes, game-jam entries and other end products, commercial or
+   non-commercial, worldwide, with no royalties. Credit is appreciated but not required.
+
+2. TEAMS. One purchase covers one person or one studio team working on their own
+   projects. Contractors may use the Asset on a client's project.
+
+3. RESTRICTIONS. You may NOT:
+   a) resell, re-license, sublicense, share or redistribute the Asset or any
+      part of its source code on its own, or as part of another asset pack,
+      template, shader library, tool or marketplace listing, whether modified or not;
+   b) publish the source files in a public repository. Compiled or built games
+      are fine;
+   c) use the Asset or its name to train or fine-tune machine-learning models,
+      or present the Asset as your own work.
+
+4. FREE "LITE" EDITION. The same terms apply to the free Lite edition.
+
+5. NO WARRANTY. The Asset is provided "as is", without warranty of any kind.
+   The author is not liable for any damages arising from its use.
+
+6. OWNERSHIP. The author keeps all rights not expressly granted here.

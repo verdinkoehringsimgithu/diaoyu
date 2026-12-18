@@ -1,0 +1,17 @@
+{
+ "name": "ground-fire-eruption-2d",
+ "title": "Ground Fire Eruption (2D)",
+ "sheet_alpha": "ground-fire-eruption-2d_alpha.png",
+ "sheet_additive": "ground-fire-eruption-2d_black.png",
+ "cols": 7,
+ "rows": 7,
+ "frames": 47,
+ "frame_width": 512,
+ "frame_height": 421,
+ "frame_ms": 50,
+ "fps": 20.0,
+ "duration_ms": 2350,
+ "order": "left-to-right, top-to-bottom",
+ "alpha": "straight",
+ "copyright": "(c) 2026 Runan Studio. Licensed asset: copying, sharing and resale prohibited. See LICENSE.txt"
+}

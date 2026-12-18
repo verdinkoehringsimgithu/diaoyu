@@ -1,0 +1,322 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://fx/shared/fx.gd" id="fx"]
+[ext_resource type="AudioStream" path="res://fx/tornado/sfx/tornado_01.wav" id="s1"]
+[ext_resource type="AudioStream" path="res://fx/tornado/sfx/tornado_02.wav" id="s2"]
+[ext_resource type="AudioStream" path="res://fx/tornado/sfx/tornado_03.wav" id="s3"]
+[ext_resource type="AudioStream" path="res://fx/tornado/sfx/tornado_04.wav" id="s4"]
+[ext_resource type="AudioStream" path="res://fx/tornado/sfx/tornado_05.wav" id="s5"]
+[ext_resource type="Shader" path="res://fx/shared/flash.gdshader" id="sh_flash"]
+[ext_resource type="Shader" path="res://fx/shared/wind_dust.gdshader" id="sh_wind_dust"]
+[ext_resource type="Shader" path="res://fx/shared/wind_funnel.gdshader" id="sh_wind_funnel"]
+[ext_resource type="Shader" path="res://fx/shared/wind_leaf.gdshader" id="sh_wind_leaf"]
+[ext_resource type="Shader" path="res://fx/shared/wind_swirl.gdshader" id="sh_wind_swirl"]
+[ext_resource type="Shader" path="res://fx/shared/wind_wisp.gdshader" id="sh_wind_wisp"]
+
+[sub_resource type="ShaderMaterial" id="mat_ground"]
+render_priority = -4
+shader = ExtResource("sh_wind_swirl")
+shader_parameter/soft_distance = null
+shader_parameter/core = Color(0.95, 0.96, 0.9, 1)
+shader_parameter/body = Color(0.78, 0.8, 0.72, 1)
+shader_parameter/rim = Color(0.42, 0.46, 0.4, 1)
+shader_parameter/arms = 6.0
+shader_parameter/reach_from = 0.95
+shader_parameter/reach_to = 0.35
+shader_parameter/ease = -1.0
+shader_parameter/turns = 1.4
+shader_parameter/span = 2.4
+shader_parameter/drift = -0.08
+shader_parameter/thickness = 0.06
+shader_parameter/grow = 0.2
+shader_parameter/catch_from = 0.75
+shader_parameter/pop = 0.0
+shader_parameter/fade_in = null
+shader_parameter/fade_from = null
+shader_parameter/opacity = 0.8
+shader_parameter/billboard = false
+
+[sub_resource type="PlaneMesh" id="mesh_ground"]
+material = SubResource("mat_ground")
+size = Vector2(3.2, 3.2)
+
+[sub_resource type="ShaderMaterial" id="mat_flash"]
+render_priority = -3
+shader = ExtResource("sh_flash")
+shader_parameter/soft_distance = 0.1
+shader_parameter/color = Color(0.55, 1, 0.85, 0.9)
+shader_parameter/ray_count = 0.0
+shader_parameter/core_size = 0.42
+
+[sub_resource type="QuadMesh" id="mesh_flash"]
+material = SubResource("mat_flash")
+size = Vector2(3, 3)
+
+[sub_resource type="ShaderMaterial" id="mat_base"]
+render_priority = -2
+shader = ExtResource("sh_wind_dust")
+shader_parameter/soft_distance = 0.12
+shader_parameter/light = Color(0.9, 0.92, 0.86, 1)
+shader_parameter/dark = Color(0.34, 0.39, 0.36, 1)
+shader_parameter/opacity = 0.65
+shader_parameter/streaks = null
+
+[sub_resource type="QuadMesh" id="mesh_base"]
+material = SubResource("mat_base")
+size = Vector2(0.5, 0.8)
+
+[sub_resource type="ShaderMaterial" id="mat_core"]
+render_priority = -1
+shader = ExtResource("sh_wind_funnel")
+shader_parameter/soft_distance = null
+shader_parameter/core = Color(1, 1, 1, 1)
+shader_parameter/body = Color(0.8, 1, 0.93, 1)
+shader_parameter/rim = Color(0.1, 0.5, 0.46, 1)
+shader_parameter/dust = Color(0.78, 0.8, 0.72, 0.5)
+shader_parameter/height = 2.8
+shader_parameter/bands = 3.0
+shader_parameter/twist = 1.6
+shader_parameter/spin = 3.2
+shader_parameter/width = 0.4
+shader_parameter/dashes = null
+shader_parameter/veil = 0.25
+shader_parameter/sway = 0.14
+shader_parameter/grow = 0.2
+shader_parameter/unwind_from = 0.7
+shader_parameter/fade = null
+shader_parameter/opacity = null
+shader_parameter/back_dim = null
+
+[sub_resource type="CylinderMesh" id="mesh_core"]
+material = SubResource("mat_core")
+top_radius = 0.42
+bottom_radius = 0.1
+height = 2.8
+radial_segments = 28
+rings = 6
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="ShaderMaterial" id="mat_funnel"]
+render_priority = 0
+shader = ExtResource("sh_wind_funnel")
+shader_parameter/soft_distance = null
+shader_parameter/core = Color(1, 1, 1, 1)
+shader_parameter/body = Color(0.8, 1, 0.93, 1)
+shader_parameter/rim = Color(0.1, 0.5, 0.46, 1)
+shader_parameter/dust = Color(0.78, 0.8, 0.72, 0.6)
+shader_parameter/height = 3.0
+shader_parameter/bands = 4.0
+shader_parameter/twist = 1.2
+shader_parameter/spin = 2.2
+shader_parameter/width = 0.3
+shader_parameter/dashes = null
+shader_parameter/veil = 0.1
+shader_parameter/sway = 0.16
+shader_parameter/grow = 0.22
+shader_parameter/unwind_from = 0.72
+shader_parameter/fade = null
+shader_parameter/opacity = null
+shader_parameter/back_dim = null
+
+[sub_resource type="CylinderMesh" id="mesh_funnel"]
+material = SubResource("mat_funnel")
+top_radius = 0.78
+bottom_radius = 0.18
+height = 3.0
+radial_segments = 28
+rings = 6
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="ShaderMaterial" id="mat_streaks"]
+render_priority = 1
+shader = ExtResource("sh_wind_wisp")
+shader_parameter/soft_distance = 0.1
+shader_parameter/core = Color(1, 1, 1, 1)
+shader_parameter/body = Color(0.86, 1, 0.95, 1)
+shader_parameter/rim = Color(0.07, 0.44, 0.4, 1)
+shader_parameter/bend = null
+shader_parameter/grow = null
+shader_parameter/catch_from = null
+shader_parameter/opacity = null
+shader_parameter/appear_at = null
+
+[sub_resource type="QuadMesh" id="mesh_streaks"]
+material = SubResource("mat_streaks")
+size = Vector2(0.06, 0.6)
+
+[sub_resource type="ShaderMaterial" id="mat_leaves"]
+render_priority = 2
+shader = ExtResource("sh_wind_leaf")
+shader_parameter/soft_distance = 0.08
+shader_parameter/light = null
+shader_parameter/light2 = null
+shader_parameter/dark = null
+shader_parameter/under = null
+shader_parameter/edge = null
+shader_parameter/tumble = null
+shader_parameter/shrink_from = null
+shader_parameter/appear_at = null
+
+[sub_resource type="QuadMesh" id="mesh_leaves"]
+material = SubResource("mat_leaves")
+size = Vector2(0.1736, 0.28)
+
+[sub_resource type="AudioStreamRandomizer" id="snd"]
+random_pitch = 1.04
+random_volume_offset_db = 1.0
+streams_count = 5
+stream_0/stream = ExtResource("s1")
+stream_1/stream = ExtResource("s2")
+stream_2/stream = ExtResource("s3")
+stream_3/stream = ExtResource("s4")
+stream_4/stream = ExtResource("s5")
+
+[node name="Tornado" type="Node3D"]
+script = ExtResource("fx")
+metadata/stage_height = 0.0
+metadata/stage_distance = 7.5
+
+[node name="Ground" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+emitting = false
+amount = 1
+lifetime = 1.1
+one_shot = true
+preprocess = 0.016666666666666666
+explosiveness = 1.0
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+local_coords = true
+mesh = SubResource("mesh_ground")
+gravity = Vector3(0, 0, 0)
+angle_max = 360.0
+
+[node name="Flash" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+emitting = false
+amount = 1
+lifetime = 0.14
+one_shot = true
+preprocess = 0.016666666666666666
+explosiveness = 1.0
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+mesh = SubResource("mesh_flash")
+gravity = Vector3(0, 0, 0)
+
+[node name="Base" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+emitting = false
+amount = 18
+lifetime = 0.8
+one_shot = true
+preprocess = 0.016666666666666666
+explosiveness = 0.4
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+mesh = SubResource("mesh_base")
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.02
+emission_ring_radius = 0.6
+emission_ring_inner_radius = 0.25
+emission_ring_cone_angle = 90.0
+particle_flag_align_y = true
+gravity = Vector3(0, 0.6, 0)
+radial_accel_min = -4.0
+radial_accel_max = -2.8
+tangential_accel_min = 4.8
+tangential_accel_max = 6.0
+angle_max = 360.0
+scale_amount_min = 0.7
+scale_amount_max = 1.3
+
+[node name="Core" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+emitting = false
+amount = 1
+lifetime = 1.05
+one_shot = true
+preprocess = 0.016666666666666666
+explosiveness = 1.0
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+local_coords = true
+mesh = SubResource("mesh_core")
+gravity = Vector3(0, 0, 0)
+
+[node name="Funnel" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+emitting = false
+amount = 1
+lifetime = 1.1
+one_shot = true
+preprocess = 0.016666666666666666
+explosiveness = 1.0
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+local_coords = true
+mesh = SubResource("mesh_funnel")
+gravity = Vector3(0, 0, 0)
+
+[node name="Streaks" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+emitting = false
+amount = 16
+lifetime = 0.5
+one_shot = true
+preprocess = 0.016666666666666666
+explosiveness = 0.2
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+mesh = SubResource("mesh_streaks")
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.02
+emission_ring_radius = 0.55
+emission_ring_inner_radius = 0.3
+emission_ring_cone_angle = 90.0
+particle_flag_align_y = true
+direction = Vector3(0, 1, 0)
+spread = 20.0
+gravity = Vector3(0, 4, 0)
+initial_velocity_min = 1.0
+initial_velocity_max = 2.0
+radial_accel_min = -3.0
+radial_accel_max = -2.1
+tangential_accel_min = 11.2
+tangential_accel_max = 14.0
+angle_max = 360.0
+scale_amount_min = 0.6
+scale_amount_max = 1.3
+
+[node name="Leaves" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+emitting = false
+amount = 18
+lifetime = 0.9
+one_shot = true
+preprocess = 0.016666666666666666
+explosiveness = 0.2
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+mesh = SubResource("mesh_leaves")
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.02
+emission_ring_radius = 0.95
+emission_ring_inner_radius = 0.4
+emission_ring_cone_angle = 90.0
+direction = Vector3(0, 1, 0)
+spread = 20.0
+gravity = Vector3(0, 3, 0)
+initial_velocity_min = 0.5
+initial_velocity_max = 1.5
+angular_velocity_min = -600.0
+angular_velocity_max = 600.0
+radial_accel_min = -5.0
+radial_accel_max = -3.5
+tangential_accel_min = 8.0
+tangential_accel_max = 10.0
+angle_max = 360.0
+scale_amount_min = 0.6
+scale_amount_max = 1.3
+anim_offset_max = 1.0
+
+[node name="Sound" type="AudioStreamPlayer3D" parent="."]
+stream = SubResource("snd")

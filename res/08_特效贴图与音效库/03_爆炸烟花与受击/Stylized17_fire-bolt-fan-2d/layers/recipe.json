@@ -1,0 +1,1919 @@
+{
+ "name": "fire-bolt-fan-2d",
+ "title": "Fire Bolt Fan (2D)",
+ "type": "2d",
+ "unit": "char",
+ "px_per_unit": 300,
+ "squash": 1,
+ "ground2d": 0.34,
+ "layers": [
+  {
+   "id": "body-light",
+   "sheet": "light-floor.png",
+   "frames": 1,
+   "place": "billboard",
+   "size": [
+    0.578,
+    0.578
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "frameMs": 1000,
+   "blend": "dodge",
+   "under": true,
+   "opacity": 1.0,
+   "fadeInMs": 40.0,
+   "fadeOutMs": 40,
+   "instances": [
+    {
+     "start": 110.0,
+     "life": 380.0,
+     "scale": 1.0,
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 0,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     }
+    },
+    {
+     "start": 155.0,
+     "life": 380.0,
+     "scale": 1.0,
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 1,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "bow": -0.3904,
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     }
+    },
+    {
+     "start": 200.0,
+     "life": 380.0,
+     "scale": 1.0,
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 2,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "bow": 0.3904,
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     }
+    },
+    {
+     "start": 245.0,
+     "life": 380.0,
+     "scale": 1.0,
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 0,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "bow": -1.0711,
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     }
+    },
+    {
+     "start": 290.0,
+     "life": 380.0,
+     "scale": 1.0,
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 1,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "bow": 1.0711,
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "light",
+   "sheet": "light.png",
+   "frames": 5,
+   "cols": 5,
+   "place": "billboard",
+   "size": [
+    0.825,
+    0.825
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "frameMs": 55,
+   "blend": "dodge",
+   "under": true,
+   "instances": [
+    {
+     "start": 478.0,
+     "hold": 1,
+     "scale": 0.948,
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 0,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     },
+     "offset": [
+      0.073,
+      0.0
+     ]
+    },
+    {
+     "start": 523.0,
+     "hold": 1,
+     "scale": 0.995,
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 1,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "bow": -0.3904,
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     },
+     "offset": [
+      0.073,
+      0.0
+     ]
+    },
+    {
+     "start": 568.0,
+     "hold": 1,
+     "scale": 0.921,
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 2,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "bow": 0.3904,
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     },
+     "offset": [
+      0.073,
+      0.0
+     ]
+    },
+    {
+     "start": 613.0,
+     "hold": 1,
+     "scale": 1.042,
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 0,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "bow": -1.0711,
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     },
+     "offset": [
+      0.073,
+      0.0
+     ]
+    },
+    {
+     "start": 658.0,
+     "hold": 1,
+     "scale": 1.315,
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 1,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "bow": 1.0711,
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     },
+     "offset": [
+      0.073,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hit-floor",
+   "sheet": "light-floor.png",
+   "frames": 1,
+   "place": "ground",
+   "squash": 0.34,
+   "size": [
+    1.4,
+    1.4
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "offset": [
+    0,
+    -0.62
+   ],
+   "frameMs": 260,
+   "fadeOutMs": 200,
+   "blend": "dodge",
+   "under": true,
+   "instances": [
+    {
+     "start": 478.0,
+     "hold": 1,
+     "scale": 0.948,
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 0,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     },
+     "offset": [
+      0.073,
+      0.0
+     ]
+    },
+    {
+     "start": 523.0,
+     "hold": 1,
+     "scale": 0.995,
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 1,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "bow": -0.3904,
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     },
+     "offset": [
+      0.073,
+      0.0
+     ]
+    },
+    {
+     "start": 568.0,
+     "hold": 1,
+     "scale": 0.921,
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 2,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "bow": 0.3904,
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     },
+     "offset": [
+      0.073,
+      0.0
+     ]
+    },
+    {
+     "start": 613.0,
+     "hold": 1,
+     "scale": 1.042,
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 0,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "bow": -1.0711,
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     },
+     "offset": [
+      0.073,
+      0.0
+     ]
+    },
+    {
+     "start": 658.0,
+     "hold": 1,
+     "scale": 1.315,
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 1,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "bow": 1.0711,
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     },
+     "offset": [
+      0.073,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "rotate": "path",
+   "faces": "+x",
+   "loop": true,
+   "fadeInMs": 40.0,
+   "fadeOutMs": 0,
+   "stretchBySpeed": 0.3,
+   "flyStretch": 1.25,
+   "id": "body-mass",
+   "sheet": "body-mass.png",
+   "frames": 8,
+   "cols": 8,
+   "frameMs": 60,
+   "blend": "normal",
+   "place": "billboard",
+   "size": [
+    0.487,
+    0.3702
+   ],
+   "pivot": [
+    0.6691,
+    0.5
+   ],
+   "px": 300.0,
+   "instances": [
+    {
+     "start": 110.0,
+     "life": 380.0,
+     "scale": 1.0,
+     "phaseMs": 118.8,
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 0,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     }
+    },
+    {
+     "start": 155.0,
+     "life": 380.0,
+     "scale": 1.0,
+     "phaseMs": 98.6,
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 1,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "bow": -0.3904,
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     }
+    },
+    {
+     "start": 200.0,
+     "life": 380.0,
+     "scale": 1.0,
+     "phaseMs": 403.0,
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 2,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "bow": 0.3904,
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     }
+    },
+    {
+     "start": 245.0,
+     "life": 380.0,
+     "scale": 1.0,
+     "phaseMs": 442.6,
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 0,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "bow": -1.0711,
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     }
+    },
+    {
+     "start": 290.0,
+     "life": 380.0,
+     "scale": 1.0,
+     "phaseMs": 212.4,
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 1,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "bow": 1.0711,
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     }
+    }
+   ]
+  },
+  {
+   "rotate": "path",
+   "faces": "+x",
+   "loop": true,
+   "fadeInMs": 40.0,
+   "fadeOutMs": 0,
+   "stretchBySpeed": 0.3,
+   "flyStretch": 1.25,
+   "id": "body-glow",
+   "sheet": "body-glow.png",
+   "frames": 8,
+   "cols": 8,
+   "frameMs": 60,
+   "blend": "normal",
+   "place": "billboard",
+   "size": [
+    0.487,
+    0.3702
+   ],
+   "pivot": [
+    0.6691,
+    0.5
+   ],
+   "px": 300.0,
+   "instances": [
+    {
+     "start": 110.0,
+     "life": 380.0,
+     "scale": 1.0,
+     "phaseMs": 118.8,
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 0,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     }
+    },
+    {
+     "start": 155.0,
+     "life": 380.0,
+     "scale": 1.0,
+     "phaseMs": 98.6,
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 1,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "bow": -0.3904,
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     }
+    },
+    {
+     "start": 200.0,
+     "life": 380.0,
+     "scale": 1.0,
+     "phaseMs": 403.0,
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 2,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "bow": 0.3904,
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     }
+    },
+    {
+     "start": 245.0,
+     "life": 380.0,
+     "scale": 1.0,
+     "phaseMs": 442.6,
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 0,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "bow": -1.0711,
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     }
+    },
+    {
+     "start": 290.0,
+     "life": 380.0,
+     "scale": 1.0,
+     "phaseMs": 212.4,
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 1,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "bow": 1.0711,
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "impact-ball",
+   "sheet": "impact-ball.png",
+   "frames": 13,
+   "cols": 13,
+   "frameMs": 54.3,
+   "frameEnds": [
+    18.9,
+    49.9,
+    87.9,
+    131.6,
+    179.8,
+    232.1,
+    288.0,
+    347.2,
+    409.4,
+    474.5,
+    542.2,
+    612.5,
+    685.1
+   ],
+   "blend": "normal",
+   "place": "billboard",
+   "size": [
+    0.836,
+    0.836
+   ],
+   "pivot": [
+    0.5,
+    0.5316
+   ],
+   "px": 300.239,
+   "instances": [
+    {
+     "start": 478.0,
+     "hold": 1,
+     "scale": 0.948,
+     "spin": -44.2,
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 0,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     },
+     "offset": [
+      0.073,
+      0.0
+     ]
+    },
+    {
+     "start": 523.0,
+     "hold": 1,
+     "scale": 0.995,
+     "spin": 26.8,
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 1,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "bow": -0.3904,
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     },
+     "offset": [
+      0.073,
+      0.0
+     ]
+    },
+    {
+     "start": 568.0,
+     "hold": 1,
+     "scale": 0.921,
+     "spin": -50.5,
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 2,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "bow": 0.3904,
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     },
+     "offset": [
+      0.073,
+      0.0
+     ]
+    },
+    {
+     "start": 613.0,
+     "hold": 1,
+     "scale": 1.042,
+     "spin": 42.2,
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 0,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "bow": -1.0711,
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     },
+     "offset": [
+      0.073,
+      0.0
+     ]
+    },
+    {
+     "start": 658.0,
+     "hold": 1,
+     "scale": 1.315,
+     "spin": -29.3,
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 1,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "bow": 1.0711,
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     },
+     "offset": [
+      0.073,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "impact-glow",
+   "sheet": "impact-glow.png",
+   "frames": 8,
+   "cols": 8,
+   "frameMs": 47.5,
+   "frameEnds": [
+    20.7,
+    54.6,
+    96.3,
+    144.0,
+    196.8,
+    254.0,
+    315.2,
+    380.0
+   ],
+   "blend": "normal",
+   "place": "billboard",
+   "size": [
+    0.836,
+    0.836
+   ],
+   "pivot": [
+    0.5,
+    0.5316
+   ],
+   "px": 300.239,
+   "instances": [
+    {
+     "start": 478.0,
+     "hold": 1,
+     "scale": 0.948,
+     "spin": -44.2,
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 0,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     },
+     "offset": [
+      0.073,
+      0.0
+     ]
+    },
+    {
+     "start": 523.0,
+     "hold": 1,
+     "scale": 0.995,
+     "spin": 26.8,
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 1,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "bow": -0.3904,
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     },
+     "offset": [
+      0.073,
+      0.0
+     ]
+    },
+    {
+     "start": 568.0,
+     "hold": 1,
+     "scale": 0.921,
+     "spin": -50.5,
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 2,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "bow": 0.3904,
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     },
+     "offset": [
+      0.073,
+      0.0
+     ]
+    },
+    {
+     "start": 613.0,
+     "hold": 1,
+     "scale": 1.042,
+     "spin": 42.2,
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 0,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "bow": -1.0711,
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     },
+     "offset": [
+      0.073,
+      0.0
+     ]
+    },
+    {
+     "start": 658.0,
+     "hold": 1,
+     "scale": 1.315,
+     "spin": -29.3,
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 1,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "bow": 1.0711,
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     },
+     "offset": [
+      0.073,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "rotate": "path",
+   "faces": "+x",
+   "loop": true,
+   "fadeInMs": 14,
+   "fadeOutMs": 14,
+   "stretchBySpeed": 0.3,
+   "flyStretch": 1.25,
+   "id": "charge",
+   "sheet": "body-glow.png",
+   "frames": 8,
+   "cols": 8,
+   "frameMs": 60,
+   "blend": "normal",
+   "place": "billboard",
+   "size": [
+    0.487,
+    0.3702
+   ],
+   "pivot": [
+    0.6691,
+    0.5
+   ],
+   "px": 300.0,
+   "instances": [
+    {
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 0,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     },
+     "hold": 0,
+     "start": 0.0,
+     "life": 58.0,
+     "scale": 0.35
+    },
+    {
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 0,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     },
+     "hold": 0,
+     "start": 44.0,
+     "life": 49.2,
+     "scale": 0.6
+    },
+    {
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 0,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     },
+     "hold": 0,
+     "start": 79.2,
+     "life": 44.8,
+     "scale": 0.85
+    },
+    {
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 1,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "bow": -0.3904,
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     },
+     "hold": 0,
+     "start": 45.0,
+     "life": 58.0,
+     "scale": 0.35
+    },
+    {
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 1,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "bow": -0.3904,
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     },
+     "hold": 0,
+     "start": 89.0,
+     "life": 49.2,
+     "scale": 0.6
+    },
+    {
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 1,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "bow": -0.3904,
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     },
+     "hold": 0,
+     "start": 124.2,
+     "life": 44.8,
+     "scale": 0.85
+    },
+    {
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 2,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "bow": 0.3904,
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     },
+     "hold": 0,
+     "start": 90.0,
+     "life": 58.0,
+     "scale": 0.35
+    },
+    {
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 2,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "bow": 0.3904,
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     },
+     "hold": 0,
+     "start": 134.0,
+     "life": 49.2,
+     "scale": 0.6
+    },
+    {
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 2,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "bow": 0.3904,
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     },
+     "hold": 0,
+     "start": 169.2,
+     "life": 44.8,
+     "scale": 0.85
+    },
+    {
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 0,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "bow": -1.0711,
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     },
+     "hold": 0,
+     "start": 135.0,
+     "life": 58.0,
+     "scale": 0.35
+    },
+    {
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 0,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "bow": -1.0711,
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     },
+     "hold": 0,
+     "start": 179.0,
+     "life": 49.2,
+     "scale": 0.6
+    },
+    {
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 0,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "bow": -1.0711,
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     },
+     "hold": 0,
+     "start": 214.2,
+     "life": 44.8,
+     "scale": 0.85
+    },
+    {
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 1,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "bow": 1.0711,
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     },
+     "hold": 0,
+     "start": 180.0,
+     "life": 58.0,
+     "scale": 0.35
+    },
+    {
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 1,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "bow": 1.0711,
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     },
+     "hold": 0,
+     "start": 224.0,
+     "life": 49.2,
+     "scale": 0.6
+    },
+    {
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 1,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "bow": 1.0711,
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     },
+     "hold": 0,
+     "start": 259.2,
+     "life": 44.8,
+     "scale": 0.85
+    }
+   ]
+  },
+  {
+   "id": "hit-flash",
+   "kind": "hit",
+   "durMs": 110,
+   "strength": 0.3,
+   "tint": 0.15,
+   "color": "#d81e00",
+   "instances": [
+    {
+     "start": 490.0,
+     "target": 0,
+     "aim": {
+      "anchor": "target",
+      "index": 0,
+      "offset": [
+       0.0,
+       0.62
+      ]
+     },
+     "radius": 0.4961,
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 0,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     }
+    },
+    {
+     "start": 535.0,
+     "target": 1,
+     "aim": {
+      "anchor": "target",
+      "index": 1,
+      "offset": [
+       0.0,
+       0.62
+      ]
+     },
+     "radius": 0.4961,
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 1,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "bow": -0.3904,
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     }
+    },
+    {
+     "start": 580.0,
+     "target": 2,
+     "aim": {
+      "anchor": "target",
+      "index": 2,
+      "offset": [
+       0.0,
+       0.62
+      ]
+     },
+     "radius": 0.4961,
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 2,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "bow": 0.3904,
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     }
+    },
+    {
+     "start": 625.0,
+     "target": 0,
+     "aim": {
+      "anchor": "target",
+      "index": 0,
+      "offset": [
+       0.0,
+       0.62
+      ]
+     },
+     "radius": 0.4961,
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 0,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "bow": -1.0711,
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     }
+    },
+    {
+     "start": 670.0,
+     "target": 1,
+     "aim": {
+      "anchor": "target",
+      "index": 1,
+      "offset": [
+       0.0,
+       0.62
+      ]
+     },
+     "radius": 0.4961,
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       0.3475,
+       0.45
+      ]
+     },
+     "to": {
+      "anchor": "target",
+      "index": 1,
+      "offset": [
+       -0.2211,
+       0.62
+      ]
+     },
+     "yaw": 0.0,
+     "arc": 0.0,
+     "ease": "linear",
+     "bow": 1.0711,
+     "motion": {
+      "decel": 0.66,
+      "power": 2
+     }
+    }
+   ]
+  }
+ ],
+ "copyright": "(c) 2026 Runan Studio. Licensed asset: copying, sharing and resale prohibited. See LICENSE.txt"
+}

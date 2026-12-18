@@ -1,0 +1,35 @@
+{
+ "columns": [
+  "transparent",
+  "ink",
+  "ink_shadow",
+  "ink_mid",
+  "ink_lit",
+  "ink_rim",
+  "cream_shadow",
+  "cream_mid",
+  "cream",
+  "red_shadow",
+  "red",
+  "red_hi",
+  "bulb_glow",
+  "bulb_dim",
+  "visor",
+  "goggle_cream",
+  "goggle_red",
+  "outline",
+  "bulb_half"
+ ],
+ "rows": [
+  "brand",
+  "night",
+  "warm",
+  "mono",
+  "forest"
+ ],
+ "locked": [
+  "goggle_cream",
+  "goggle_red"
+ ],
+ "note": "column x = palette index x of the indexed sheets; row 0 = brand. Goggle cream/red columns never change."
+}

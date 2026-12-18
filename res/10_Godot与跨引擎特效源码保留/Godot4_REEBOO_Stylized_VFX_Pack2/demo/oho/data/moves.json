@@ -1,0 +1,577 @@
+{
+ "_doc": "Oho's base moves (not expressions): same track format as one library.json variant (expressions/SCHEMA.md, poses.md), so every renderer plays them with the same code. Pose names starting with 'move.' are defined here in the poses.md format (body: body_pitch, body_drop in body heights, head_pitch, legs; arms: elevation, heading, thumb; legs: leg_*_pitch / leg_*_roll, plus lift_l / lift_r = foot lift in goggle cells, 2D only). 30 fps; pixel_frames = the drawings the pixel style keeps (walk: 8 drawings x 100 ms). character.md section 4: Stand By, Happy Hop, Low Wave, Little March, talking = bulb on stressed syllables.",
+ "fps": 30,
+ "poses": {
+  "body": {
+   "move.contact_r": {
+    "body_drop": -0.009,
+    "legs": "move.contact_r"
+   },
+   "move.down_r": {
+    "body_drop": -0.018,
+    "legs": "move.down_r"
+   },
+   "move.pass_r": {
+    "body_drop": 0.0,
+    "legs": "move.pass_r"
+   },
+   "move.up_r": {
+    "body_drop": 0.009,
+    "legs": "move.up_r"
+   },
+   "move.contact_l": {
+    "body_drop": -0.009,
+    "legs": "move.contact_l"
+   },
+   "move.down_l": {
+    "body_drop": -0.018,
+    "legs": "move.down_l"
+   },
+   "move.pass_l": {
+    "body_drop": 0.0,
+    "legs": "move.pass_l"
+   },
+   "move.up_l": {
+    "body_drop": 0.009,
+    "legs": "move.up_l"
+   },
+   "move.bob_up": {
+    "body_drop": 0.013
+   },
+   "move.bob_down": {
+    "body_drop": -0.0075
+   },
+   "move.crouch": {
+    "body_pitch": 4,
+    "body_drop": -0.022,
+    "head_pitch": 3
+   },
+   "move.air": {
+    "body_pitch": -2,
+    "head_pitch": -2,
+    "legs": "air"
+   }
+  },
+  "arms": {
+   "move.swing_fwd": {
+    "elevation": 28,
+    "heading": 90,
+    "thumb": "in"
+   },
+   "move.swing_back": {
+    "elevation": 28,
+    "heading": -90,
+    "thumb": "in"
+   },
+   "move.wave_hi": {
+    "elevation": 70,
+    "heading": 0,
+    "thumb": "in"
+   },
+   "move.wave_lo": {
+    "elevation": 42,
+    "heading": 0,
+    "thumb": "in"
+   }
+  },
+  "legs": {
+   "move.contact_r": {
+    "leg_l_pitch": -15,
+    "leg_r_pitch": 15
+   },
+   "move.down_r": {
+    "leg_l_pitch": -8,
+    "leg_r_pitch": 8
+   },
+   "move.pass_r": {
+    "leg_l_pitch": 0,
+    "leg_r_pitch": -2,
+    "lift_l": 1.0
+   },
+   "move.up_r": {
+    "leg_l_pitch": 8,
+    "leg_r_pitch": -8
+   },
+   "move.contact_l": {
+    "leg_l_pitch": 15,
+    "leg_r_pitch": -15
+   },
+   "move.down_l": {
+    "leg_l_pitch": 8,
+    "leg_r_pitch": -8
+   },
+   "move.pass_l": {
+    "leg_l_pitch": -2,
+    "leg_r_pitch": 0,
+    "lift_r": 1.0
+   },
+   "move.up_l": {
+    "leg_l_pitch": -8,
+    "leg_r_pitch": 8
+   }
+  }
+ },
+ "moves": {
+  "idle": {
+   "label": "Stand By",
+   "view": "front",
+   "duration_frames": 60,
+   "loop": true,
+   "pixel_frames": [
+    0,
+    12,
+    24,
+    36,
+    48
+   ],
+   "body": [
+    {
+     "f": 0,
+     "pose": "stand"
+    },
+    {
+     "f": 15,
+     "pose": "move.bob_up"
+    },
+    {
+     "f": 30,
+     "pose": "stand"
+    },
+    {
+     "f": 45,
+     "pose": "move.bob_down"
+    },
+    {
+     "f": 59,
+     "pose": "stand"
+    }
+   ],
+   "antenna": [
+    {
+     "f": 0,
+     "side": 0
+    },
+    {
+     "f": 20,
+     "side": 3
+    },
+    {
+     "f": 50,
+     "side": -3
+    },
+    {
+     "f": 59,
+     "side": 0
+    }
+   ],
+   "bulb": [
+    {
+     "f": 0,
+     "level": 1.0
+    }
+   ],
+   "face": "neutral"
+  },
+  "walk": {
+   "label": "Little March",
+   "view": "three_quarter",
+   "duration_frames": 24,
+   "loop": true,
+   "pixel_frames": [
+    0,
+    3,
+    6,
+    9,
+    12,
+    15,
+    18,
+    21
+   ],
+   "body": [
+    {
+     "f": 0,
+     "pose": "move.contact_r",
+     "arm_l": "move.swing_fwd",
+     "arm_r": "move.swing_back",
+     "ease": "snap"
+    },
+    {
+     "f": 3,
+     "pose": "move.down_r",
+     "arm_l": "move.swing_fwd",
+     "arm_r": "move.swing_back",
+     "ease": "snap"
+    },
+    {
+     "f": 6,
+     "pose": "move.pass_r",
+     "arm_l": "rest",
+     "arm_r": "rest",
+     "ease": "snap"
+    },
+    {
+     "f": 9,
+     "pose": "move.up_r",
+     "arm_l": "move.swing_back",
+     "arm_r": "move.swing_fwd",
+     "ease": "snap"
+    },
+    {
+     "f": 12,
+     "pose": "move.contact_l",
+     "arm_l": "move.swing_back",
+     "arm_r": "move.swing_fwd",
+     "ease": "snap"
+    },
+    {
+     "f": 15,
+     "pose": "move.down_l",
+     "arm_l": "move.swing_back",
+     "arm_r": "move.swing_fwd",
+     "ease": "snap"
+    },
+    {
+     "f": 18,
+     "pose": "move.pass_l",
+     "arm_l": "rest",
+     "arm_r": "rest",
+     "ease": "snap"
+    },
+    {
+     "f": 21,
+     "pose": "move.up_l",
+     "arm_l": "move.swing_fwd",
+     "arm_r": "move.swing_back",
+     "ease": "snap"
+    },
+    {
+     "f": 23,
+     "pose": "move.up_l",
+     "arm_l": "move.swing_fwd",
+     "arm_r": "move.swing_back",
+     "ease": "snap"
+    }
+   ],
+   "antenna": [
+    {
+     "f": 0,
+     "bend": -4,
+     "ease": "snap"
+    },
+    {
+     "f": 6,
+     "bend": -1,
+     "ease": "snap"
+    },
+    {
+     "f": 12,
+     "bend": -4,
+     "ease": "snap"
+    },
+    {
+     "f": 18,
+     "bend": -1,
+     "ease": "snap"
+    }
+   ],
+   "bulb": [
+    {
+     "f": 0,
+     "level": 1.0
+    }
+   ],
+   "face": "neutral"
+  },
+  "hop": {
+   "label": "Happy Hop",
+   "view": "front",
+   "duration_frames": 30,
+   "loop": false,
+   "pixel_frames": [
+    0,
+    4,
+    8,
+    11,
+    14,
+    17,
+    20,
+    24
+   ],
+   "body": [
+    {
+     "f": 0,
+     "pose": "stand"
+    },
+    {
+     "f": 5,
+     "pose": "move.crouch"
+    },
+    {
+     "f": 8,
+     "pose": "move.air",
+     "lift": 0.06,
+     "ease": "linear"
+    },
+    {
+     "f": 12,
+     "pose": "move.air",
+     "lift": 0.15
+    },
+    {
+     "f": 16,
+     "pose": "move.air",
+     "lift": 0.06
+    },
+    {
+     "f": 18,
+     "pose": "move.crouch",
+     "lift": 0.0,
+     "ease": "linear"
+    },
+    {
+     "f": 23,
+     "pose": "stand"
+    },
+    {
+     "f": 29,
+     "pose": "stand"
+    }
+   ],
+   "antenna": [
+    {
+     "f": 0,
+     "bend": 0
+    },
+    {
+     "f": 5,
+     "bend": 4
+    },
+    {
+     "f": 9,
+     "bend": -8,
+     "spring": 0.0
+    },
+    {
+     "f": 18,
+     "bend": 0,
+     "spring": 0.8
+    },
+    {
+     "f": 29,
+     "bend": 0
+    }
+   ],
+   "bulb": [
+    {
+     "f": 0,
+     "level": 1.0
+    },
+    {
+     "f": 12,
+     "level": 1.6
+    },
+    {
+     "f": 20,
+     "level": 1.0
+    }
+   ],
+   "face": "neutral"
+  },
+  "wave": {
+   "label": "Low Wave",
+   "view": "front",
+   "duration_frames": 40,
+   "loop": false,
+   "pixel_frames": [
+    0,
+    5,
+    10,
+    15,
+    20,
+    25,
+    30,
+    35
+   ],
+   "body": [
+    {
+     "f": 0,
+     "pose": "stand"
+    },
+    {
+     "f": 5,
+     "pose": "stand",
+     "tilt": 5,
+     "arm_r": "move.wave_hi"
+    },
+    {
+     "f": 10,
+     "pose": "stand",
+     "tilt": 5,
+     "arm_r": "move.wave_lo"
+    },
+    {
+     "f": 15,
+     "pose": "stand",
+     "tilt": 5,
+     "arm_r": "move.wave_hi"
+    },
+    {
+     "f": 20,
+     "pose": "stand",
+     "tilt": 5,
+     "arm_r": "move.wave_lo"
+    },
+    {
+     "f": 25,
+     "pose": "stand",
+     "tilt": 5,
+     "arm_r": "move.wave_hi"
+    },
+    {
+     "f": 30,
+     "pose": "stand",
+     "tilt": 5,
+     "arm_r": "move.wave_lo"
+    },
+    {
+     "f": 36,
+     "pose": "stand"
+    },
+    {
+     "f": 39,
+     "pose": "stand"
+    }
+   ],
+   "antenna": [
+    {
+     "f": 0,
+     "side": 0
+    },
+    {
+     "f": 5,
+     "spring": 0.3,
+     "side": 6
+    },
+    {
+     "f": 30,
+     "side": 4
+    },
+    {
+     "f": 39,
+     "side": 0
+    }
+   ],
+   "bulb": [
+    {
+     "f": 0,
+     "level": 1.0
+    }
+   ],
+   "face": "neutral"
+  },
+  "talk": {
+   "label": "Talking (bulb on stressed syllables)",
+   "view": "front",
+   "duration_frames": 32,
+   "loop": true,
+   "pixel_frames": [
+    0,
+    4,
+    8,
+    12,
+    16,
+    20,
+    24,
+    28
+   ],
+   "body": [
+    {
+     "f": 0,
+     "pose": "stand",
+     "tilt": 0
+    },
+    {
+     "f": 8,
+     "pose": "move.bob_up",
+     "tilt": 2
+    },
+    {
+     "f": 16,
+     "pose": "stand",
+     "tilt": 0
+    },
+    {
+     "f": 24,
+     "pose": "move.bob_up",
+     "tilt": -2
+    },
+    {
+     "f": 31,
+     "pose": "stand",
+     "tilt": 0
+    }
+   ],
+   "antenna": [
+    {
+     "f": 0,
+     "side": 0
+    },
+    {
+     "f": 8,
+     "side": 2
+    },
+    {
+     "f": 24,
+     "side": -2
+    },
+    {
+     "f": 31,
+     "side": 0
+    }
+   ],
+   "bulb": [
+    {
+     "f": 0,
+     "level": 1.0,
+     "ease": "snap"
+    },
+    {
+     "f": 4,
+     "level": 1.7,
+     "ease": "snap"
+    },
+    {
+     "f": 8,
+     "level": 1.0,
+     "ease": "snap"
+    },
+    {
+     "f": 12,
+     "level": 1.35,
+     "ease": "snap"
+    },
+    {
+     "f": 16,
+     "level": 1.0,
+     "ease": "snap"
+    },
+    {
+     "f": 20,
+     "level": 1.7,
+     "ease": "snap"
+    },
+    {
+     "f": 24,
+     "level": 1.0,
+     "ease": "snap"
+    },
+    {
+     "f": 28,
+     "level": 1.35,
+     "ease": "snap"
+    }
+   ],
+   "face": "neutral"
+  }
+ }
+}

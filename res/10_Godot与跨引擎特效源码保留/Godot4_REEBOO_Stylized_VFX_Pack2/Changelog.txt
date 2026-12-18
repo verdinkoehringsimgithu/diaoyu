@@ -1,0 +1,30 @@
+v1.1.0 (2026-12-17)
+- Torch Flame: flame tongues that lick upward, with a hot core, instead of round puffs (new shader vfx_flame).
+- Lightning Orb: shorter arcs that fade before the floor; the surface of the ball shows better.
+- The 5 effects are the same files as in the full pack v2.1.0.
+- previews/ picture re-rendered from this version.
+
+v1.0.5 (2026-12-17)
+- The 5 effects and their shaders are now the same files as in the full pack v2.0.6: coins that bounce and stay gold, blue frost with
+  faceted crystals, a cleaner Critical Hit cut, an orange torch flame and coloured cores instead of white.
+- previews/ picture re-rendered from this version.
+
+v1.0.4 (2026-12-12)
+- Particle Shape option 5 renamed from "Star" to "Twinkle" (same look, same index; your scenes keep working).
+
+v1.0.3 (2026-12-10)
+- Reworked Critical Hit, Frost Nova, Coin Burst: clearer first frames, motion and fade-out.
+- Coin Burst has a floor collider at its origin: coins bounce at the height where you spawn it.
+- README: Frost Nova uses about 230 particles; the other four effects stay under 150.
+- Added README.txt (where things are) and a previews/ folder with a picture of every effect in this sample. Godot does not import previews/.
+
+v1.0.2 (2026-11-21)
+- README lists only the 5 effects in this sample; its code example now spawns critical_hit.tscn.
+- README: the requirements line names only the Godot version we tested (4.4.1); the Shape list
+  names the shapes the effects use.
+- Links point to reeboolabs.itch.io, the store's current address. Added GET_THE_FULL_PACK.url.
+- Demo: Oho, the REEBOO Labs mascot, stands beside the effect and reacts when it plays (demo/oho, demo only).
+- project.godot feature tag is 4.4 (was 4.7), so Godot 4.4 opens it without a newer-version warning.
+
+v1.0.1 (2026-11-11)
+- Sparkle particles are now soft dots (no four-point twinkles) in: coin_burst, critical_hit, frost_nova, lightning_orb.

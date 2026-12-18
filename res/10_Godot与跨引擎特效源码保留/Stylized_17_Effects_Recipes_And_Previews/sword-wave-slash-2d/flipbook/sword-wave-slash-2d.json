@@ -1,0 +1,17 @@
+{
+ "name": "sword-wave-slash-2d",
+ "title": "Sword Wave Slash (2D)",
+ "sheet_alpha": "sword-wave-slash-2d_alpha.png",
+ "sheet_additive": "sword-wave-slash-2d_black.png",
+ "cols": 4,
+ "rows": 4,
+ "frames": 14,
+ "frame_width": 512,
+ "frame_height": 250,
+ "frame_ms": 47.86,
+ "fps": 20.89,
+ "duration_ms": 670,
+ "order": "left-to-right, top-to-bottom",
+ "alpha": "straight",
+ "copyright": "(c) 2026 Runan Studio. Licensed asset: copying, sharing and resale prohibited. See LICENSE.txt"
+}

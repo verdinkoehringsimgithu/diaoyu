@@ -1,0 +1,17 @@
+{
+ "name": "sword-ring-volley-2d",
+ "title": "Sword Ring Volley (2D)",
+ "sheet_alpha": "sword-ring-volley-2d_alpha.png",
+ "sheet_additive": "sword-ring-volley-2d_black.png",
+ "cols": 5,
+ "rows": 5,
+ "frames": 25,
+ "frame_width": 512,
+ "frame_height": 297,
+ "frame_ms": 48.29,
+ "fps": 20.71,
+ "duration_ms": 1207,
+ "order": "left-to-right, top-to-bottom",
+ "alpha": "straight",
+ "copyright": "(c) 2026 Runan Studio. Licensed asset: copying, sharing and resale prohibited. See LICENSE.txt"
+}

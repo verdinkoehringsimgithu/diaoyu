@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_AL_ArcaneSurge_Runes
+  m_Shader: {fileID: 4800000, guid: cb97044e1ff0b32e9228513f12383696, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords:
+  - _BILLBOARD_ON
+  - _UPRIGHT_ON
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _Lanes:
+        m_Texture: {fileID: 2800000, guid: ec77d61be11abbe4a9d2abb30852085e, type: 2}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Noise:
+        m_Texture: {fileID: 2800000, guid: 5ecf87cff26a910d799522e9179f7977, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Runes:
+        m_Texture: {fileID: 2800000, guid: 7aba3d1d024e8e67468851e7984ca547, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Billboard: 1
+    - _Fade: 1
+    - _Glow: 0.6
+    - _Intensity: 2.4
+    - _StrikeBuilt: 0.45
+    - _StrikeNow: 0.45
+    - _TimeOffset: 0.17500001
+    - _Upright: 1
+    - _Weight: 0.034
+    m_Colors:
+    - _Core: {r: 0.8399999, g: 0.95, b: 1, a: 1}
+    - _FxOffset: {r: 0.048577547, g: -1.2282696, b: 0.19997287, a: 0}
+    - _LaneSpan: {r: 0, g: 0.008333334, b: 260, a: 28}
+    - _Loop: {r: 0, g: 0, b: 0, a: 0}
+    - _Tint: {r: 0.62, g: 0.35999998, b: 1, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

@@ -22,7 +22,9 @@ Shader "QingLan/MoonCraft" {
    #ifndef UNITY_COLORSPACE_GAMMA
     baseCol=GammaToLinearSpace(baseCol);
    #endif
-   o.Albedo=tex2D(_MainTex, IN.uv_MainTex).rgb * baseCol * _Tint.rgb;
+   fixed4 texSample=tex2D(_MainTex, IN.uv_MainTex);
+   clip(texSample.a - 0.2);
+   o.Albedo=texSample.rgb * baseCol * _Tint.rgb;
    o.Smoothness=_Smooth; o.Metallic=_Metal;
    half rim=1-saturate(dot(normalize(IN.viewDir),float3(0,0,1)));
    o.Emission=_Emission.rgb+half3(.17,.58,1)*_Edge*rim*rim+o.Albedo*.085;

@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_EL_EmberFireNova_KindlingTongues
+  m_Shader: {fileID: 4800000, guid: b1db2e939b893586f45a1bbf4b11e466, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: 3006
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _Lanes:
+        m_Texture: {fileID: 2800000, guid: 08b5cf502b0396d449c14885759e0c2b, type: 2}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Noise:
+        m_Texture: {fileID: 2800000, guid: c1fdab48acc703249dad401bbbafc346, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Alpha: 1
+    - _Dissolve: 0
+    - _Fade: 1
+    - _Foot: 0.3
+    - _Full: 0
+    - _Grain: 1
+    - _Heart: 1
+    - _Intensity: 0.85
+    - _Now: 0
+    - _Rag: 1
+    - _Scroll: 2.8
+    - _StrikeBuilt: 0.5
+    - _StrikeNow: 0.5
+    - _Sway: 1
+    - _TimeOffset: 0
+    - _Upright: 0
+    m_Colors:
+    - _Core: {r: 0.9808, g: 0.56759995, b: 0.32799995, a: 1}
+    - _FxOffset: {r: -0.4143777, g: -0.43251705, b: -0.43696308, a: 0}
+    - _LaneSpan: {r: 0, g: 0.008333334, b: 314, a: 28}
+    - _Loop: {r: 0, g: 0, b: 0, a: 0}
+    - _Second: {r: 0.92, g: 0.13999996, b: 0.049999982, a: 1}
+    - _Tint: {r: 0.968, g: 0.32599998, b: 0.079999976, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

@@ -1,0 +1,569 @@
+{
+ "name": "ground-fire-eruption-2d",
+ "title": "Ground Fire Eruption (2D)",
+ "type": "2d",
+ "unit": "char",
+ "px_per_unit": 300,
+ "squash": 0.34,
+ "ground2d": 0.34,
+ "layers": [
+  {
+   "id": "crack",
+   "sheet": "column-crack.png",
+   "frames": 6,
+   "cols": 6,
+   "frameMs": 70,
+   "loop": true,
+   "blend": "normal",
+   "place": "ground",
+   "size": [
+    0.972,
+    0.972
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "under": true,
+   "squash": 0.34,
+   "fadeInMs": 105.0,
+   "fadeOutMs": 90,
+   "instances": [
+    {
+     "start": 16.8,
+     "life": 201.6,
+     "at": {
+      "anchor": "target",
+      "index": 0,
+      "offset": [
+       0,
+       0
+      ]
+     },
+     "scale": 1.0
+    },
+    {
+     "start": 218.4,
+     "life": 311.6,
+     "at": {
+      "anchor": "target",
+      "index": 0,
+      "offset": [
+       0,
+       0
+      ]
+     },
+     "scale": 1.4
+    },
+    {
+     "start": 156.8,
+     "life": 201.6,
+     "at": {
+      "anchor": "target",
+      "index": 1,
+      "offset": [
+       0,
+       0
+      ]
+     },
+     "scale": 1.0
+    },
+    {
+     "start": 358.4,
+     "life": 311.6,
+     "at": {
+      "anchor": "target",
+      "index": 1,
+      "offset": [
+       0,
+       0
+      ]
+     },
+     "scale": 1.4
+    },
+    {
+     "start": 296.8,
+     "life": 201.6,
+     "at": {
+      "anchor": "target",
+      "index": 2,
+      "offset": [
+       0,
+       0
+      ]
+     },
+     "scale": 1.0
+    },
+    {
+     "start": 498.4,
+     "life": 311.6,
+     "at": {
+      "anchor": "target",
+      "index": 2,
+      "offset": [
+       0,
+       0
+      ]
+     },
+     "scale": 1.4
+    }
+   ]
+  },
+  {
+   "id": "column-scorch",
+   "sheet": "column-scorch.png",
+   "frames": 5,
+   "cols": 5,
+   "frameMs": 242.9,
+   "frameEnds": [
+    164.6,
+    378.1,
+    615.0,
+    868.6,
+    1135.3
+   ],
+   "blend": "normal",
+   "place": "ground",
+   "size": [
+    0.972,
+    0.972
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "under": true,
+   "squash": 0.34,
+   "opacity": 0.6,
+   "instances": [
+    {
+     "start": 420.0,
+     "at": {
+      "anchor": "target",
+      "index": 0,
+      "offset": [
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "start": 560.0,
+     "at": {
+      "anchor": "target",
+      "index": 1,
+      "offset": [
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "start": 700.0,
+     "at": {
+      "anchor": "target",
+      "index": 2,
+      "offset": [
+       0,
+       0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "column-column",
+   "sheet": "column-column.png",
+   "frames": 14,
+   "cols": 12,
+   "frameMs": 64.3,
+   "frameEnds": [
+    18.3,
+    47.3,
+    87.5,
+    134.7,
+    187.8,
+    247.6,
+    312.6,
+    382.6,
+    457.2,
+    536.2,
+    619.2,
+    706.2,
+    796.9,
+    900.0
+   ],
+   "blend": "normal",
+   "place": "billboard",
+   "size": [
+    1.1299,
+    1.795
+   ],
+   "pivot": [
+    0.5,
+    0.8621
+   ],
+   "instances": [
+    {
+     "start": 420.0,
+     "at": {
+      "anchor": "target",
+      "index": 0,
+      "offset": [
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "start": 560.0,
+     "at": {
+      "anchor": "target",
+      "index": 1,
+      "offset": [
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "start": 700.0,
+     "at": {
+      "anchor": "target",
+      "index": 2,
+      "offset": [
+       0,
+       0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "column-glow",
+   "sheet": "column-glow.png",
+   "frames": 13,
+   "cols": 12,
+   "frameMs": 64.3,
+   "frameEnds": [
+    18.3,
+    47.3,
+    87.5,
+    134.7,
+    187.8,
+    247.6,
+    312.6,
+    382.6,
+    457.2,
+    536.2,
+    619.2,
+    706.2,
+    796.9
+   ],
+   "blend": "normal",
+   "place": "billboard",
+   "size": [
+    1.1299,
+    1.795
+   ],
+   "pivot": [
+    0.5,
+    0.8621
+   ],
+   "instances": [
+    {
+     "start": 420.0,
+     "at": {
+      "anchor": "target",
+      "index": 0,
+      "offset": [
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "start": 560.0,
+     "at": {
+      "anchor": "target",
+      "index": 1,
+      "offset": [
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "start": 700.0,
+     "at": {
+      "anchor": "target",
+      "index": 2,
+      "offset": [
+       0,
+       0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "blast-ball",
+   "sheet": "impact-ball.png",
+   "frames": 13,
+   "cols": 9,
+   "frameMs": 54.3,
+   "frameEnds": [
+    18.9,
+    49.9,
+    87.9,
+    131.6,
+    179.8,
+    232.1,
+    288.0,
+    347.2,
+    409.4,
+    474.5,
+    542.2,
+    612.5,
+    685.1
+   ],
+   "blend": "normal",
+   "place": "billboard",
+   "size": [
+    1.368,
+    1.368
+   ],
+   "pivot": [
+    0.5,
+    0.5316
+   ],
+   "instances": [
+    {
+     "start": 530.0,
+     "at": {
+      "anchor": "target",
+      "index": 0,
+      "offset": [
+       0,
+       0.546
+      ]
+     },
+     "scale": 0.85,
+     "spin": -18
+    },
+    {
+     "start": 670.0,
+     "at": {
+      "anchor": "target",
+      "index": 1,
+      "offset": [
+       0,
+       0.546
+      ]
+     },
+     "scale": 0.85,
+     "spin": 12
+    },
+    {
+     "start": 810.0,
+     "at": {
+      "anchor": "target",
+      "index": 2,
+      "offset": [
+       0,
+       0.546
+      ]
+     },
+     "scale": 1.147,
+     "spin": -8
+    }
+   ]
+  },
+  {
+   "id": "blast-glow",
+   "sheet": "impact-glow.png",
+   "frames": 8,
+   "cols": 8,
+   "frameMs": 47.5,
+   "frameEnds": [
+    20.7,
+    54.6,
+    96.3,
+    144.0,
+    196.8,
+    254.0,
+    315.2,
+    380.0
+   ],
+   "blend": "normal",
+   "place": "billboard",
+   "size": [
+    1.368,
+    1.368
+   ],
+   "pivot": [
+    0.5,
+    0.5316
+   ],
+   "instances": [
+    {
+     "start": 530.0,
+     "at": {
+      "anchor": "target",
+      "index": 0,
+      "offset": [
+       0,
+       0.546
+      ]
+     },
+     "scale": 0.85,
+     "spin": -18
+    },
+    {
+     "start": 670.0,
+     "at": {
+      "anchor": "target",
+      "index": 1,
+      "offset": [
+       0,
+       0.546
+      ]
+     },
+     "scale": 0.85,
+     "spin": 12
+    },
+    {
+     "start": 810.0,
+     "at": {
+      "anchor": "target",
+      "index": 2,
+      "offset": [
+       0,
+       0.546
+      ]
+     },
+     "scale": 1.147,
+     "spin": -8
+    }
+   ]
+  },
+  {
+   "id": "smoke",
+   "sheet": "smoke.png",
+   "frames": 16,
+   "cols": 10,
+   "place": "billboard",
+   "size": [
+    1.35,
+    1.35
+   ],
+   "pivot": [
+    0.5,
+    0.7
+   ],
+   "frameMs": 75.0,
+   "px": 300.0,
+   "under": true,
+   "instances": [
+    {
+     "start": 870.0,
+     "at": {
+      "anchor": "target",
+      "index": 0,
+      "offset": [
+       0,
+       0.585
+      ]
+     }
+    },
+    {
+     "start": 1010.0,
+     "at": {
+      "anchor": "target",
+      "index": 1,
+      "offset": [
+       0,
+       0.585
+      ]
+     }
+    },
+    {
+     "start": 1150.0,
+     "at": {
+      "anchor": "target",
+      "index": 2,
+      "offset": [
+       0,
+       0.585
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "flash",
+   "kind": "flash",
+   "color": "#ff9a2e",
+   "peaks": [
+    [
+     530.0,
+     0.115
+    ],
+    [
+     670.0,
+     0.115
+    ],
+    [
+     810.0,
+     0.115
+    ]
+   ],
+   "decayMs": 70,
+   "instances": [
+    {
+     "start": 0
+    }
+   ]
+  },
+  {
+   "id": "hit-flash",
+   "kind": "hit",
+   "durMs": 160,
+   "strength": 0.3,
+   "tint": 0.3,
+   "color": "#ff5a1f",
+   "shake": 0.03,
+   "instances": [
+    {
+     "start": 530.0,
+     "target": 0
+    },
+    {
+     "start": 670.0,
+     "target": 1
+    },
+    {
+     "start": 810.0,
+     "target": 2
+    }
+   ]
+  },
+  {
+   "id": "actor-light",
+   "kind": "tint",
+   "color": "#ff9a2e",
+   "strength": 0.225,
+   "radius": 0.9525,
+   "height": 0.39,
+   "fadeInMs": 110.0,
+   "fadeOutMs": 450.0,
+   "instances": [
+    {
+     "start": 420.0,
+     "life": 1000.0
+    }
+   ]
+  }
+ ],
+ "copyright": "(c) 2026 Runan Studio. Licensed asset: copying, sharing and resale prohibited. See LICENSE.txt"
+}

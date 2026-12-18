@@ -1,0 +1,17 @@
+{
+ "name": "sword-wave-slash-3d",
+ "title": "Sword Wave Slash (3D)",
+ "sheet_alpha": "sword-wave-slash-3d_alpha.png",
+ "sheet_additive": "sword-wave-slash-3d_black.png",
+ "cols": 4,
+ "rows": 4,
+ "frames": 13,
+ "frame_width": 512,
+ "frame_height": 251,
+ "frame_ms": 46.92,
+ "fps": 21.31,
+ "duration_ms": 610,
+ "order": "left-to-right, top-to-bottom",
+ "alpha": "straight",
+ "copyright": "(c) 2026 Runan Studio. Licensed asset: copying, sharing and resale prohibited. See LICENSE.txt"
+}

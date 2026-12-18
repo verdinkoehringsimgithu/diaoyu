@@ -1,0 +1,22 @@
+Odd Jelly Games asset licence, version 1 (2026-10-28)
+
+These assets are made by Odd Jelly Games (oddjellygames.com). Buying or downloading them gives you,
+and the team you make your project with, the following rights.
+
+You may
+  - use them in any number of your own games, apps, films, pictures and other projects,
+    commercial or not, in any engine;
+  - change them as much as you like.
+
+You may not
+  - sell, share or give away the asset files themselves, changed or not, on their own or as part
+    of an asset pack, library, template or kit, or put them anywhere others can download them as
+    assets. Shipping them inside your finished game or app is fine;
+  - use the assets, or anything made from them, to train or fine-tune machine-learning or AI
+    models, or put them in a dataset meant for that.
+
+Credit ("Art by Odd Jelly Games") is welcome but not required.
+
+The assets come as they are, without warranty of any kind. Odd Jelly Games keeps the copyright.
+
+Bought on Fab? Then Fab's Standard Licence applies instead of this one.

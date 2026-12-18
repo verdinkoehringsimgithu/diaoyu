@@ -1,0 +1,17 @@
+{
+ "name": "tornado-burst-2d",
+ "title": "Tornado Burst (2D)",
+ "sheet_alpha": "tornado-burst-2d_alpha.png",
+ "sheet_additive": "tornado-burst-2d_black.png",
+ "cols": 7,
+ "rows": 6,
+ "frames": 42,
+ "frame_width": 512,
+ "frame_height": 331,
+ "frame_ms": 49.52,
+ "fps": 20.19,
+ "duration_ms": 2080,
+ "order": "left-to-right, top-to-bottom",
+ "alpha": "straight",
+ "copyright": "(c) 2026 Runan Studio. Licensed asset: copying, sharing and resale prohibited. See LICENSE.txt"
+}

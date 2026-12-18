@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fafc3a3214680dcc156295621c81bf9d, type: 3}
+  m_Name: EmberLightGroundCircles
+  m_EditorClassIdentifier: 
+  rim: 0
+  edgeFade: 1
+  opacity: 1
+  groundTuned: {fileID: 4800000, guid: 9307a27a012f6b2d1bc33a2492fd0fab, type: 3}
+  markTuned: {fileID: 4800000, guid: 39331e407f4aa3cc6981896e8a1e4f90, type: 3}
+  markThroughTuned: {fileID: 4800000, guid: 6135fd4047934309a98a5f1d980bf92d, type: 3}

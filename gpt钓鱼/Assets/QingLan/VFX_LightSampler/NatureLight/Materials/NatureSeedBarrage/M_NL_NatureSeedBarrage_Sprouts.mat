@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_NL_NatureSeedBarrage_Sprouts
+  m_Shader: {fileID: 4800000, guid: ab4f360f4329cd67a4cbfbc3f7c09efb, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _Lanes:
+        m_Texture: {fileID: 2800000, guid: ac68a3fe70c20114db7f714d7d8e8684, type: 2}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Noise:
+        m_Texture: {fileID: 2800000, guid: 6e2b641dfc016acdfa9b8a4f07ee175d, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Alpha: 1
+    - _Depth: 1.3
+    - _Dissolve: 0
+    - _Fade: 1
+    - _Flash: 0
+    - _FloorY: 0.005
+    - _FoldIn: 0.2
+    - _FoldUp: 0.9
+    - _IOpen: 1
+    - _IRise: 1
+    - _ISeed: 0
+    - _IShade: 0
+    - _Intensity: 2.2
+    - _Now: 0
+    - _Open: 1
+    - _PerInstance: 0
+    - _PetalHue: 0.5
+    - _Ridges: 0
+    - _Rise: 0
+    - _Stem: 1
+    - _StrikeBuilt: 0
+    - _StrikeNow: 0
+    - _Sway: 0
+    - _TimeOffset: 0.37500006
+    - _Unfurl: 1
+    m_Colors:
+    - _Core: {r: 1, g: 0.96999997, b: 0.8399999, a: 1}
+    - _FxOffset: {r: 0.28955102, g: -0, b: -0.11853087, a: 0}
+    - _LaneSpan: {r: 0, g: 0.016666668, b: 178, a: 60}
+    - _Loop: {r: 0, g: 0, b: 0, a: 0}
+    - _Second: {r: 1, g: 0.8, b: 0.29999998, a: 1}
+    - _Tint: {r: 0.41999996, g: 0.95, b: 0.29999998, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

@@ -1,0 +1,17 @@
+{
+ "name": "tornado-burst-3d",
+ "title": "Tornado Burst (3D)",
+ "sheet_alpha": "tornado-burst-3d_alpha.png",
+ "sheet_additive": "tornado-burst-3d_black.png",
+ "cols": 7,
+ "rows": 7,
+ "frames": 44,
+ "frame_width": 512,
+ "frame_height": 314,
+ "frame_ms": 50,
+ "fps": 20.0,
+ "duration_ms": 2200,
+ "order": "left-to-right, top-to-bottom",
+ "alpha": "straight",
+ "copyright": "(c) 2026 Runan Studio. Licensed asset: copying, sharing and resale prohibited. See LICENSE.txt"
+}

@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 571b298bef6adad407b812171dee2c9f, type: 3}
+  m_Name: ArcaneLightGroundCircles
+  m_EditorClassIdentifier: 
+  rim: 0
+  edgeFade: 1
+  opacity: 1
+  groundTuned: {fileID: 4800000, guid: 53000ea2e34dc6db35e408b5a5103d54, type: 3}
+  markTuned: {fileID: 4800000, guid: ecf97ea3ea875c52ef38bc59161b1ba6, type: 3}
+  markThroughTuned: {fileID: 4800000, guid: f3a4496d736cc21b782c5ca9cc489728, type: 3}

@@ -1,0 +1,17 @@
+{
+ "name": "fireball-3d",
+ "title": "Fireball (3D)",
+ "sheet_alpha": "fireball-3d_alpha.png",
+ "sheet_additive": "fireball-3d_black.png",
+ "cols": 6,
+ "rows": 6,
+ "frames": 34,
+ "frame_width": 512,
+ "frame_height": 384,
+ "frame_ms": 48.91,
+ "fps": 20.45,
+ "duration_ms": 1663,
+ "order": "left-to-right, top-to-bottom",
+ "alpha": "straight",
+ "copyright": "(c) 2026 Runan Studio. Licensed asset: copying, sharing and resale prohibited. See LICENSE.txt"
+}

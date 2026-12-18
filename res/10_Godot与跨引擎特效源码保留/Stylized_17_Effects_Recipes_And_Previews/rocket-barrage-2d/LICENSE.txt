@@ -1,0 +1,13 @@
+VFX ASSET LICENSE
+
+Copyright (c) 2026 Runan Studio. All rights reserved.
+Asset: Rocket Barrage (2D) (rocket-barrage-2d)
+
+1. You may use the files in this pack in your own games, apps and videos, commercial or not,
+   and edit them (recolour, resize, combine) for that use.
+2. You may NOT copy, share, upload, give away, sublicense or resell the files, original or edited,
+   on their own or as part of another asset pack, template, tool or stock library.
+3. You may NOT claim you made the original files.
+4. Runan Studio keeps all rights in the files. This is a licence to use them, not a sale of copyright.
+5. The files are provided "as is", without warranty.
+6. The licence ends if you break it.

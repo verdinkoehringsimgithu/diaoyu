@@ -1,0 +1,17 @@
+{
+ "name": "rocket-barrage-2d",
+ "title": "Rocket Barrage (2D)",
+ "sheet_alpha": "rocket-barrage-2d_alpha.png",
+ "sheet_additive": "rocket-barrage-2d_black.png",
+ "cols": 8,
+ "rows": 7,
+ "frames": 54,
+ "frame_width": 512,
+ "frame_height": 299,
+ "frame_ms": 49.22,
+ "fps": 20.32,
+ "duration_ms": 2658,
+ "order": "left-to-right, top-to-bottom",
+ "alpha": "straight",
+ "copyright": "(c) 2026 Runan Studio. Licensed asset: copying, sharing and resale prohibited. See LICENSE.txt"
+}

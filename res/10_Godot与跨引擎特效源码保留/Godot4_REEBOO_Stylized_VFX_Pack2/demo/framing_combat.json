@@ -1,0 +1,15 @@
+{
+  "bullet_impact": [0.4, 3.6, 1.6],
+  "laser_beam": [1.0, 11.0, 3.0],
+  "rocket_trail": [1.2, 8.0, 3.2],
+  "big_explosion": [3.0, 15.0, 4.5],
+  "critical_hit": [1.6, 5.0, 1.8],
+  "parry_block": [1.2, 4.5, 1.8],
+  "dash_burst": [1.0, 6.0, 1.8],
+  "whirlwind_slash": [1.0, 7.0, 3.2],
+  "earth_spikes": [0.8, 9.0, 3.6],
+  "dust_impact": [0.5, 8.0, 2.8],
+  "energy_charge": [1.2, 6.0, 2.2],
+  "stun_stars": [1.8, 4.0, 2.4],
+  "__projectiles": ["rocket_trail"]
+}

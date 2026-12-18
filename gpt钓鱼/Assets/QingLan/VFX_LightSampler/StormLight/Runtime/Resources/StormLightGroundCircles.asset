@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 727ca07540004c7cfcfc81036f741767, type: 3}
+  m_Name: StormLightGroundCircles
+  m_EditorClassIdentifier: 
+  rim: 0
+  edgeFade: 1
+  opacity: 1
+  groundTuned: {fileID: 4800000, guid: 643c2983d55273097998d4815dc3e29c, type: 3}
+  markTuned: {fileID: 4800000, guid: 6248b9fa4b38fd585caeb419d8dcfa36, type: 3}
+  markThroughTuned: {fileID: 4800000, guid: 9adf50b40a2868523bd909a8197fecc3, type: 3}

@@ -1,0 +1,17 @@
+{
+ "name": "fire-bolt-fan-2d",
+ "title": "Fire Bolt Fan (2D)",
+ "sheet_alpha": "fire-bolt-fan-2d_alpha.png",
+ "sheet_additive": "fire-bolt-fan-2d_black.png",
+ "cols": 6,
+ "rows": 5,
+ "frames": 27,
+ "frame_width": 512,
+ "frame_height": 193,
+ "frame_ms": 49.74,
+ "fps": 20.1,
+ "duration_ms": 1343,
+ "order": "left-to-right, top-to-bottom",
+ "alpha": "straight",
+ "copyright": "(c) 2026 Runan Studio. Licensed asset: copying, sharing and resale prohibited. See LICENSE.txt"
+}

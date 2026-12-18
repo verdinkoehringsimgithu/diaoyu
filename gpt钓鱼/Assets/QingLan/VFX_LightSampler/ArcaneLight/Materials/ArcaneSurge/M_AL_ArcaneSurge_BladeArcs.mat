@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_AL_ArcaneSurge_BladeArcs
+  m_Shader: {fileID: 4800000, guid: 7c1c21668a8035ef260049a3584f8b69, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _Lanes:
+        m_Texture: {fileID: 2800000, guid: a2ad3fd1d6f00d14ea16d7b22dde3d61, type: 2}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Noise:
+        m_Texture: {fileID: 2800000, guid: 5ecf87cff26a910d799522e9179f7977, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Fade: 1
+    - _FadeAlong: 0
+    - _Flicker: 0.3
+    - _Halo: 0.9
+    - _Intensity: 2.4
+    - _MinPx: 3
+    - _StrikeBuilt: 0.45
+    - _StrikeNow: 0.45
+    - _Thread: 1
+    - _TimeOffset: 0
+    m_Colors:
+    - _Core: {r: 0.8399999, g: 0.95, b: 1, a: 1}
+    - _FxOffset: {r: 0, g: 0, b: 0, a: 0}
+    - _LaneSpan: {r: 0, g: 0.008333334, b: 260, a: 4}
+    - _Loop: {r: 0, g: 0, b: 0, a: 0}
+    - _MeshMid: {r: -0.019446611, g: 0.56405693, b: -0.3498838, a: 0}
+    - _Second: {r: 0.31999996, g: 0.78, b: 1, a: 1}
+    - _Tint: {r: 0.62, g: 0.35999998, b: 1, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

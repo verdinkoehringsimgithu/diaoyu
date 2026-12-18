@@ -10,7 +10,7 @@ namespace QingLan {
     readonly int[] quantities={1,5,10};
     readonly Texture2D panel;
     float w,h,scale;
-    bool narrow;
+    bool narrow,foldMenu;
     Rect menu,crew;
     public LakeHud(LakeDirector l){
         lake=l;tags=new Rect[l.seats.Length];
@@ -104,7 +104,15 @@ namespace QingLan {
     void Gifts(string who){
         Frame(menu);
         float x=menu.x+7,y=menu.y+5,b=menu.width-14;
-        Text(new Rect(x,y,b,27),"发「加入」上船",16,ivory,null,TextAnchor.MiddleCenter,true);
+        if(foldMenu){
+            Text(new Rect(x+6,menu.y+6,b-58,28),"发「加入」上船",16,ivory,null,TextAnchor.MiddleCenter,true);
+            if(Click(new Rect(x+b-49,menu.y+8,46,24),"展开",13)||GUI.Button(menu,GUIContent.none,GUIStyle.none)){
+                GUI.FocusControl(null);foldMenu=false;
+            }
+            return;
+        }
+        Text(new Rect(x+6,y,b-58,27),"发「加入」上船",16,ivory,null,TextAnchor.MiddleCenter,true);
+        if(Click(new Rect(x+b-49,y+2,46,24),"收起",13))foldMenu=true;
         y+=30;
         Text(new Rect(x,y,45,26),"组刷",14,gold);
         float step=(b-48)/3;
@@ -232,10 +240,12 @@ namespace QingLan {
         try{
             if(!lake.Closing||end)Inputs(ref who,ref cmd,end);
             bool controls=!lake.hidePanel&&!lake.Closing;
-            float cx=w*.5f;
+            float cx=w*.5f,menuWidth=narrow?224:258;
             float boardHeight=narrow?364:462;
-            menu=new Rect(w-(narrow?224:258)-10,narrow?h-60-boardHeight:(h-boardHeight)/2,narrow?224:258,boardHeight);
-            crew=new Rect(10,narrow?h-270:h-287,narrow?Min(244,menu.x-18):249,210);
+            menu=foldMenu
+                ?new Rect(w-menuWidth-10,(narrow?h-60:h-77)-40,menuWidth,40)
+                :new Rect(w-menuWidth-10,narrow?h-60-boardHeight:(h-boardHeight)/2,menuWidth,boardHeight);
+            crew=new Rect(10,narrow?h-270:h-287,narrow?Min(244,w-menuWidth-28):249,210);
             if(controls){
                 Text(new Rect(9,4,narrow?189:270,48),"钓鱼别捣蛋",narrow?31:42,ivory,lake.brush);
                 if(Click(new Rect(w-222,12,124,34),lake.Touring?"停止连播":"礼物连播  0"))lake.Tour();

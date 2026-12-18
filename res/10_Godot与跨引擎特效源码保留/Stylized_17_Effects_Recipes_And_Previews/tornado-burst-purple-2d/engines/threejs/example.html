@@ -1,0 +1,22 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Flipbook VFX: three.js example</title>
+<style>html,body{margin:0;height:100%;background:#111}canvas{display:block}</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
+<script type="module">
+// Serve the pack folder over http (for example `npx serve`) and open engines/threejs/example.html
+// Options: ?additive (use the *_black sheet with additive blending) &bg=%23ffffff
+import * as THREE from 'three';
+import { FlipbookVfx } from './FlipbookVfx.js';
+const q = new URLSearchParams(location.search);
+const name = q.get('name') ?? 'tornado-burst-purple-2d';
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight); document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(q.get('bg') ?? '#111');
+const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 100); camera.position.set(0, 0, 4);
+const fx = await FlipbookVfx.load('../../flipbook/', name, { additive: q.has('additive'), loop: true });
+fx.mesh.scale.setScalar(2.4); scene.add(fx.mesh); fx.play();
+window.__fx = fx;
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => { fx.update(clock.getDelta(), camera); renderer.render(scene, camera); });
+</script>

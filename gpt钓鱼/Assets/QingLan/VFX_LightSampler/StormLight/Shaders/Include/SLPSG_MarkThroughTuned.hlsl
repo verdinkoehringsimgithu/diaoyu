@@ -1,0 +1,20 @@
+// Storm Light, Shader Graph side (VFX Graph outputs): a mark's see-through outline.
+// Its tuned twin (ground circle settings: rim, edge fade, opacity), for the VFX Graph outputs that draw them.
+#ifndef SLPSG_MARK_THROUGH_TUNED
+#define SLPSG_MARK_THROUGH_TUNED
+#define HG_TUNED
+#include "SLPSG_MarkCommon.hlsl"
+static float circle_rim, circle_edge_fade, circle_opacity;
+#include "SLPMarkThroughTuned.hlsl"
+void SLPMarkThroughTuned_float(float2 UV, float Shape, float Radius, float Inner, float Arc, float Len, float Width, float4 Size, float4 Offset,
+                          float Contrast, float Mute, float4 Colour, float Strength, float Age, float TimeOffset, float Fade, float4 Hole0, float4 Hole1, float4 Hole2, float4 Hole3,
+    float Rim, float EdgeFade, float Opacity, out float3 Color, out float A)
+{
+    SLPMarkSet(Shape, Radius, Inner, Arc, Len, Width, Size, Offset, Colour, Contrast, Mute, Strength, Age + TimeOffset);
+    holes[0] = Hole0; holes[1] = Hole1; holes[2] = Hole2; holes[3] = Hole3;
+    circle_rim = Rim; circle_edge_fade = EdgeFade; circle_opacity = Opacity;
+    float3 c; float a;
+    HGMarkThroughFrag(UV, c, a);
+    Color = c; A = saturate(a) * Fade;
+}
+#endif

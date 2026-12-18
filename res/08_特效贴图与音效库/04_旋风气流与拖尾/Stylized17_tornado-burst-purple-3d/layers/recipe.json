@@ -1,0 +1,888 @@
+{
+ "name": "tornado-burst-purple-3d",
+ "title": "Tornado Burst, Purple (3D)",
+ "type": "3d",
+ "unit": "m",
+ "px_per_unit": 256,
+ "squash": 1,
+ "ground2d": 0.34,
+ "layers": [
+  {
+   "id": "floor-light",
+   "sheet": "light-floor.png",
+   "frames": 1,
+   "place": "ground",
+   "squash": 0.34,
+   "size": [
+    6.7853,
+    6.7853
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "blend": "add",
+   "opacity": 0.34,
+   "frameMs": 1000,
+   "fadeInMs": 120,
+   "fadeOutMs": 400,
+   "instances": [
+    {
+     "start": 520.0,
+     "life": 1170.0,
+     "at": {
+      "anchor": "center",
+      "offset": [
+       0,
+       0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "ring-veil",
+   "sheet": "ring-veil.png",
+   "frames": 8,
+   "cols": 6,
+   "place": "ground",
+   "size": [
+    5.9003,
+    5.9003
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "blend": "normal",
+   "squash": 0.34,
+   "frameMs": 55,
+   "loop": true,
+   "fadeInMs": 140,
+   "fadeOutMs": 480,
+   "instances": [
+    {
+     "start": 500.0,
+     "life": 1190.0,
+     "at": {
+      "anchor": "center",
+      "offset": [
+       0,
+       0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "ring-glow",
+   "sheet": "ring-glow.png",
+   "frames": 8,
+   "cols": 6,
+   "place": "ground",
+   "size": [
+    5.9003,
+    5.9003
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "blend": "add",
+   "squash": 0.34,
+   "frameMs": 55,
+   "loop": true,
+   "fadeInMs": 140,
+   "fadeOutMs": 480,
+   "instances": [
+    {
+     "start": 500.0,
+     "life": 1190.0,
+     "at": {
+      "anchor": "center",
+      "offset": [
+       0,
+       0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "contact-glow",
+   "sheet": "ring-glow.png",
+   "frames": 8,
+   "cols": 6,
+   "place": "ground",
+   "size": [
+    5.9003,
+    5.9003
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "blend": "add",
+   "squash": 0.34,
+   "frameMs": 40,
+   "loop": true,
+   "fadeOutMs": 150,
+   "instances": [
+    {
+     "start": 520.0,
+     "life": 170,
+     "at": {
+      "anchor": "center",
+      "offset": [
+       0,
+       0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "contact-core",
+   "sheet": "light-floor.png",
+   "frames": 1,
+   "place": "billboard",
+   "size": [
+    3.5588,
+    3.5588
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "blend": "add",
+   "frameMs": 1000,
+   "fadeInMs": 0,
+   "fadeOutMs": 90,
+   "depth": 0.1914,
+   "instances": [
+    {
+     "start": 520.0,
+     "life": 130,
+     "at": {
+      "anchor": "center",
+      "offset": [
+       0,
+       0.8767
+      ]
+     },
+     "scale": 1.0
+    },
+    {
+     "start": 520.0,
+     "life": 130,
+     "at": {
+      "anchor": "center",
+      "offset": [
+       0,
+       0.8767
+      ]
+     },
+     "scale": 0.72
+    },
+    {
+     "start": 520.0,
+     "life": 130,
+     "at": {
+      "anchor": "center",
+      "offset": [
+       0,
+       0.8767
+      ]
+     },
+     "scale": 0.43999999999999995
+    }
+   ]
+  },
+  {
+   "id": "hit-swirl-glow",
+   "sheet": "ring-glow.png",
+   "frames": 8,
+   "cols": 6,
+   "place": "ground",
+   "size": [
+    2.4781,
+    2.4781
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "blend": "add",
+   "squash": 0.34,
+   "frameMs": 40,
+   "loop": true,
+   "fadeInMs": 40,
+   "fadeOutMs": 170,
+   "instances": [
+    {
+     "start": 788.8,
+     "life": 230,
+     "at": {
+      "anchor": "target",
+      "index": 0,
+      "offset": [
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "start": 788.8,
+     "life": 230,
+     "at": {
+      "anchor": "target",
+      "index": 1,
+      "offset": [
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "start": 788.8,
+     "life": 230,
+     "at": {
+      "anchor": "target",
+      "index": 2,
+      "offset": [
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "start": 1208.8,
+     "life": 230,
+     "at": {
+      "anchor": "target",
+      "index": 0,
+      "offset": [
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "start": 1208.8,
+     "life": 230,
+     "at": {
+      "anchor": "target",
+      "index": 1,
+      "offset": [
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "start": 1208.8,
+     "life": 230,
+     "at": {
+      "anchor": "target",
+      "index": 2,
+      "offset": [
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "start": 1628.8,
+     "life": 230,
+     "at": {
+      "anchor": "target",
+      "index": 0,
+      "offset": [
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "start": 1628.8,
+     "life": 230,
+     "at": {
+      "anchor": "target",
+      "index": 1,
+      "offset": [
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "start": 1628.8,
+     "life": 230,
+     "at": {
+      "anchor": "target",
+      "index": 2,
+      "offset": [
+       0,
+       0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "back-veil",
+   "sheet": "back-veil.png",
+   "frames": 25,
+   "cols": 12,
+   "place": "upright",
+   "size": [
+    5.8546,
+    5.8747
+   ],
+   "pivot": [
+    0.5,
+    0.8227
+   ],
+   "blend": "normal",
+   "frameMs": 60.0,
+   "instances": [
+    {
+     "start": 520.0,
+     "at": {
+      "anchor": "center",
+      "offset": [
+       0,
+       0
+      ]
+     }
+    }
+   ],
+   "depth": -0.1914
+  },
+  {
+   "id": "back-glow",
+   "sheet": "back-glow.png",
+   "frames": 25,
+   "cols": 12,
+   "place": "upright",
+   "size": [
+    5.8546,
+    5.8747
+   ],
+   "pivot": [
+    0.5,
+    0.8227
+   ],
+   "blend": "add",
+   "frameMs": 60.0,
+   "instances": [
+    {
+     "start": 520.0,
+     "at": {
+      "anchor": "center",
+      "offset": [
+       0,
+       0
+      ]
+     }
+    }
+   ],
+   "depth": -0.1914
+  },
+  {
+   "id": "bits-back",
+   "sheet": "bits-back.png",
+   "frames": 20,
+   "cols": 12,
+   "place": "upright",
+   "size": [
+    9.6328,
+    8.958
+   ],
+   "pivot": [
+    0.5,
+    0.7439
+   ],
+   "blend": "normal",
+   "frameMs": 60.0,
+   "instances": [
+    {
+     "start": 520.0,
+     "at": {
+      "anchor": "center",
+      "offset": [
+       0,
+       0
+      ]
+     }
+    }
+   ],
+   "depth": -0.1914
+  },
+  {
+   "id": "body-veil",
+   "sheet": "body-veil.png",
+   "frames": 24,
+   "cols": 12,
+   "place": "upright",
+   "size": [
+    5.8539,
+    5.7938
+   ],
+   "pivot": [
+    0.5,
+    0.8268
+   ],
+   "blend": "normal",
+   "frameMs": 60.0,
+   "instances": [
+    {
+     "start": 520.0,
+     "at": {
+      "anchor": "center",
+      "offset": [
+       0,
+       0
+      ]
+     }
+    }
+   ],
+   "depth": 0.1914
+  },
+  {
+   "id": "body-glow",
+   "sheet": "body-glow.png",
+   "frames": 25,
+   "cols": 12,
+   "place": "upright",
+   "size": [
+    5.8539,
+    5.7938
+   ],
+   "pivot": [
+    0.5,
+    0.8268
+   ],
+   "blend": "add",
+   "frameMs": 60.0,
+   "instances": [
+    {
+     "start": 520.0,
+     "at": {
+      "anchor": "center",
+      "offset": [
+       0,
+       0
+      ]
+     }
+    }
+   ],
+   "depth": 0.1914
+  },
+  {
+   "id": "dust-veil",
+   "sheet": "dust-veil.png",
+   "frames": 23,
+   "cols": 12,
+   "place": "ground",
+   "size": [
+    5.9516,
+    5.9516
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "blend": "normal",
+   "frameMs": 60.0,
+   "instances": [
+    {
+     "start": 520.0,
+     "at": {
+      "anchor": "center",
+      "offset": [
+       0,
+       0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "dust-glow",
+   "sheet": "dust-glow.png",
+   "frames": 24,
+   "cols": 12,
+   "place": "ground",
+   "size": [
+    5.9516,
+    5.9516
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "blend": "add",
+   "frameMs": 60.0,
+   "instances": [
+    {
+     "start": 520.0,
+     "at": {
+      "anchor": "center",
+      "offset": [
+       0,
+       0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "bits-front",
+   "sheet": "bits-front.png",
+   "frames": 18,
+   "cols": 12,
+   "place": "upright",
+   "size": [
+    9.6328,
+    8.958
+   ],
+   "pivot": [
+    0.5,
+    0.7439
+   ],
+   "blend": "normal",
+   "frameMs": 60.0,
+   "instances": [
+    {
+     "start": 520.0,
+     "at": {
+      "anchor": "center",
+      "offset": [
+       0,
+       0
+      ]
+     }
+    }
+   ],
+   "depth": 0.1914
+  },
+  {
+   "id": "bits-motes",
+   "sheet": "bits-motes.png",
+   "frames": 21,
+   "cols": 12,
+   "place": "upright",
+   "size": [
+    9.6328,
+    8.958
+   ],
+   "pivot": [
+    0.5,
+    0.7439
+   ],
+   "blend": "add",
+   "frameMs": 60.0,
+   "instances": [
+    {
+     "start": 520.0,
+     "at": {
+      "anchor": "center",
+      "offset": [
+       0,
+       0
+      ]
+     }
+    }
+   ],
+   "depth": 0.1914
+  },
+  {
+   "id": "gust-veil",
+   "sheet": "gust-veil.png",
+   "frames": 6,
+   "cols": 3,
+   "place": "billboard",
+   "size": [
+    4.0179,
+    1.3779
+   ],
+   "pivot": [
+    0.8235,
+    0.5
+   ],
+   "blend": "normal",
+   "frameMs": 50,
+   "loop": true,
+   "rotate": "path",
+   "faces": "+x",
+   "stretchBySpeed": 0.5,
+   "fadeInMs": 52.0,
+   "fadeOutMs": 26.0,
+   "instances": [
+    {
+     "start": 260.0,
+     "life": 260.0,
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       2.0100000000000002,
+       1.0
+      ]
+     },
+     "ease": "out",
+     "arc": 0.825,
+     "to": {
+      "anchor": "center",
+      "offset": [
+       0,
+       0.09
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "gust-glow",
+   "sheet": "gust-glow.png",
+   "frames": 6,
+   "cols": 3,
+   "place": "billboard",
+   "size": [
+    4.0179,
+    1.3779
+   ],
+   "pivot": [
+    0.8235,
+    0.5
+   ],
+   "blend": "add",
+   "frameMs": 50,
+   "loop": true,
+   "rotate": "path",
+   "faces": "+x",
+   "stretchBySpeed": 0.5,
+   "fadeInMs": 52.0,
+   "fadeOutMs": 26.0,
+   "instances": [
+    {
+     "start": 260.0,
+     "life": 260.0,
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       2.0100000000000002,
+       1.0
+      ]
+     },
+     "ease": "out",
+     "arc": 0.825,
+     "to": {
+      "anchor": "center",
+      "offset": [
+       0,
+       0.09
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "hand-veil",
+   "sheet": "ring-veil.png",
+   "frames": 8,
+   "cols": 6,
+   "place": "billboard",
+   "size": [
+    2.1241,
+    2.1241
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "blend": "normal",
+   "frameMs": 45,
+   "loop": true,
+   "fadeInMs": 174.7,
+   "fadeOutMs": 104.0,
+   "instances": [
+    {
+     "start": 0,
+     "life": 520.0,
+     "at": {
+      "anchor": "caster",
+      "offset": [
+       0.45,
+       1.0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "hand-glow",
+   "sheet": "ring-glow.png",
+   "frames": 8,
+   "cols": 6,
+   "place": "billboard",
+   "size": [
+    2.1241,
+    2.1241
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "blend": "add",
+   "frameMs": 45,
+   "loop": true,
+   "fadeInMs": 174.7,
+   "fadeOutMs": 104.0,
+   "instances": [
+    {
+     "start": 0,
+     "life": 520.0,
+     "at": {
+      "anchor": "caster",
+      "offset": [
+       0.45,
+       1.0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "contact-flash",
+   "kind": "flash",
+   "color": "#b880ff",
+   "peaks": [
+    [
+     520.0,
+     0.061
+    ]
+   ],
+   "decayMs": 70,
+   "instances": [
+    {
+     "start": 0
+    }
+   ]
+  },
+  {
+   "id": "hit-flash",
+   "kind": "hit",
+   "durMs": 140,
+   "strength": 0.2,
+   "tint": 0.0,
+   "shake": 0.027,
+   "instances": [
+    {
+     "start": 788.8,
+     "target": 0
+    },
+    {
+     "start": 788.8,
+     "target": 1
+    },
+    {
+     "start": 788.8,
+     "target": 2
+    },
+    {
+     "start": 1208.8,
+     "target": 0
+    },
+    {
+     "start": 1208.8,
+     "target": 1
+    },
+    {
+     "start": 1208.8,
+     "target": 2
+    },
+    {
+     "start": 1628.8,
+     "target": 0
+    },
+    {
+     "start": 1628.8,
+     "target": 1
+    },
+    {
+     "start": 1628.8,
+     "target": 2
+    }
+   ]
+  },
+  {
+   "id": "actor-light",
+   "kind": "tint",
+   "color": "#b880ff",
+   "strength": 0.105,
+   "radius": 0.9569,
+   "height": 1.1503,
+   "fadeInMs": 200,
+   "fadeOutMs": 400,
+   "instances": [
+    {
+     "start": 520.0,
+     "life": 1428.0
+    }
+   ]
+  },
+  {
+   "id": "vortex-light",
+   "kind": "light",
+   "color": "#b880ff",
+   "intensity": 1.7,
+   "distance": 4.4,
+   "durMs": 1680.0,
+   "instances": [
+    {
+     "start": 520.0,
+     "at": {
+      "anchor": "center",
+      "offset": [
+       0,
+       0.9586
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "gust-light",
+   "kind": "light",
+   "follow": true,
+   "color": "#b880ff",
+   "intensity": 1.7,
+   "distance": 2.4,
+   "fadeOutMs": 60,
+   "instances": [
+    {
+     "start": 260.0,
+     "life": 260.0,
+     "from": {
+      "anchor": "caster",
+      "offset": [
+       2.0100000000000002,
+       1.0
+      ]
+     },
+     "ease": "out",
+     "arc": 0.825,
+     "to": {
+      "anchor": "center",
+      "offset": [
+       0,
+       0.09
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "copyright": "(c) 2026 Runan Studio. Licensed asset: copying, sharing and resale prohibited. See LICENSE.txt"
+}
