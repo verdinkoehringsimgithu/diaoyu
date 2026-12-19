@@ -26,6 +26,19 @@ namespace QingLan
         public static int GiftAt(int cell) => cell == 2 ? Mirror : cell < 2 ? cell + 1 : cell;
         public int GroupSize => 1;
         public bool ShieldActive => mirrorEnd > t;
+
+        // 礼物档位按礼物栏从左到右排列。魔法镜的内部 ID 为 8，不能直接用 ID 比较。
+        bool MirrorBlocks(int id)
+        {
+            if (!ShieldActive || (id != 1 && id != 3 && id != 5)) return false;
+            for (int i = 0; i < ActiveGiftCount; i++)
+            {
+                int gift = GiftAt(i);
+                if (gift == Mirror) break;
+                if (gift == id) return true;
+            }
+            return false;
+        }
         public float ShieldRemaining => Mathf.Max(0f, mirrorEnd - t);
         public int Shields => ShieldActive ? Mathf.CeilToInt(ShieldRemaining) : 0;
         public int LastGift { get; private set; }
@@ -112,7 +125,7 @@ namespace QingLan
                 case 0: return "助力拉线";
                 case 1: return "霉运变黑变小";
                 case 2: return "金光变大飞鱼";
-                case Mirror: return "护盾10秒";
+                case Mirror: return "挡仙女棒10秒";
                 case 3: return "丢河转10秒";
                 case 4: return "抽水狂飞鱼";
                 case 5: return "炸鱼飞太空";
@@ -171,10 +184,9 @@ namespace QingLan
             if (id != 0)
                 PushGiftToast(Sender, id, g.title, comboCount);
 
-            // 魔法镜 10 秒保护期间拦截一切整蛊礼物（仙女棒、甜甜圈、爱的爆炸）
-            if (ShieldActive && (id == 1 || id == 3 || id == 5))
+            if (MirrorBlocks(id))
             {
-                Hint("魔法镜护盾抵挡整蛊！", 1.2f);
+                Hint("魔法镜反弹仙女棒！", 1.2f);
                 fx.TriggerWardFlash(1.6f);
                 Vector3 targetPos = host.rig.position + new Vector3(2f, 3.8f, 5f);
                 foreach (var seat in seats)
@@ -261,13 +273,15 @@ namespace QingLan
             {
                 var hit = hits.Dequeue();
                 if (t < hit.at) { hits.Enqueue(hit); continue; }
-                if (ShieldActive) continue;
+                // 延迟命中的炸弹高于魔法镜，即使飞行途中开盾也会生效。
+                if (MirrorBlocks(5)) continue;
 
                 // 1. 炸鱼：扣除渔获并将身后地面鱼堆沿高抛物线全部炸飞出屏！
                 int deduct = Mathf.Max(20, lostFish);
                 host.caught = Mathf.Max(0, host.caught - deduct);
                 if (!Manual) host.progress = 0f;
                 shock = Mathf.Max(shock, 1.35f);
+                KickCamera(.92f);
                 fx.PlayBombDetonation(host.transform.position, 1.25f, true);
                 fx.SpawnBombFishEruption(22);
 

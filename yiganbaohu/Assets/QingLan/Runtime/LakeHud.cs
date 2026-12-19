@@ -558,7 +558,7 @@ namespace QingLan
 
                 float sx = sp.x / scale;
                 float footSy = h - sp.y / scale - 4f;
-                float riseSpan = fp.isHost ? 86f : 50f;
+                float riseSpan = fp.isHost ? 54f : 36f;
                 float rise = riseSpan * (1f - Pow(1f - u, 1.6f));
                 float sy = footSy - rise;
 
@@ -570,7 +570,7 @@ namespace QingLan
                         sy = popupBuffer[j].sy - minGap;
                 }
 
-                float alpha = u < 0.56f ? 1f : SmoothStep(1f, 0f, (u - 0.56f) / 0.44f);
+                float alpha = SmoothStep(1f, 0f, (u - .25f) / .75f);
                 float bounce = u < 0.14f
                     ? Lerp(0.72f, fp.rarity >= 4 ? 1.26f : 1.14f, u / 0.14f)
                     : (u < 0.28f ? Lerp(fp.rarity >= 4 ? 1.26f : 1.14f, 1f, (u - 0.14f) / 0.14f) : 1f);

@@ -255,6 +255,7 @@ namespace QingLan
 
         public void RestartRound()
         {
+            kickStrength = 0f;
             ResetFight(); ClearPrize(); StopDonut(); NewCast(); paired = false; baitTimes.Clear(); bait = 0; frenzyEnd = 0; landing = false;
             playingTour = finished = roundSettled = false;
             t = fast = spin = bang = bangStart = bangSpan = jet = jetStart = jetSpan = donutSpinAngle = shock = camVerticalFollow = 0;
@@ -353,7 +354,7 @@ namespace QingLan
             float advance = dt * Mathf.Min(1 / 3f, rate / Mathf.Max(.5f, reelSeconds));
             Fleet.Step(t, advance, dt, fx, carp, boot);
 
-            float spaceU = (t < jet && jetSpan > 0.05f) ? Mathf.Clamp01((t - jetStart) / jetSpan) : 0f;
+            float spaceU = t < jet && shows[7] != null ? shows[7].Phase(t) : 0f;
             float spacePoseFactor = spaceU > 0f ? Blend(0f, 0.12f, spaceU) * Blend(1f, 0.88f, spaceU) : 0f;
 
 
@@ -376,6 +377,7 @@ namespace QingLan
                         NewCast();
                         a.caught += add;
                         a.PullWithResult(fail, isBig);
+                        if (!fail) KickCamera(isBig ? .48f : .24f);
 
                         if (fail)
                         {
@@ -425,6 +427,14 @@ namespace QingLan
             }
         }
 
+        float kickStart, kickStrength;
+
+        void KickCamera(float strength)
+        {
+            kickStart = Time.time;
+            kickStrength = strength;
+        }
+
         void LateUpdate()
         {
             if (!fx) return;
@@ -457,6 +467,15 @@ namespace QingLan
             FlightCamera();
             main.fieldOfView = (v ? Mathf.Clamp(2 * Mathf.Rad2Deg * Mathf.Atan(.345f / main.aspect), 58, 93) : fov) * (1 - Mathf.Clamp(fx.zoom * cameraMotion, 0, .25f));
             UpdateAnglerView();
+            // Apply after both camera modes. A short vertical impulse returns to zero, without lateral drift.
+            float kickAge = Time.time - kickStart;
+            if (kickAge < .32f && kickStrength > 0 && cameraMotion > 0)
+            {
+                float decay = 1f - kickAge / .32f;
+                float impulse = kickStrength * cameraMotion * decay * decay * Mathf.Sin(64f * kickAge);
+                main.transform.position += main.transform.up * (.09f * impulse);
+                main.transform.rotation *= Quaternion.Euler(.82f * impulse, 0f, 0f);
+            }
             RenderPrize();
         }
 

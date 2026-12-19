@@ -173,7 +173,7 @@ namespace QingLan
         static readonly string[] BounceDebrisPropKeys =
         {
             "HeavyAnvil", "FishBarrel", "LobsterTrap", "CrushedCan", "OldBottle",
-            "MetalBucket", "WoodMallet", "WarHammer", "Anchor", "MagicLantern", "Puffer", "GreenFrog"
+            "MetalBucket", "WoodMallet"
         };
 
         static readonly string[] TrashPullKeys = { "__BOOT__", "CrushedCan", "OldBottle", "MetalBucket" };
@@ -205,7 +205,11 @@ namespace QingLan
         {
             if (actor == null || string.IsNullOrEmpty(title)) return;
             bool isHost = lake != null && lake.seats != null && lake.seats.Length > 0 && actor == lake.seats[0];
-            if (!isHost && fishPopups.Count >= 18) return; // Keep screen crisp when 20 boats are active
+            // Retire older names before the next wave arrives. Scoring is independent of this list.
+            int keep = isHost ? 3 : 1;
+            for (int i = fishPopups.Count - 1; i >= 0; --i)
+                if (fishPopups[i].actor == actor && --keep <= 0) fishPopups.RemoveAt(i);
+            if (!isHost && fishPopups.Count >= 18) return;
             if (fishPopups.Count >= 28) fishPopups.RemoveAt(0);
 
             Vector3 foot = actor.rig != null ? actor.rig.position : actor.transform.position;
@@ -218,7 +222,7 @@ namespace QingLan
                 color = RarityColor(rarity),
                 rarity = rarity,
                 spawnTime = Time.time,
-                duration = isHost ? 1.85f : 1.50f,
+                duration = isHost ? .9f : .75f,
                 isHost = isHost
             });
         }
@@ -913,50 +917,45 @@ namespace QingLan
             }
         }
 
-        /// <summary>
-        /// 组刷 5 炸弹：玩家每次摔落栈桥地面反弹时，从身上和脚下抖出铁砧、鱼桶、易拉罐、酒瓶、虾笼与怪鱼！
-        /// </summary>
-        public void SpawnGroundBounceProps(Vector3 footWorldPos, int bounceIndex)
+        // Visual only. Reuse the same arc pool as the initial blast, without consuming the ground pile again.
+        public void SpawnLandingBurst(Vector3 footWorldPos)
         {
-            if (lake == null) return;
+            if (!lake || !lake.main) return;
+            if (vfx != null) vfx.EmitSlapstickStompBurst(footWorldPos, 1.2f);
             float now = Time.time;
-            if (vfx != null)
-            {
-                vfx.EmitCoinBurst(footWorldPos + Vector3.up * 0.35f, 10);
-                vfx.EmitSlapstickStompBurst(footWorldPos, 0.85f);
-            }
-
-            int count = 5;
+            Vector3 right = Vector3.ProjectOnPlane(lake.main.transform.right, Vector3.up).normalized;
+            Vector3 forward = Vector3.Cross(right, Vector3.up);
+            int firstProp = Random.Range(0, BounceDebrisPropKeys.Length);
+            const int count = 12;
             for (int i = 0; i < count; i++)
             {
-                string key = BounceDebrisPropKeys[(bounceIndex * 5 + i) % BounceDebrisPropKeys.Length];
-                GameObject pf = (i == count - 1 && lake.boot != null) ? lake.boot : GetCreaturePrefab(key);
+                bool fish = i % 2 == 0;
+                GameObject pf;
+                if (fish)
+                    pf = GetCreaturePrefab(SmallThunderFishKeys[Random.Range(0, SmallThunderFishKeys.Length)]);
+                else if (i == count - 1 && lake.boot)
+                    pf = lake.boot;
+                else
+                    pf = GetCreaturePrefab(BounceDebrisPropKeys[(firstProp + i / 2) % BounceDebrisPropKeys.Length]);
                 if (!pf) continue;
                 var tr = AcquireCatchModel(pf);
                 if (!tr) continue;
-
-                float ang = (i / (float)count) * PI * 2f + bounceIndex * 0.9f + Random.Range(-0.25f, 0.25f);
-                float outSpeed = Random.Range(2.4f, 4.8f);
-                Vector3 v0 = new Vector3(Cos(ang) * outSpeed, Random.Range(5.2f, 7.8f), Sin(ang) * outSpeed + 0.8f);
-
+                float angle = (i + .5f) * 2f * PI / count + Random.Range(-.09f, .09f);
+                Vector3 outward = right * Cos(angle) + forward * Sin(angle);
+                float speed = Random.Range(2.2f, 4.4f);
+                float jump = fish ? Random.Range(7.3f, 9.3f) : Random.Range(5.4f, 7.2f);
                 flyingArcs.Add(new FlyingCreatureArc
                 {
-                    sourcePrefab = pf,
-                    tr = tr,
-                    targetActor = null,
-                    startPos = footWorldPos + Vector3.up * 0.25f,
-                    velocity = v0,
-                    gravityY = -12.0f,
-                    startTime = now + i * 0.025f,
-                    duration = Random.Range(1.10f, 1.48f),
-                    baseScale = Random.Range(0.55f, 0.86f),
-                    spinVel = new Vector3(Random.Range(320f, 620f), Random.Range(260f, 540f), Random.Range(340f, 640f)),
-                    trailColor = Color.white,
-                    hasTrail = false,
-                    usePhysicsParabola = true,
-                    alignToVelocity = false,
-                    offscreenBlast = true,
-                    splashOnWaterLand = true
+                    sourcePrefab = pf, tr = tr,
+                    startPos = footWorldPos + Vector3.up * .16f + outward * .18f,
+                    velocity = outward * speed + Vector3.up * jump,
+                    gravityY = -15f,
+                    startTime = now + (i % 3) * .025f,
+                    duration = 1.55f,
+                    baseScale = fish ? Random.Range(.65f, .92f) : Random.Range(.48f, .72f),
+                    spinVel = new Vector3(Random.Range(240f, 480f), 320f, Cos(angle) * 480f),
+                    usePhysicsParabola = true, alignToVelocity = fish,
+                    offscreenBlast = true, splashOnWaterLand = true
                 });
             }
         }

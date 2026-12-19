@@ -10,7 +10,12 @@ namespace QingLan
         {
             public int id, level;
             public float start, end, beat, phase;
-            public float Phase(float time) => Mathf.Lerp(phase, 1f, Mathf.InverseLerp(start, end, time));
+            public float Phase(float time)
+            {
+                // Keep the wide shot through the impact without extending the gift or the fishing pause.
+                float finish = id == 7 && level >= 3 ? end - .82f : end;
+                return Mathf.Lerp(phase, 1f, Mathf.InverseLerp(start, finish, time));
+            }
             public Transform root;
             public string target;
             public bool fired, landed;
@@ -98,6 +103,11 @@ namespace QingLan
             if (a != null && a.end > t && a.level >= tier && sender == null && id != Mirror)
             {
                 a.phase = a.Phase(t);
+                if (id == 7 && a.phase >= 1f)
+                {
+                    a.phase = 0f;
+                    a.landed = false;
+                }
                 a.start = t;
                 a.end = (id == 6 || id == 7) ? t + duration : Max(a.end, t + duration);
                 return;

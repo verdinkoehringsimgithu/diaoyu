@@ -201,6 +201,7 @@ namespace QingLan
                 if (!a.landed)
                 {
                     a.landed = true;
+                    KickCamera(.55f);
                     fx.PlayAirdropImpact(p, false);
                     fx.Splash(p, gifts[6].color, 90);
                     shock = Max(shock, 0.75f);
@@ -445,8 +446,23 @@ namespace QingLan
             donut.position = host.rig.position + Vector3.up * 0.95f;
             donut.rotation = Quaternion.Euler(0f, t * 360f, 0f);
 
-            // 落地后天降 3D 大铁砧与破靴子追砸整蛊
             Vector3 landBase = host.transform.position;
+            if (space)
+            {
+                // The falling character drives this impact. Do not award or deduct another catch.
+                a.parts[donutIdx + 1].gameObject.SetActive(false);
+                a.parts[donutIdx + 2].gameObject.SetActive(false);
+                if (!a.landed && u >= 1f)
+                {
+                    a.landed = true;
+                    shock = Max(shock, 1.12f);
+                    KickCamera(1.15f);
+                    fx.SpawnLandingBurst(landBase);
+                }
+                return;
+            }
+
+            // 低空喷射保留原来的追砸演出。
             for (int offset = 2; offset >= 1; offset--)
             {
                 var dropProp = a.parts[a.parts.Count - offset];

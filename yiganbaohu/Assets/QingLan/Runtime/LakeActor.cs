@@ -152,7 +152,8 @@ namespace QingLan
 
         // Humanoid 骨骼缓存
         Transform hipsBone, spineBone, chestBone, upperChestBone, neckBone, headBone;
-        Transform leftUpperArmBone, leftLowerArmBone, leftHandBone;
+        Transform leftUpperArmBone, leftLowerArmBone, leftHandBone, leftFingersBone, leftThumbBone;
+        Quaternion leftFingersRestRot, leftThumbRestRot;
         Transform rightUpperArmBone, rightLowerArmBone, rightHandBone, rightFingersBone, rightThumbBone;
         Quaternion rightFingersRestRot, rightThumbRestRot;
         Transform leftUpperLegBone, leftLowerLegBone, leftFootBone;
@@ -543,6 +544,10 @@ namespace QingLan
             rightUpperLegBone = animator.GetBoneTransform(HumanBodyBones.RightUpperLeg);
             rightLowerLegBone = animator.GetBoneTransform(HumanBodyBones.RightLowerLeg);
             rightFootBone = animator.GetBoneTransform(HumanBodyBones.RightFoot);
+            leftFingersBone = Find(rig != null ? rig : transform, "Fingers.L");
+            leftThumbBone = Find(rig != null ? rig : transform, "Thumb.L");
+            if (leftFingersBone) leftFingersRestRot = leftFingersBone.localRotation;
+            if (leftThumbBone) leftThumbRestRot = leftThumbBone.localRotation;
             rightFingersBone = Find(rig != null ? rig : transform, "Fingers.R");
             rightThumbBone = Find(rig != null ? rig : transform, "Thumb.R");
             if (rightFingersBone != null) rightFingersRestRot = rightFingersBone.localRotation;
@@ -1014,9 +1019,8 @@ namespace QingLan
             }
             else if (isFemaleStreamer)
             {
-                // 从动作库选用真实女性动捕待机与持鱼展示动作，灵动自然不僵硬！
-                string winClip = isBigFish ? "Catch_Trout_Photo" : ((caught % 2 == 0) ? "Stand_Female_Idle" : "Catch_SmallFish_Photo");
-                PlayAnim(winClip, 0.22f, 0.10f);
+                // 持竿动作作底，左臂在 LateUpdate 单独欢呼。
+                PlayAnim("Spin_Waiting_Mid", 0.26f, 0.10f);
             }
             else
             {
@@ -1176,9 +1180,9 @@ namespace QingLan
                     float env = ShowcaseEnvelope(age);
                     if (host && isFemaleStreamer && !lastCatchWasBoot)
                     {
-                        // 出鱼欢呼时轻巧侧转身 48° 回眸朝向镜头展示草帽下的元气笑颜与挥手姿态！
-                        desiredTurnToCam = 48f * env;
-                        rigBounceY += env * 0.024f * Mathf.Sin(age * 9.2f);
+                        desiredTurnToCam = 24f * env;
+                        if (!eyeCamera && !stowed)
+                            rigBounceY += CheerHeight(age);
                     }
                     else if (!lastCatchWasBoot)
                     {
@@ -1406,6 +1410,8 @@ namespace QingLan
             if (footShadowTr != null && footShadowRenderer != null)
             {
                 float liftWorld = (bangProgress > 0.001f && bangProgress < 0.999f) ? 2.0f : hoverWorldHeight;
+                if (host && isFemaleStreamer && age < Cycle && !lastCatchWasBoot)
+                    liftWorld += Mathf.Max(0f, rigBounceY) * parentScaleY;
                 bool grounded = !forceAPose && spaceFlightFactor < 0.08f && liftWorld < 1.2f;
                 footShadowRenderer.enabled = grounded;
                 if (grounded)
@@ -1563,6 +1569,75 @@ namespace QingLan
             }
         }
 
+        const float Takeoff = .32f;
+        float AirTime => lastCatchWasBig ? .72f : .62f;
+
+        float CheerHeight(float age)
+        {
+            float u = Mathf.Clamp01((age - Takeoff) / AirTime);
+            // Ballistic arc. Keep the feet on the deck during the wind-up and landing.
+            return 4f * u * (1f - u) * (lastCatchWasBig ? .65f : .48f) * CurrentBodyScale;
+        }
+
+        static float CheerBeat(float time, float start, float peak, float end)
+        {
+            return Mathf.SmoothStep(0f, 1f, (time - start) / (peak - start))
+                 * Mathf.SmoothStep(1f, 0f, (time - peak) / (end - peak));
+        }
+
+        // Solve each leg back to its animated ankle position after lowering the hips.
+        static void CushionLeg(Transform thigh, Transform shin, Transform foot, Vector3 drop, Vector3 front)
+        {
+            if (!thigh || !shin || !foot) return;
+            Vector3 target = foot.position - drop;
+            Vector3 axis = target - thigh.position;
+            float distance = axis.magnitude;
+            if (distance < .001f) return;
+            axis /= distance;
+            Vector3 upper = shin.position - thigh.position;
+            float along = (upper.sqrMagnitude - (foot.position - shin.position).sqrMagnitude
+                + distance * distance) / (2f * distance);
+            Vector3 pole = Vector3.ProjectOnPlane(upper - drop * .5f, axis);
+            if (pole.sqrMagnitude < .00001f) pole = Vector3.ProjectOnPlane(front, axis);
+            float offset = Mathf.Sqrt(Mathf.Max(0f, upper.sqrMagnitude - along * along));
+            Quaternion ankle = foot.rotation;
+            thigh.rotation = Quaternion.FromToRotation(upper, axis * along + pole.normalized * offset) * thigh.rotation;
+            shin.rotation = Quaternion.FromToRotation(foot.position - shin.position, target - shin.position) * shin.rotation;
+            foot.rotation = ankle;
+        }
+
+        void CheerJump(float age, Vector3 right, Vector3 lakeDir)
+        {
+            float land = Takeoff + AirTime;
+            if (age >= land + .64f) return;
+            Vector3 front = Vector3.Cross(right, Vector3.up).normalized;
+            if (Vector3.Dot(front, lakeDir) < 0) front = -front;
+            float squat = .13f * CheerBeat(age, .025f, .20f, Takeoff)
+                        + .16f * CheerBeat(age, land, land + .115f, land + .41f);
+            if (hipsBone && squat > .0001f)
+            {
+                Vector3 drop = Vector3.down * (squat * rig.lossyScale.y);
+                hipsBone.position += drop;
+                CushionLeg(leftUpperLegBone, leftLowerLegBone, leftFootBone, drop, front);
+                CushionLeg(rightUpperLegBone, rightLowerLegBone, rightFootBone, drop, front);
+            }
+
+            if (!leftUpperArmBone || !leftLowerArmBone || !leftHandBone) return;
+            float blend = Mathf.SmoothStep(0f, 1f, (age - .04f) / .16f)
+                        * Mathf.SmoothStep(1f, 0f, (age - land - .32f) / .32f);
+            if (blend <= 0f) return;
+            // Lead with a bent elbow in front of the chest, then straighten both segments overhead.
+            float reach = Mathf.SmoothStep(0f, 1f, (age - .18f) / .25f)
+                        * Mathf.SmoothStep(1f, 0f, (age - land + .04f) / .36f);
+            Vector3 high = (Vector3.up + front * .105f - right * .08f).normalized;
+            Vector3 upper = Vector3.Slerp((front * .52f - right * .35f - Vector3.up * .78f).normalized, high, reach);
+            Vector3 lower = Vector3.Slerp((front * .74f + Vector3.up * .66f).normalized, high, reach);
+            AimLimb(leftUpperArmBone, leftLowerArmBone, null, upper, blend);
+            AimLimb(leftLowerArmBone, leftHandBone, null, lower, blend);
+            if (leftFingersBone) leftFingersBone.localRotation = leftFingersRestRot * Quaternion.Euler(0, 0, -72f * blend);
+            if (leftThumbBone) leftThumbBone.localRotation = leftThumbRestRot * Quaternion.Euler(-22f * blend, 0, -28f * blend);
+        }
+
         void ApplyCharacterExpression()
         {
             if (spineBone == null || chestBone == null) return;
@@ -1578,6 +1653,12 @@ namespace QingLan
             Vector3 bodyUp = (neckBone != null && hipsBone != null)
                 ? (neckBone.position - hipsBone.position).normalized
                 : rig.up;
+
+            if (isFemaleStreamer)
+            {
+                if (leftFingersBone) leftFingersBone.localRotation = leftFingersRestRot;
+                if (leftThumbBone) leftThumbBone.localRotation = leftThumbRestRot;
+            }
 
             // 1. 【甜甜圈丢入河中 A-Pose 高速水上飞轮】 或 【炸飞空中翻滚】
             if (activeForceAPose || (activeBangProgress > 0.001f && activeBangProgress < 0.92f))
@@ -1625,7 +1706,7 @@ namespace QingLan
             // 草帽女主播持竿时右手四指 (+Z 旋向掌心) 与拇指自然合拢握紧鱼竿手柄，不累加无漂移
             if (isFemaleStreamer && rightFingersBone != null)
             {
-                if (age >= Cycle)
+                if (age >= Cycle || !lastCatchWasBoot)
                 {
                     rightFingersBone.localRotation = rightFingersRestRot * Quaternion.Euler(0f, 0f, 52f);
                     if (rightThumbBone != null)
@@ -1661,31 +1742,16 @@ namespace QingLan
                 {
                     if (isFemaleStreamer)
                     {
-                        // 青春女主播灵动欢呼：轻盈腰胯呼吸摆动 + 开心挥左手向镜头互动
-                        float rhythm = Mathf.Sin(age * 6.4f);
-                        if (hipsBone != null)
-                            hipsBone.position += rightDir * (0.024f * rhythm * rigScale * w);
-
-                        targetLean = (6f + 3f * Mathf.Cos(age * 6.4f)) * w;
-                        targetSide = 8f * rhythm * w;
-                        targetTwist = 12f * w;
-
-                        smoothLeanBack = Mathf.Lerp(smoothLeanBack, targetLean, dt * 8f);
-                        smoothSideTilt = Mathf.Lerp(smoothSideTilt, targetSide, dt * 8f);
-                        smoothTorsoTwist = Mathf.Lerp(smoothTorsoTwist, targetTwist, dt * 8f);
+                        // 右手持竿，起跳时挺胸抬头，落地时收拳屈膝。
+                        float airborne = Mathf.Sin(Mathf.PI * Mathf.Clamp01((age - Takeoff) / AirTime));
+                        float windup = CheerBeat(age, .03f, .20f, Takeoff);
+                        smoothLeanBack = Mathf.Lerp(smoothLeanBack, 5f * airborne - 8f * windup, dt * 14f);
+                        smoothSideTilt = Mathf.Lerp(smoothSideTilt, 0f, dt * 8f);
+                        smoothTorsoTwist = Mathf.Lerp(smoothTorsoTwist, 5f * w, dt * 8f);
                         ApplyTorsoTilt(leanBackAxis, tiltRightAxis, smoothLeanBack, smoothSideTilt, smoothTorsoTwist);
-
+                        if (!eyeCamera) CheerJump(age, bodyRight, toLake);
                         if (headBone != null)
-                            headBone.rotation = Quaternion.AngleAxis(10f * rhythm * w, tiltRightAxis)
-                                              * Quaternion.AngleAxis(8f * w, leanBackAxis)
-                                              * headBone.rotation;
-
-                        if (leftUpperArmBone != null && leftLowerArmBone != null)
-                        {
-                            float wave = Mathf.Sin(age * 11.5f);
-                            Vector3 waveUpper = (Vector3.up * 0.92f - rightDir * (0.58f + 0.16f * wave) - toLake * 0.28f).normalized;
-                            AimLimb(leftUpperArmBone, leftLowerArmBone, leftHandBone, waveUpper, w * 0.78f);
-                        }
+                            headBone.rotation = Quaternion.AngleAxis(8f * airborne - 4f * windup, leanBackAxis) * headBone.rotation;
                         return;
                     }
 

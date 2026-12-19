@@ -104,6 +104,7 @@ namespace QingLan
                 pattern = roll < .45f ? 0 : roll < .75f ? 1 : roll < .95f ? 2 : 3;
                 calm = 1.9f;
                 host.SetFight(0, false);
+                KickCamera(.28f);
                 fx.Splash(host.waterSpot, new Color(.65f, .98f, 1f), 32);
                 Ping(1);
                 fx.Water(host.waterSpot, true, 2);
@@ -125,7 +126,10 @@ namespace QingLan
                 fx.Splash(host.waterSpot, Color.cyan, 16);
             }
             if (!charging && Surging)
+            {
+                KickCamera(.34f);
                 fx.Splash(host.hook.position, new Color(.32f, .88f, 1f), 40);
+            }
             if (Surging && phase >= calm + 1.65f)
             {
                 phase = 0;
