@@ -1,10 +1,10 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using static UnityEngine.Mathf;
 
 namespace QingLan
 {
-    public class LakeHud
+    public partial class LakeHud
     {
         readonly LakeDirector lake;
         readonly Color ivory = new Color(1f, .97f, .89f);
@@ -145,6 +145,7 @@ namespace QingLan
 
         public void Dispose()
         {
+            if (rays) Object.Destroy(rays);
             if (fieldBg) Object.Destroy(fieldBg);
             if (spotlightTex) Object.Destroy(spotlightTex);
         }
@@ -157,7 +158,7 @@ namespace QingLan
             GUI.color = prev;
         }
 
-        static void DrawTex(Rect r, Texture2D tex, Color tint, ScaleMode mode = ScaleMode.StretchToFill)
+        static void DrawTex(Rect r, Texture tex, Color tint, ScaleMode mode = ScaleMode.StretchToFill)
         {
             if (!tex) return;
             var prev = GUI.color;
@@ -323,7 +324,12 @@ namespace QingLan
             if (e.keyCode == KeyCode.Escape && showLeaderboard) { showLeaderboard = false; e.Use(); return; }
             if (e.keyCode == KeyCode.H) { lake.hidePanel = !lake.hidePanel; e.Use(); return; }
             if (end || showLeaderboard) return;
-            if (e.keyCode == KeyCode.Space) { lake.Steady(); e.Use(); return; }
+            if (e.keyCode == KeyCode.Space || e.keyCode == KeyCode.V)
+            {
+                if (Input.GetKeyDown(e.keyCode)) lake.FishingKey(e.keyCode);
+                e.Use();
+                return;
+            }
             int i = (int)e.keyCode - (int)KeyCode.Alpha0;
             if (i < 0 || i > LakeDirector.ActiveGiftCount) i = (int)e.keyCode - (int)KeyCode.Keypad0;
             if (i == 0) lake.Tour();
@@ -434,7 +440,7 @@ namespace QingLan
             }
 
             // Item 4: Upper-Sky Faction Conflict & Player Attraction Copy ("让主播爆护？ VS 让主播空军？ / 目标：1000条鱼 / 落座抢鱼！")
-            if (!end && controls && !lake.InFlight)
+            if (!end && controls && !lake.InFlight && !lake.AnglerView)
             {
                 float ay = subBar.yMax + 5f;
                 float vsSpan = 38f;
@@ -457,9 +463,9 @@ namespace QingLan
                 }
             }
 
-            if (!end && !string.IsNullOrEmpty(lake.Status))
+            if (!end && !lake.AnglerView && !string.IsNullOrEmpty(lake.Status))
             {
-                float ty = (!lake.InFlight && controls) ? (subBar.yMax + 68f) : (subBar.yMax + 6f);
+                float ty = (!lake.InFlight && controls && !lake.AnglerView) ? (subBar.yMax + 68f) : (subBar.yMax + 6f);
                 float sw = Clamp(MeasureWidth(lake.Status, 14) + 36f, 150f, mainW - 12f);
                 var toast = new Rect(cx - sw * .5f, ty, sw, 26f);
                 Draw3SliceH(toast, texBtnTeal, 48, 48, new Color(1f, 1f, 1f, .95f));
@@ -1197,10 +1203,11 @@ namespace QingLan
                     ? new Rect(8f, bottomY - foldH, foldWLeft, foldH)
                     : new Rect(8f, bottomY - crewHeight, crewWidth, crewHeight);
 
-                Names(controls, who);
+                if (!lake.AnglerView) Names(controls, who);
                 DrawFishPopups();
                 DrawTopBars(cx, controls, false, who);
                 DrawGiftPopups();
+                FishingOverlay(controls);
 
                 if (controls)
                 {

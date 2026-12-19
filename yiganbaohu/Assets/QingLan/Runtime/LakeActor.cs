@@ -871,6 +871,13 @@ namespace QingLan
             }
         }
 
+        public float BitePoint => hookThreshold;
+        public void SetFight(float fraction, bool surge)
+        {
+            progress = Mathf.Lerp(hookThreshold + .012f, 1f, fraction);
+            fishPulling = surge;
+        }
+
         public void StepHostProgress(float baseAdvance, float dt, bool isFastBoost)
         {
             if (Age < Cycle)
@@ -1331,13 +1338,29 @@ namespace QingLan
                                     + lateral * ((fishPulling ? 0.34f : 0.18f) * dart);
                         targetFloat.y = waterSpot.y - (fishPulling ? 0.07f : 0.03f) + 0.035f * Mathf.Sin(t * 23f + phaseSeed);
                         lineSag = 0.006f;
+                        if (eyeCamera)
+                        {
+                            float run = Mathf.Clamp((waterSpot - rig.position).magnitude * .16f, .55f, 1.45f);
+                            targetFloat -= lateral * (run * sidePull) + shoreNorm * (.48f * resistance);
+                            targetFloat.y -= .13f * biteJolt;
+                            lineSag = givingLine ? .17f * (1 - resistance) : .006f;
+                        }
 
                         ring = Mathf.Repeat(t * (fishPulling ? 2.4f : 1.65f) + id * 0.31f, 1f);
                         ringCenter = new Vector3(targetFloat.x, waterSpot.y + 0.04f, targetFloat.z);
                         if (fx != null && t >= rippleAt && (host || fishPulling))
                         {
-                            rippleAt = t + (host ? (fishPulling ? 0.20f : 0.32f) : 0.54f);
-                            fx.Splash(ringCenter, new Color(.40f, .86f, 1f), host ? (fishPulling ? 18 : 11) : 6);
+                            if (eyeCamera)
+                            {
+                                bool active = fishPulling || biteJolt > .25f;
+                                rippleAt = t + (active ? .18f : .75f);
+                                if (active) fx.Splash(ringCenter, new Color(.5f, .92f, 1f), fishPulling ? 24 : 15);
+                            }
+                            else
+                            {
+                                rippleAt = t + (host ? (fishPulling ? 0.20f : 0.32f) : 0.54f);
+                                fx.Splash(ringCenter, new Color(.40f, .86f, 1f), host ? (fishPulling ? 18 : 11) : 6);
+                            }
                         }
                     }
                 }
@@ -1422,17 +1445,89 @@ namespace QingLan
             return fadeIn * fadeOut;
         }
 
+        [System.NonSerialized] public Camera eyeCamera;
+        [System.NonSerialized] public bool givingLine;
+
+        [NonSerialized] public float lift, resistance, biteJolt, sidePull;
+        SkinnedMeshRenderer bodySkin;
+        Mesh fullBody, armsOnly;
+
+        // The hat, hair and body share one skin. Keep only limb triangles for the local view.
+        void SetArmView(bool firstPerson)
+        {
+            if (!bodySkin && firstPerson && isFemaleStreamer && rightUpperArmBone)
+            {
+                foreach (var skin in rig.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                {
+                    if (skin.transform.IsChildOf(rod) || !skin.sharedMesh || !skin.sharedMesh.isReadable) continue;
+                    var bones = skin.bones;
+                    var arm = Array.ConvertAll(bones, b => b && b.IsChildOf(rightUpperArmBone));
+                    var weights = skin.sharedMesh.boneWeights;
+                    if (weights.Length == 0 || !Array.Exists(arm, v => v)) continue;
+                    fullBody = skin.sharedMesh;
+                    bodySkin = skin;
+                    armsOnly = Instantiate(fullBody);
+                    armsOnly.name = "第一视角持竿手臂";
+                    for (int sub = 0; sub < fullBody.subMeshCount; sub++)
+                    {
+                        var src = fullBody.GetTriangles(sub);
+                        var keep = new List<int>();
+                        for (int i = 0; i < src.Length; i += 3)
+                        {
+                            if (!arm[weights[src[i]].boneIndex0] || !arm[weights[src[i+1]].boneIndex0]
+                                || !arm[weights[src[i+2]].boneIndex0]) continue;
+                            keep.Add(src[i]); keep.Add(src[i+1]); keep.Add(src[i+2]);
+                        }
+                        armsOnly.SetTriangles(keep, sub, false);
+                    }
+                    break;
+                }
+            }
+            if (!bodySkin) return;
+            var desired = firstPerson ? armsOnly : fullBody;
+            if (bodySkin.sharedMesh != desired) bodySkin.sharedMesh = desired;
+        }
+
+        void OnDisable() { SetArmView(false); }
+        void OnDestroy() { if (armsOnly) Destroy(armsOnly); }
+
+        // Pose the wrist after the humanoid animation, before bending the rod and tracing the line.
+        void PoseFirstPerson()
+        {
+            if (!eyeCamera || !rightHandBone || !rod.IsChildOf(rightHandBone) || Age < Cycle) return;
+            var cam = eyeCamera.transform;
+            float width = Mathf.Clamp(eyeCamera.aspect, .5f, 1f);
+            float bob = Mathf.Sin(Time.time * 4.7f) * (.006f + lift * .018f)
+                + resistance * .017f * Mathf.Sin(Time.time * 19f);
+            float rise = lift * (1f - .68f * resistance) + .40f * biteJolt;
+            Vector3 grip = new Vector3((.32f + .075f * lift + .105f * sidePull) * width,
+                -.34f + .245f * rise + bob + .07f * resistance,
+                .73f - .18f * rise + .13f * resistance);
+            if (eyeCamera.aspect < 1) grip.y -= .06f;
+            if (rightLowerArmBone)
+                rightLowerArmBone.position = cam.TransformPoint(new Vector3(.48f * width, -.52f, .26f) * CurrentBodyScale);
+            rightHandBone.position = cam.TransformPoint(grip * CurrentBodyScale);
+            Vector3 shaft = rodJoints != null && rodJoints.Length > 1 ? rodJoints[1].position - rodJoints[0].position : tip.position - rod.position;
+            Vector3 aim = cam.TransformDirection(new Vector3((.015f + .074f * lift + .23f * sidePull) * width, .165f + .49f * rise + 1.8f * bob + .105f * resistance, 1));
+            rightHandBone.rotation = Quaternion.FromToRotation(shaft, aim) * rightHandBone.rotation;
+        }
+
         void LateUpdate()
         {
             if (rig == null || rod == null || tip == null || hook == null) return;
 
+            if (seatId == 0) SetArmView(eyeCamera != null);
             if (animator != null)
             {
                 ApplyCharacterExpression();
 
                 if (!stowed)
                 {
-                    currentBend = Mathf.Lerp(currentBend, Mathf.Max(0f, targetBend), Time.deltaTime * 11f);
+                    float bend = eyeCamera && (givingLine || lift > .02f || biteJolt > .01f)
+                        ? Mathf.Min(1.5f, .22f + lift * .70f + resistance * 1.43f + biteJolt * 1.2f) : targetBend;
+                    currentBend = Mathf.Lerp(currentBend, Mathf.Max(0f, bend), 1f - Mathf.Exp(-12f * Time.deltaTime));
+                    if (eyeCamera && (givingLine || biteJolt > .05f)) reelCrankSpeed = 0;
+                    PoseFirstPerson();
                     ApplyMultiJointRodBend();
                     ApplyReelMechanics();
 

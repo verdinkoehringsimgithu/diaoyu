@@ -201,7 +201,7 @@ namespace QingLan
         {
             int variation = paired ? compensation : haulRolls.Next(-4, 5);
             compensation = -variation; paired = !paired;
-            return (Rush ? 43 : t >= duration * .5f ? 35 : 31) + variation;
+            return (Rush ? 37 : t >= duration * .5f ? 30 : 26) + variation;
         }
 
         void NewCast() { steady = false; raiders.Clear(); }
@@ -227,7 +227,8 @@ namespace QingLan
             if (!ready) { Hint(result, 1.2f); return; }
             if (steady || host.progress >= .9f) { Hint(result, 1.3f); return; }
             if (host.progress < .35f || raiders.Count >= 2 || !raiders.Add(who)) { Hint(result, 1.3f); return; }
-            host.progress -= .06f;
+            if (PlayingFish) fishLeft = Mathf.Min(1f, fishLeft + .06f);
+            else if (!WaitingStrike) host.progress -= .06f;
             Fleet.AddPoints(who, 240);
             if (who == "老周") who = host.nickname;
             Hint(who + "  抢走 2 条！", 1.4f);
@@ -254,7 +255,7 @@ namespace QingLan
 
         public void RestartRound()
         {
-            StopDonut(); NewCast(); paired = false; baitTimes.Clear(); bait = 0; frenzyEnd = 0; landing = false;
+            ResetFight(); ClearPrize(); StopDonut(); NewCast(); paired = false; baitTimes.Clear(); bait = 0; frenzyEnd = 0; landing = false;
             playingTour = finished = roundSettled = false;
             t = fast = spin = bang = bangStart = bangSpan = jet = jetStart = jetSpan = donutSpinAngle = shock = camVerticalFollow = 0;
             strong = shoe = pillStacks = donutStacks = bangTier = 0;
@@ -306,6 +307,12 @@ namespace QingLan
 
         void Update()
         {
+            StepRound();
+            if (fx) StepAnglerView();
+        }
+
+        void StepRound()
+        {
             if (finished || !fx) return;
             RestoreLake(); RestoreBoats(); Reframe();
             if (landing)
@@ -349,18 +356,23 @@ namespace QingLan
             float spaceU = (t < jet && jetSpan > 0.05f) ? Mathf.Clamp01((t - jetStart) / jetSpan) : 0f;
             float spacePoseFactor = spaceU > 0f ? Blend(0f, 0.12f, spaceU) * Blend(1f, 0.88f, spaceU) : 0f;
 
+
             for (int i = 0; i < seats.Length; i++)
             {
                 var a = seats[i]; if (!a.gameObject.activeSelf) continue;
                 bool h = i == 0;
                 if (h && t >= jet && t >= spin && t >= drain && t >= bang)
                 {
-                    a.StepHostProgress(advance, dt, fx.Fast);
+                    StepFishing(advance, dt);
                     if (a.progress >= 1 && a.Age >= LakeActor.Cycle)
                     {
                         bool fail = shoe > 0;
-                        bool isBig = !fail && (Rush || strong > 0);
-                        int add = fail ? 0 : Haul() * (strong > 0 ? bigFish : 1) + (steady ? 8 : 0);
+                        bool controlled = PlayingFish;
+                        bool king = controlled && pattern == 3;
+                        bool isBig = !fail && (Rush || strong > 0 || king);
+                        int add = fail ? 0 : (controlled ? ManualHaul() : Haul()) * (strong > 0 ? bigFish : 1) + (steady && !controlled ? 8 : 0);
+                        ResetFight();
+                        if (Manual) BeginPrize(add, king);
                         NewCast();
                         a.caught += add;
                         a.PullWithResult(fail, isBig);
@@ -372,7 +384,7 @@ namespace QingLan
                         }
                         else
                         {
-                            fx.CatchGachaStreak(a, strong > 0 ? 5 : 4, isBig, PillFishScaleBoost);
+                            fx.CatchGachaStreak(a, strong > 0 || king ? 5 : 4, isBig, PillFishScaleBoost);
                             if (strong > 0)
                             {
                                 strong--;
@@ -444,6 +456,8 @@ namespace QingLan
             main.transform.SetPositionAndRotation(origin + new Vector3(0f, camVerticalFollow, 0f) + shakeVec, baseRot);
             FlightCamera();
             main.fieldOfView = (v ? Mathf.Clamp(2 * Mathf.Rad2Deg * Mathf.Atan(.345f / main.aspect), 58, 93) : fov) * (1 - Mathf.Clamp(fx.zoom * cameraMotion, 0, .25f));
+            UpdateAnglerView();
+            RenderPrize();
         }
 
         public string Status
@@ -457,7 +471,7 @@ namespace QingLan
         }
 
         LakeHud hud;
-        void OnDestroy() { ClearShows(); ReleaseColors(); hud?.Dispose(); }
+        void OnDestroy() { DisposeFishing(); ClearShows(); ReleaseColors(); hud?.Dispose(); }
         void OnGUI()
         {
             if (!fx || !main) return;

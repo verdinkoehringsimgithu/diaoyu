@@ -191,7 +191,8 @@ namespace QingLan
             {
                 case 0: // 点赞助力
                     fx.Cast(0, g, 1);
-                    host.progress = Mathf.Clamp01(host.progress + likeBoost);
+                    if (PlayingFish) fishLeft = Mathf.Max(.001f, fishLeft - likeBoost * .5f);
+                    else if (!WaitingStrike) host.progress = Mathf.Clamp01(host.progress + likeBoost);
                     break;
 
                 case 1: // 仙女棒：霉运缠身，越送越黑并且人越变越小！
@@ -265,7 +266,7 @@ namespace QingLan
                 // 1. 炸鱼：扣除渔获并将身后地面鱼堆沿高抛物线全部炸飞出屏！
                 int deduct = Mathf.Max(20, lostFish);
                 host.caught = Mathf.Max(0, host.caught - deduct);
-                host.progress = 0f;
+                if (!Manual) host.progress = 0f;
                 shock = Mathf.Max(shock, 1.35f);
                 fx.PlayBombDetonation(host.transform.position, 1.25f, true);
                 fx.SpawnBombFishEruption(22);

@@ -1282,6 +1282,7 @@ namespace QingLan
                 if (isHost && sp.canPileOnGround)
                     AddFishToGroundPile(pf, sp.visualScale, sp.trophyRank + (bigBonus ? 1 : 0), pillScaleBoost);
 
+                if (isHost && lake.CollectPrize(pf, sp.title, sp.rarity, sp.trophyRank)) continue;
                 var f = AcquireCatchModel(pf);
                 if (!f) continue;
                 f.gameObject.SetActive(false);
@@ -1341,6 +1342,7 @@ namespace QingLan
             string trashTitle = TrashPullNames[trashIdx];
             GameObject trashPrefab = trashKey == "__BOOT__" ? model : (GetCreaturePrefab(trashKey) ?? model);
             if (!trashPrefab) return;
+            if (isHost && lake.CollectPrize(trashPrefab, trashTitle, 0, 0)) return;
 
             var f = AcquireCatchModel(trashPrefab);
             if (!f) return;
