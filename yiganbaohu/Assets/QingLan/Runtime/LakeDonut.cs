@@ -119,6 +119,7 @@ namespace QingLan
         {
             if (!pastry || donutLevel == 0) return;
             RestoreBoats();
+            if (t >= spin && spin > 0.1f && !Closing) PlaySfx(SfxKind.DonutReturnPier);
             host.Stow(false);
             stowed = false;
             pastry.SetActive(false);
@@ -181,6 +182,7 @@ namespace QingLan
                     b.at = t;
                     fx.Splash(p.position, Color.cyan, 64);
                     fx.PlayDonutBurst(p.position, true);
+                    PlaySfx(SfxKind.DonutBoatBump);
                     SpawnBoatCrashDebris(p.position);
                     shock = Max(shock, .82f);
                 }

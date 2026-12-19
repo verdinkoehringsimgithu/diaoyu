@@ -31,7 +31,7 @@ namespace QingLan
             prizeStart = Time.time;
             PrizeGain = gain;
             KingPrize = king && gain > 0;
-            fx.Water(host.waterSpot, true, 2);
+            fx.Water(host.waterSpot, false, 2);
             if (studio) return;
             // Render models separately so lake geometry cannot cover the catch.
             studio = new GameObject("渔获展示镜头").AddComponent<Camera>();
@@ -108,9 +108,9 @@ namespace QingLan
                 p.model.localScale = Vector3.one * scale;
                 p.model.localPosition = new Vector3(10 * (p.x - .5f), 10 * (.75f - p.y), 10) - rot * p.center * scale;
             }
-            if (age < .35f && prizes[0].rarity >= 4 && !celebrated)
+            if (age < .35f && (prizes[0].rarity >= 4 || KingPrize) && !celebrated)
             {
-                Ping(1);
+                PlaySfx(SfxKind.RarePrizeReveal);
                 celebrated = true;
             }
             studio.Render();

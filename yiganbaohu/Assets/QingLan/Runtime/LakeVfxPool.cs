@@ -64,7 +64,7 @@ namespace QingLan
         Shader shArcaneWardSphere;
 
         AudioClip sfxWater1, sfxWater2, sfxTidal;
-        float lastWaterSfxTime = -10f;
+        // 旧版 VFX 轰水声时间戳字段已随 PlayWaterSfx 一并停用
 
         // Godot procedural emitters (Custom Vertex Streams: UV.xy, AgePercent.z, StableRandomX.w)
         ParticleSystem ripplePs;
@@ -1261,13 +1261,7 @@ namespace QingLan
         // ------------------------------------------------------------------
         public void PlayWaterSfx(bool large, float volume)
         {
-            if (!sfxSource || volume <= 0.01f || Time.time - lastWaterSfxTime < 0.14f) return;
-            AudioClip clip = large ? (sfxTidal ?? sfxWater1) : (Random.value > 0.5f ? sfxWater1 : sfxWater2);
-            if (clip)
-            {
-                lastWaterSfxTime = Time.time;
-                sfxSource.PlayOneShot(clip, volume * (large ? 0.48f : 0.24f));
-            }
+            // 旧版 VFX 自动轰水声已停用，统一由 LakeAudio 驱动真实 Pro Fishing Simulator 与本地分层音效。
         }
 
         public void EmitRipple(Vector3 pos, Color tint, float size, float lifetime)

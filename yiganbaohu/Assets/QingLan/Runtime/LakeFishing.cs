@@ -28,24 +28,6 @@ namespace QingLan
         float elapsed, phase, slack, fishLeft, endurance, calm;
         AudioClip bell;
 
-        void Ping(float strength)
-        {
-            if (volume <= 0 || !audioOut) return;
-            if (!bell)
-            {
-                float[] samples = new float[11025];
-                for (int i = 0; i < samples.Length; i++)
-                {
-                    float u = i / 44100f;
-                    samples[i] = .45f * Min(1, u * 160) * Exp(-20 * u) *
-                        (Sin(u * 4926) + .38f * Sin(u * 7390));
-                }
-                bell = AudioClip.Create("咬钩铃", samples.Length, 1, 44100, false);
-                bell.SetData(samples, 0);
-            }
-            audioOut.PlayOneShot(bell, volume * strength);
-        }
-
         public void FishingKey(KeyCode key)
         {
             if (Closing || lastKeyFrame == Time.frameCount) return;
@@ -53,6 +35,7 @@ namespace QingLan
             if (key == KeyCode.V)
             {
                 Manual = !Manual;
+                PlaySfx(SfxKind.ViewSwitch);
                 if (!Manual)
                 {
                     if (PlayingFish || WaitingStrike)
@@ -72,11 +55,13 @@ namespace QingLan
                 fight = Fight.Control;
                 elapsed = 0;
                 Pulling = true;
+                PlaySfx(SfxKind.StrikeHook);
             }
             else if (PlayingFish)
             {
                 Pulling = !Pulling;
                 slack = 0;
+                PlaySfx(Pulling ? SfxKind.PullOn : SfxKind.ReleaseOn);
             }
         }
 
@@ -106,8 +91,8 @@ namespace QingLan
                 host.SetFight(0, false);
                 KickCamera(.28f);
                 fx.Splash(host.waterSpot, new Color(.65f, .98f, 1f), 32);
-                Ping(1);
-                fx.Water(host.waterSpot, true, 2);
+                PlaySfx(SfxKind.BiteAlarm);
+                fx.Water(host.waterSpot, false, 2);
                 return;
             }
 
@@ -122,12 +107,13 @@ namespace QingLan
             phase += dt;
             if (!warned && Warning)
             {
-                Ping(.85f);
+                PlaySfx(SfxKind.SurgeWarning);
                 fx.Splash(host.waterSpot, Color.cyan, 16);
             }
             if (!charging && Surging)
             {
                 KickCamera(.34f);
+                PlaySfx(SfxKind.SurgeStart);
                 fx.Splash(host.hook.position, new Color(.32f, .88f, 1f), 40);
             }
             if (Surging && phase >= calm + 1.65f)
@@ -153,13 +139,14 @@ namespace QingLan
             if (endurance <= 0 || slack >= 4.5f || elapsed >= 19)
             {
                 string reason = endurance <= 0 ? "鱼竿耗尽" : slack >= 4.5f ? "放线太久" : "遛鱼超时";
+                bool snapped = endurance <= 0;
                 host.PullWithResult(true, false);
                 NewCast();
                 ResetFight();
-                fx.Water(host.waterSpot, true, 2);
+                fx.Water(host.waterSpot, false, 2);
                 Miss = reason;
                 Hint(reason + "，跑鱼了！本竿 +0", 2.4f);
-                Ping(.5f);
+                PlaySfx(snapped ? SfxKind.FishEscapeLineBreak : SfxKind.FishEscapeSlack);
                 return;
             }
             host.SetFight(1 - fishLeft, Surging);

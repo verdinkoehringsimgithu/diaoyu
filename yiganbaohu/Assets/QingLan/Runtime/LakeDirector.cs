@@ -120,6 +120,7 @@ namespace QingLan
         void Start()
         {
             audioOut = GetComponent<AudioSource>();
+            InitAudioSystem();
             home = main.transform.position; angle = main.transform.rotation; fov = main.fieldOfView;
             int authored = seats.Length;
             Array.Resize(ref seats, mobile.GetLength(0));
@@ -216,6 +217,7 @@ namespace QingLan
             if (host.progress < .75f) return;
             steady = true;
             if (fx) fx.PlaySteadyResolve(host.transform.position);
+            PlaySfx(SfxKind.SteadyLock);
             Hint("锁竿防抢！", 1.2f);
         }
 
@@ -231,6 +233,7 @@ namespace QingLan
             else if (!WaitingStrike) host.progress -= .06f;
             Fleet.AddPoints(who, 240);
             if (who == "老周") who = host.nickname;
+            PlaySfx(SfxKind.StealFish);
             Hint(who + "  抢走 2 条！", 1.4f);
         }
 
@@ -246,11 +249,12 @@ namespace QingLan
             if (++bait == 3)
             {
                 bait = 0; frenzyEnd = t + 12;
+                PlaySfx(SfxKind.BaitFrenzy);
                 Hint(who + " 打窝爆塘！全场狂飙！", 2.0f);
                 fx.Splash(host.Lure, new Color(.34f, .84f, 1), 36);
                 fx.PlayBaitBarrage(host.rig.position + Vector3.up * 1.3f, host.Lure);
             }
-            else Hint(who + " 打窝聚鱼 (" + bait + "/3)", 1.3f);
+            else { PlaySfx(SfxKind.BaitToss); Hint(who + " 打窝聚鱼 (" + bait + "/3)", 1.3f); }
         }
 
         public void RestartRound()
@@ -262,6 +266,7 @@ namespace QingLan
             strong = shoe = pillStacks = donutStacks = bangTier = 0;
             hostPancakeY = 1f;
             ResetGifts();
+            ResetAudioRoundState();
             seats[0].ClearCharredSoot();
             seats[0].ResetForNewRound(0f);
             for (int i = 1; i < seats.Length; i++) seats[i].ResetForNewRound(((i) * 0.381966f) % 0.64f);
@@ -281,6 +286,7 @@ namespace QingLan
             var actor = Fleet.Join(id, t, out bool added);
             if (added)
             {
+                PlaySfx(SfxKind.ViewerJoinBoat);
                 Hint(id + " 登船参战！", 1.4f);
                 fx.Splash(actor.transform.position, Color.cyan, 36);
             }
@@ -309,6 +315,7 @@ namespace QingLan
         void Update()
         {
             StepRound();
+            StepAudioMix(Time.deltaTime);
             if (fx) StepAnglerView();
         }
 
@@ -325,7 +332,7 @@ namespace QingLan
                 {
                     landing = false;
                     finished = true;
-                    if (!roundSettled) { roundSettled = true; Fleet.SettleRound(host.caught >= goal); }
+                    if (!roundSettled) { roundSettled = true; bool won = host.caught >= goal; Fleet.SettleRound(won); PlaySfx(won ? SfxKind.RoundVictory : SfxKind.RoundOver); }
                     fx.ClearAll();
                 }
                 return;
@@ -381,11 +388,13 @@ namespace QingLan
 
                         if (fail)
                         {
+                            PlaySfx(SfxKind.CatchBoot);
                             fx.Catch(a, boot, false);
                             shoe--;
                         }
                         else
                         {
+                            PlaySfx(isBig ? SfxKind.CatchBig : SfxKind.CatchNormal);
                             fx.CatchGachaStreak(a, strong > 0 || king ? 5 : 4, isBig, PillFishScaleBoost);
                             if (strong > 0)
                             {
@@ -421,7 +430,7 @@ namespace QingLan
                 playingTour = false; Fleet.Rank(); landing = host.Age < LakeActor.Cycle; finished = !landing;
                 if (finished)
                 {
-                    if (!roundSettled) { roundSettled = true; Fleet.SettleRound(host.caught >= goal); }
+                    if (!roundSettled) { roundSettled = true; bool won = host.caught >= goal; Fleet.SettleRound(won); PlaySfx(won ? SfxKind.RoundVictory : SfxKind.RoundOver); }
                     fx.ClearAll();
                 }
             }

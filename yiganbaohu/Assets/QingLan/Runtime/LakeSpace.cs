@@ -455,6 +455,7 @@ namespace QingLan
                 if (!a.landed && u >= 1f)
                 {
                     a.landed = true;
+                    PlaySfx(SfxKind.SpaceReturnLand);
                     shock = Max(shock, 1.12f);
                     KickCamera(1.15f);
                     fx.SpawnLandingBurst(landBase);

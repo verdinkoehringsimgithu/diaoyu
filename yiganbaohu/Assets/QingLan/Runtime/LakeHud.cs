@@ -297,6 +297,7 @@ namespace QingLan
             if (!string.IsNullOrEmpty(txt))
                 OutFit(new Rect(r.x + 3f, r.y, r.width - 6f, r.height), txt, sz, textCol);
             if (!GUI.Button(r, GUIContent.none, GUIStyle.none)) return false;
+            lake.PlaySfx(SfxKind.UiClick);
             GUI.FocusControl(null);
             return true;
         }

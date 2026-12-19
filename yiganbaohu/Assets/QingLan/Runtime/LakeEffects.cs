@@ -1202,26 +1202,9 @@ namespace QingLan
         public void Water(Vector3 p, bool host, int kind)
         {
             int idx = Clamp(kind, 0, waterSounds.Length - 1);
-            if (host)
+            if (host && lake != null)
             {
-                if (!waterSounds[idx])
-                {
-                    int length = idx == 1 ? 15435 : 5733;
-                    float[] pcm = new float[length];
-                    var rng = new System.Random(123 + idx);
-                    float smooth = 0;
-                    for (int i = 0; i < length; i++)
-                    {
-                        float sec = i / 22050f;
-                        smooth = Lerp(smooth, (float)rng.NextDouble() * 2 - 1, .24f);
-                        pcm[i] = Min(1, sec * 180) * Exp(-6 * sec) * (smooth * (idx == 1 ? 1.1f : .57f)
-                           + .24f * Sin(2 * PI * sec * ((idx == 0 ? 510 : 155) + 740 * sec)) * Exp(-17 * sec));
-                    }
-                    var clip = AudioClip.Create("湖水" + idx, length, 1, 22050, false);
-                    clip.SetData(pcm, 0);
-                    waterSounds[idx] = clip;
-                }
-                lake.GetComponent<AudioSource>().PlayOneShot(waterSounds[idx], lake.volume);
+                lake.PlaySfx(idx == 1 ? SfxKind.WaterLight : SfxKind.WaterLight, idx == 1 ? 1.18f : 0.95f);
             }
 
             if (vfx != null)

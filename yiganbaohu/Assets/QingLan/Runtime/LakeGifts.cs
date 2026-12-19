@@ -147,7 +147,7 @@ namespace QingLan
             {
                 int gid = GiftAt(c);
                 if (s != Gift(gid).title) continue;
-                for (int k = 0; k < n; k++) PlayGift(gid, who);
+                PlayGift(gid, who, n);
                 return true;
             }
             return false;
@@ -157,10 +157,12 @@ namespace QingLan
         public void PlayGift(int id, string who, int quantity = 1)
         {
             playingTour = false;
-            SendGift(who, id);
+            int count = Mathf.Clamp(quantity, 1, 10);
+            for (int k = 0; k < count; k++)
+                SendGift(who, id, k > 0);
         }
 
-        void SendGift(string who, int id)
+        void SendGift(string who, int id, bool muteBatchSfx = false)
         {
             if (Closing || !fx) return;
             bool valid = id == 0 || id == 1 || id == 2 || id == 3 || id == 4 || id == 5 || id == Mirror;
@@ -174,10 +176,10 @@ namespace QingLan
                 chains[key] = new Chain { count = total, end = t + Window };
 
             LastGift = id; Sender = who; Combo = total; GiftTime = t;
-            Activate(id, total);
+            Activate(id, total, muteBatchSfx);
         }
 
-        void Activate(int id, int comboCount)
+        void Activate(int id, int comboCount, bool muteBatchSfx = false)
         {
             var g = Gift(id);
             Fleet?.AddPoints(Sender, id == 0 ? 80 : 680);
@@ -187,17 +189,32 @@ namespace QingLan
             if (MirrorBlocks(id))
             {
                 Hint("魔法镜反弹仙女棒！", 1.2f);
+                if (!muteBatchSfx) PlaySfx(SfxKind.MirrorDeflect);
                 fx.TriggerWardFlash(1.6f);
                 Vector3 targetPos = host.rig.position + new Vector3(2f, 3.8f, 5f);
                 foreach (var seat in seats)
                     if (seat != host && seat.gameObject.activeSelf && seat.nickname == Sender)
                         targetPos = seat.rig.position + Vector3.up * 1.1f;
                 fx.PlayMirrorCounter(host.transform.position, targetPos, true);
+                StartShow(Mirror, 2, Mathf.Max(1.35f, ShieldRemaining), Sender);
                 return;
             }
 
-            var sound = id == Mirror && !g.sound ? gifts[0].sound : g.sound;
-            if (sound && volume > 0f) audioOut.PlayOneShot(sound, volume);
+            if (!muteBatchSfx)
+            {
+                switch (id)
+                {
+                    case 0: PlaySfx(SfxKind.LikeTap); break;
+                    case 1: PlaySfx(SfxKind.WandHex, comboCount); break;
+                    case 2: PlaySfx(SfxKind.PowerPill); PlaySfx(SfxKind.FishFlyWhoosh); break;
+                    case Mirror: PlaySfx(SfxKind.MirrorActivate); break;
+                    case 3: PlaySfx(SfxKind.DonutTossSplash); break;
+                    case 4: PlaySfx(SfxKind.BatteryDrain); PlaySfx(SfxKind.FishFlyWhoosh); break;
+                    case 5:
+                        PlaySfx(SfxKind.BombLaunch);
+                        break;
+                }
+            }
 
             switch (id)
             {
@@ -213,6 +230,12 @@ namespace QingLan
                     pillStacks = 0;
                     goldAuraEnd = 0f;
                     shoe = Mathf.Min(8, shoe + 1);
+                    if (comboCount >= 5)
+                    {
+                        int wandTier = comboCount >= 10 ? 3 : 2;
+                        StartShow(1, wandTier, 3.2f);
+                        if (!muteBatchSfx) PlaySfx(wandTier >= 3 ? SfxKind.ToadStomp : SfxKind.FrogSwarm);
+                    }
                     break;
 
                 case 2: // 能力药丸：净化霉运，人变大 + 浑身耀眼金光 + 湖鱼飞扑入怀！
@@ -221,7 +244,7 @@ namespace QingLan
                     strong++;
                     pillStacks = Mathf.Min(5, pillStacks + 1);
                     goldAuraEnd = Mathf.Max(goldAuraEnd, t + 9f);
-                    StartShow(2, 2, 5.2f);
+                    StartShow(2, comboCount >= 10 ? 3 : 2, 5.2f);
                     fx.SpawnFishJumpToActor(host, 7, null, true, PillFishScaleBoost);
                     host.caught += 15;
                     break;
@@ -254,6 +277,8 @@ namespace QingLan
                     fast = Mathf.Max(fast, t) + BatteryDrainSeconds;
                     drain = t + BatteryDrainSeconds;
                     StartShow(6, 2, BatteryDrainSeconds);
+                    if (comboCount >= 5)
+                        StartShow(4, comboCount >= 10 ? 3 : 2, BatteryDrainSeconds);
                     Vector3 lakeCenter = new Vector3(Vertical ? -0.5f : 1.5f, 0.12f, 7.2f);
                     fx.SpawnFishJumpToActor(host, 10, lakeCenter, true, 1.15f);
                     host.caught += 35;
@@ -261,7 +286,10 @@ namespace QingLan
 
                 case 5: // 爱的爆炸：炸飞鱼群扣鱼 + 直接把主播炸飞到外太空星空背景！
                     fx.Cast(5, g, 3);
-                    hits.Enqueue(new Hit { at = t + 0.62f });
+                    if (comboCount >= 5)
+                        StartShow(5, comboCount >= 10 ? 3 : 2, BombSpaceSeconds);
+                    if (!muteBatchSfx)
+                        hits.Enqueue(new Hit { at = t + 0.62f });
                     break;
             }
         }
@@ -282,6 +310,7 @@ namespace QingLan
                 if (!Manual) host.progress = 0f;
                 shock = Mathf.Max(shock, 1.35f);
                 KickCamera(.92f);
+                PlaySfx(SfxKind.BombDetonate, 1f);
                 fx.PlayBombDetonation(host.transform.position, 1.25f, true);
                 fx.SpawnBombFishEruption(22);
 

@@ -205,6 +205,7 @@ namespace QingLan
             {
                 a.beat = completedStomps;
                 shock = Max(shock, 0.85f);
+                PlaySfx(SfxKind.ToadStomp);
                 fx.PlayFrogHexBurst(footPos, 3);
             }
 
@@ -258,6 +259,7 @@ namespace QingLan
             if (t > a.beat)
             {
                 a.beat = t + (a.level == 3 ? 0.75f : 1.05f);
+                PlaySfx(SfxKind.FishFlyWhoosh);
                 fx.PlayPowerSurge(host.transform.position, a.level);
             }
         }
@@ -329,6 +331,7 @@ namespace QingLan
             else if (!a.fired)
             {
                 a.fired = true;
+                PlaySfx(SfxKind.AnvilBoatCrash);
                 fx.Splash(q, mirror.color, 72);
                 fx.PlayBombDetonation(q, 0.82f, false);
                 if (targetSeat != null)
@@ -358,6 +361,7 @@ namespace QingLan
                     Vector3 skyFrom = lakeHit + V(Random.Range(-1.8f, 1.8f), 11.5f, Random.Range(-1.2f, 1.2f));
                     fx.SpawnLakeThunderFishBurst(skyFrom, lakeHit, smallFishPerStrike);
                 }
+                PlaySfx(SfxKind.WaterMedium, 0.75f);
                 shock = Max(shock, a.level >= 3 ? 0.42f : 0.26f);
             }
         }
@@ -394,6 +398,7 @@ namespace QingLan
 
                 if (v >= 1f && i >= a.beat)
                 {
+                    PlaySfx(SfxKind.BombDetonate, 0.65f);
                     fx.Splash(landSpot, gifts[5].color, 58);
                     fx.PlayBombDetonation(landSpot, a.level == 3 ? 0.95f : 0.78f, true);
                     shock = Max(shock, 0.85f);
