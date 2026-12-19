@@ -144,9 +144,10 @@ namespace QingLan
 
         void BuildPump(Act a)
         {
-            // 0: 天降巨型神秘空投宝箱漩涡核心
-            float chestScale = a.level == 3 ? 2.65f : a.level == 2 ? 2.15f : 1.75f;
-            a.Add(Prop(a.root, gifts[6].model, chestScale));
+            // 0: 能量电池高压涡轮抽水核心（使用电池 3D 模型放大在湖心高速旋转放电抽水！）
+            GameObject pumpModel = (gifts != null && gifts.Length > 4 && gifts[4].model != null) ? gifts[4].model : gifts[6].model;
+            float coreScale = a.level == 3 ? 2.45f : a.level == 2 ? 2.05f : 1.75f;
+            a.Add(Prop(a.root, pumpModel, coreScale));
 
             // 1: 湖底沉没的 3D 渔具、铁砧、易拉罐、酒瓶（随空投等级覆盖前景右下泥地与左右远滩！）
             var sunkenRoot = a.Add(Node(a.root, "湖底3D沉物"));
@@ -242,16 +243,17 @@ namespace QingLan
                 r.gameObject.SetActive(u < .86f);
             }
 
-            // 干涸泥滩上的鱼直接蹦跳扑向玩家身上（无拖尾 enableTrail: false！）
+            // 电池抽水期间：大量鲜鱼从干涸湖床接连不断地飞扑向女主播身上，并伴随湖面电弧激射！
             if (t > a.beat)
             {
-                a.beat = t + 0.26f;
-                if (u > 0.20f && u < 0.78f && Random.value < (a.level == 3 ? 0.68f : a.level == 2 ? 0.48f : 0.34f))
+                a.beat = t + 0.22f;
+                if (u > 0.12f && u < 0.86f)
                 {
                     Vector3 mudSpot = ComputeDrainedLakebedSpot(a.level, Random.Range(0, fishCount), fishCount, false);
-                    mudSpot.y = -0.75f;
-                    fx.SpawnFishJumpToActor(host, 1, mudSpot, false, 1f);
-                    fx.SpawnFishJumpToFleet(1, mudSpot, false);
+                    mudSpot.y = -0.68f;
+                    fx.SpawnFishJumpToActor(host, 2, mudSpot, false, 1.12f);
+                    if (Random.value < 0.45f)
+                        fx.SpawnLakeThunderFishBurst(mudSpot + Vector3.up * 10.5f, new Vector3(mudSpot.x, 0.05f, mudSpot.z), 3);
                 }
             }
 
@@ -270,12 +272,6 @@ namespace QingLan
                 if (shorted && spin <= t) host.rig.position += Vector3.up * (1.5f * fade);
                 for (int k = 0; k < 5; k++) fx.JetFoam(vent, shorted);
             }
-
-            showText = a.level == 3
-                ? "十连空投抽干全湖 · 深海蓝鲸巨鲨遍布湖底！  " + CeilToInt(drain - t) + " 秒"
-                : (a.level == 2
-                    ? "五连强力抽水 · 大龙虾大海龟满湖扑腾！  " + CeilToInt(drain - t) + " 秒"
-                    : "空投涡轮抽水 · 鲜鱼拖尾飞扑入怀！  " + CeilToInt(drain - t) + " 秒");
         }
 
         void BuildRocket(Act a)
@@ -467,11 +463,6 @@ namespace QingLan
                 shock = .88f;
                 fx.Splash(landBase, IceColor, 145);
             }
-
-            showText = (space && u > .22f && u < .82f
-                ? "十连冲进外太空 · 星空背景里苍龙蓝鲸与巨鲨悠游！"
-                : u > .89f ? "水柱泄压落地 · 小心天降大铁砧！"
-                : "超能水柱喷顶摇晃 · 天上苍龙盘旋下鱼雨啦！") + "  " + CeilToInt(jet - t) + " 秒";
         }
 
         Vector3 ComputeDrainedLakebedSpot(int tier, int idx, int total, bool isProp)

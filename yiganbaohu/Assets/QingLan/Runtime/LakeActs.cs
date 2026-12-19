@@ -118,7 +118,6 @@ namespace QingLan
         {
             if (a.level == 1)
             {
-                showText = "黑红厄运落脚 · 这竿怕是要钓垃圾！";
                 return;
             }
 
@@ -127,7 +126,6 @@ namespace QingLan
 
             if (a.level == 2)
             {
-                showText = "救命啊！青蛙蝎子水耗子全爬身上了！";
                 float flyIn = Clamp01(u / 0.16f);
                 float flingOut = Clamp01((u - 0.86f) / 0.14f);
 
@@ -220,10 +218,6 @@ namespace QingLan
                 minion.rotation = Quaternion.Euler(18f * Sin(t * 11f + i), -ang * Rad2Deg + 90f, 12f * Cos(t * 9f + i));
                 minion.localScale = Vector3.one * (0.76f * fade);
             }
-
-            showText = curSquashY < 0.15f
-                ? "呱！巨型大蛤蟆泰山压顶 · 老周被压成一张饼啦！"
-                : "弹起来又被大蛤蟆踩扁 · 反复压饼整蛊中！";
         }
 
         void BuildPower(Act a)
@@ -239,7 +233,6 @@ namespace QingLan
         void Power(Act a, float u, float fade)
         {
             // 能力药丸：体型由 LakeActor.Pose 单调稳定放大；组刷能力药丸召唤与钓起的鱼随等级显著巨化且大小错落！
-            float hs = host.CurrentBodyScale;
             Vector3 targetBody = Vector3.Lerp(host.rig.position, host.HeadWorldPos, 0.58f);
             float tierFishScale = a.level == 3 ? 1.48f : (a.level == 2 ? 1.08f : 0.72f);
 
@@ -267,12 +260,6 @@ namespace QingLan
                 a.beat = t + (a.level == 3 ? 0.75f : 1.05f);
                 fx.PlayPowerSurge(host.transform.position, a.level);
             }
-
-            showText = a.level == 3
-                ? "十连巨人神力 · 巨无霸鱼王狂暴入怀 +50 条！"
-                : (a.level == 2
-                    ? "五连能力药丸 · 钓上大鱼体型暴涨 (" + PillFishScaleBoost.ToString("0.0") + "x)！"
-                    : "能力药丸生效 (" + hs.ToString("0.00") + "x) · 钓出的鱼更大啦！");
         }
 
         void BuildMirror(Act a)
@@ -289,8 +276,6 @@ namespace QingLan
             {
                 // 反弹 3D 千斤大铁砧飞砸偷袭者船只！
                 a.Add(CreatureProp(a.root, "HeavyAnvil", 1.15f));
-                if (a.rocket && gifts[7].model != null)
-                    a.Add(Prop(a.root, gifts[7].model, 0.55f));
             }
         }
 
@@ -318,11 +303,7 @@ namespace QingLan
             }
 
             if (a.target == null || a.parts.Count <= wardOrbits)
-            {
-                if (a.level >= 2)
-                    showText = a.level == 3 ? "3D 全身圣盾满层 · 符文重盾护体反弹一切！" : "3D 魔法镜全身护盾已完整包裹！";
                 return;
-            }
 
             Vector3 q = domeCenter + V(2.5f, 0.8f, 5.5f);
             LakeActor targetSeat = null;
@@ -353,16 +334,6 @@ namespace QingLan
                 if (targetSeat != null)
                     shock = Max(shock, 0.72f);
             }
-
-            if (a.rocket && a.parts.Count > wardOrbits + 1)
-            {
-                var rk = a.parts[wardOrbits + 1];
-                rk.position = q + V(0f, Max(0f, (u - 0.35f) * 16f), 0f);
-                rk.rotation = Quaternion.Euler(0f, t * 420f, 90f);
-                rk.localScale = Vector3.one * (0.55f * fade);
-            }
-
-            showText = "3D 魔法镜护盾反击 · 千斤大铁砧反弹砸向 " + a.target + " ！";
         }
 
         void BuildStorm(Act a)
@@ -389,12 +360,6 @@ namespace QingLan
                 }
                 shock = Max(shock, a.level >= 3 ? 0.42f : 0.26f);
             }
-
-            showText = a.level >= 3
-                ? "十连九霄天雷轰湖 · 满湖小鱼被电飞 + 全员极速狂飙！"
-                : (a.level == 2
-                    ? "五连天雷劈湖炸出小鱼 · 全员高倍速收线中！"
-                    : "能量电池激活 · 全场钓手雷电加速中！");
         }
 
         void BuildBlast(Act a)
@@ -452,10 +417,6 @@ namespace QingLan
                 prop.rotation = Quaternion.Euler(blastU * 760f + k * 40f, blastU * 580f, blastU * 820f);
                 prop.localScale = Vector3.one * (0.68f * Blend(1f, 0.82f, blastU));
             }
-
-            showText = a.level >= 3
-                ? "轰隆！十连爱心核爆 · 老周被炸得焦黑直冒黑烟！"
-                : "五连弹跳轰炸 · 老周飞起摔落连抖满地家当！";
         }
     }
 }

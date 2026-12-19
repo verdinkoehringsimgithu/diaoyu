@@ -13,14 +13,13 @@ namespace QingLan
             public float Phase(float time) => Mathf.Lerp(phase, 1f, Mathf.InverseLerp(start, end, time));
             public Transform root;
             public string target;
-            public bool fired, landed, rocket, meteor;
+            public bool fired, landed;
             public List<Transform> parts = new List<Transform>();
             public Transform Add(Transform p) { parts.Add(p); return p; }
         }
 
         readonly Act[] shows = new Act[9];
         readonly Dictionary<int, Material> palette = new Dictionary<int, Material>();
-        string showText;
         bool stowed;
         Renderer[] hiddenHost;
         float orbit, skyLift;
@@ -80,16 +79,18 @@ namespace QingLan
         {
             switch (id)
             {
-                case 1: return level == 3 ? 8.6f : level == 2 ? 6.2f : 3.2f;
-                case 2: return level == 3 ? 10.8f : level == 2 ? 8.4f : 6.2f;
-                case 4: return level == 3 ? 7.2f : level == 2 ? 5.2f : 3.6f;
-                case 5: return level == 3 ? 8.4f : level == 2 ? 6.2f : 3.8f;
-                case Mirror: return level == 3 ? 9.8f : level == 2 ? 7.6f : 5.6f;
-                default: return ControlDuration(id, level == 3 ? 10 : level == 2 ? 5 : 1);
+                case 1: return 3.2f;
+                case 2: return 5.2f;
+                case 4: return BatteryDrainSeconds;
+                case 5: return BombSpaceSeconds;
+                case Mirror: return MirrorShieldSeconds;
+                case 6: return BatteryDrainSeconds;
+                case 7: return BombSpaceSeconds;
+                default: return FixedDonutSeconds;
             }
         }
 
-        float ShowLength(int id) => Length(id, id == 0 ? 1 : Tier(GroupSize));
+        float ShowLength(int id) => Length(id, 2);
 
         void StartShow(int id, int tier, float duration, string sender = null)
         {
@@ -138,13 +139,12 @@ namespace QingLan
         void ClearShows()
         {
             for (int i = 0; i < shows.Length; i++) EndShow(i);
-            showText = null; donutFlight = false; stowed = false; hostPancakeY = 1f; RestoreLake();
+            donutFlight = false; stowed = false; hostPancakeY = 1f; RestoreLake();
             if (seats != null && seats.Length > 0 && host && host.rig) host.Stow(false);
         }
 
         void RunShows()
         {
-            showText = null;
             for (int i = 0; i < shows.Length; i++) if (shows[i] != null && t >= shows[i].end) EndShow(i);
             if (spin > t || jet > t || t < bang) RevealHost();
 

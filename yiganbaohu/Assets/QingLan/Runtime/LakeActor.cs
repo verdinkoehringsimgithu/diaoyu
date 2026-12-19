@@ -40,19 +40,26 @@ namespace QingLan
 
         public float CurrentBodyScale { get; private set; } = 1f;
 
-        // 组刷 10 炸弹焦黑冒烟状态
+        // 霉运渐进变黑 & 能力药丸金光状态
         Renderer[] outfitRenderers;
         MaterialPropertyBlock charMpb;
-        float charredUntil = -10f;
-        bool wasCharredApplied;
-        public bool IsCharred => Time.time < charredUntil;
+        float smoothCurseDark;
+        float smoothGoldGlow;
+        int targetCurseStacks;
+        bool targetGoldAura;
+        Light hostGoldLight;
+        bool isFemaleStreamer;
+        int castStyleIndex;
+        float smoothTurnToCam;
+        Transform footShadowTr;
+        MeshRenderer footShadowRenderer;
+        static Texture2D sharedContactTex;
+        static Material sharedContactMat;
 
         // Special Slapstick Pose Flags
         bool activeForceAPose;
-        bool activePanicDance;
-        float activeJetFactor;
+        float activeSpaceFlight;
         float activeBangProgress;
-        float activePancakeY = 1f;
 
         public bool IsHooked => Age >= Cycle && progress >= hookThreshold;
         public bool FishPulling => IsHooked && fishPulling;
@@ -72,7 +79,8 @@ namespace QingLan
             get
             {
                 float worldScale = rig != null ? rig.lossyScale.y : 1f;
-                return HeadWorldPos + Vector3.up * (0.28f * worldScale);
+                float headOffset = isFemaleStreamer ? 0.34f : 0.28f;
+                return HeadWorldPos + Vector3.up * (headOffset * worldScale);
             }
         }
 
@@ -145,7 +153,8 @@ namespace QingLan
         // Humanoid 骨骼缓存
         Transform hipsBone, spineBone, chestBone, upperChestBone, neckBone, headBone;
         Transform leftUpperArmBone, leftLowerArmBone, leftHandBone;
-        Transform rightUpperArmBone, rightLowerArmBone, rightHandBone;
+        Transform rightUpperArmBone, rightLowerArmBone, rightHandBone, rightFingersBone, rightThumbBone;
+        Quaternion rightFingersRestRot, rightThumbRestRot;
         Transform leftUpperLegBone, leftLowerLegBone, leftFootBone;
         Transform rightUpperLegBone, rightLowerLegBone, rightFootBone;
 
@@ -223,43 +232,93 @@ namespace QingLan
 
         public void Anchor() { UpdateWaterSpot(hook.position); }
 
-        public void TriggerCharredSoot(float duration = 7.5f)
+        public void SetVisualBuffState(int curseStacks, bool goldenAura)
         {
-            charredUntil = Mathf.Max(charredUntil, Time.time + duration);
+            targetCurseStacks = Mathf.Max(0, curseStacks);
+            targetGoldAura = goldenAura;
         }
 
         public void ClearCharredSoot()
         {
-            charredUntil = -10f;
-            if (wasCharredApplied && outfitRenderers != null)
+            targetCurseStacks = 0;
+            targetGoldAura = false;
+            smoothCurseDark = 0f;
+            smoothGoldGlow = 0f;
+            if (outfitRenderers != null)
             {
                 for (int i = 0; i < outfitRenderers.Length; i++)
                     if (outfitRenderers[i] != null) outfitRenderers[i].SetPropertyBlock(null);
-                wasCharredApplied = false;
             }
+            if (hostGoldLight != null) hostGoldLight.enabled = false;
         }
 
-        void UpdateCharredVisuals()
+        void UpdateCharacterBuffVisuals(float t)
         {
             if (outfitRenderers == null || outfitRenderers.Length == 0) return;
-            float rem = charredUntil - Time.time;
-            if (rem <= 0f)
+
+            // 仙女棒：越多越黑 (1层->0.42, 2层->0.66, 3层->0.81, 4层+->0.92 乌黑霉运人!)
+            float desiredDark = targetCurseStacks <= 0 ? 0f
+                : targetCurseStacks == 1 ? 0.42f
+                : targetCurseStacks == 2 ? 0.66f
+                : targetCurseStacks == 3 ? 0.81f
+                : Mathf.Min(0.93f, 0.81f + (targetCurseStacks - 3) * 0.04f);
+
+            float desiredGold = targetGoldAura ? 1f : 0f;
+            float dt = Time.deltaTime;
+            smoothCurseDark = Mathf.MoveTowards(smoothCurseDark, desiredDark, dt * 1.8f);
+            smoothGoldGlow = Mathf.MoveTowards(smoothGoldGlow, desiredGold, dt * 2.4f);
+
+            if (smoothCurseDark < 0.005f && smoothGoldGlow < 0.005f)
             {
-                if (wasCharredApplied) ClearCharredSoot();
+                if (charMpb != null)
+                {
+                    charMpb.Clear();
+                    for (int i = 0; i < outfitRenderers.Length; i++)
+                        if (outfitRenderers[i] != null) outfitRenderers[i].SetPropertyBlock(null);
+                }
+                if (hostGoldLight != null && hostGoldLight.enabled) hostGoldLight.enabled = false;
                 return;
             }
+
             if (charMpb == null) charMpb = new MaterialPropertyBlock();
-            float soot = Mathf.Clamp01(rem / 1.5f);
-            Color c = Color.Lerp(Color.white, new Color(0.11f, 0.10f, 0.12f, 1f), soot);
-            charMpb.SetColor("_Color", c);
-            charMpb.SetColor("_Tint", c);
+
+            Color darkCol = new Color(0.08f, 0.07f, 0.10f, 1f);
+            Color baseCol = Color.Lerp(Color.white, new Color(1.10f, 1.03f, 0.88f, 1f), smoothGoldGlow);
+            Color finalTint = Color.Lerp(baseCol, darkCol, smoothCurseDark);
+
+            float pulse = 0.52f + 0.18f * Mathf.Sin(t * 6.8f);
+            Color goldEmit = new Color(1.25f, 0.82f, 0.16f, 1f) * (smoothGoldGlow * pulse);
+
+            charMpb.SetColor("_Color", finalTint);
+            charMpb.SetColor("_Tint", finalTint);
+            charMpb.SetColor("_EmissionColor", goldEmit);
+
             for (int i = 0; i < outfitRenderers.Length; i++)
             {
                 var r = outfitRenderers[i];
                 if (r != null && r.gameObject.activeInHierarchy)
                     r.SetPropertyBlock(charMpb);
             }
-            wasCharredApplied = true;
+
+            if (seatId == 0)
+            {
+                if (hostGoldLight == null && rig != null)
+                {
+                    var lgo = new GameObject("药丸金光灯");
+                    lgo.transform.SetParent(rig, false);
+                    lgo.transform.localPosition = new Vector3(0f, 1.15f, -0.45f);
+                    hostGoldLight = lgo.AddComponent<Light>();
+                    hostGoldLight.type = LightType.Point;
+                    hostGoldLight.range = 4.6f;
+                    hostGoldLight.color = new Color(1f, 0.82f, 0.28f);
+                    hostGoldLight.shadows = LightShadows.None;
+                }
+                if (hostGoldLight != null)
+                {
+                    hostGoldLight.enabled = smoothGoldGlow > 0.02f;
+                    hostGoldLight.intensity = smoothGoldGlow * (3.2f + 0.8f * Mathf.Sin(t * 7.2f));
+                }
+            }
         }
 
         public void Bind(string id, int fish, float lineProgress)
@@ -313,8 +372,6 @@ namespace QingLan
             rig = Find(transform, "angler");
             rod = Find(transform, "rod");
             tip = Find(transform, "tip");
-            animator = GetComponentInChildren<Animator>(true);
-            head = Find(transform, "Character01_Head") ?? Find(transform, "head");
 
             if (rig != null)
             {
@@ -323,12 +380,111 @@ namespace QingLan
                 scale = rig.localScale;
             }
 
-            ApplySeatOutfit(seatId);
-            Transform graphics = Find(transform, "Graphics");
-            if (graphics != null)
-                outfitRenderers = graphics.GetComponentsInChildren<Renderer>(true);
-            else if (rig != null)
-                outfitRenderers = rig.GetComponentsInChildren<Renderer>(true);
+            // 主播位 (seatId == 0)：替换为草帽青春女主播模型 (FemaleStreamer)，动态构建标准 T-Pose Humanoid Avatar，修正 180° 面向湖面朝向与精确比例，并继承 10 节柔性鱼竿！
+            if (seatId == 0 && rig != null && !isFemaleStreamer)
+            {
+                if (string.IsNullOrEmpty(nickname) || nickname == "老周")
+                    nickname = "小渔";
+
+                var femalePrefab = Resources.Load<GameObject>("Characters/FemaleStreamer");
+                if (femalePrefab != null)
+                {
+                    const float StreamerLocalScale = 1.36f;
+                    const float OriginalMocapScale = 0.785f;
+
+                    var femaleInst = Instantiate(femalePrefab, rig);
+                    femaleInst.name = "FemaleStreamer";
+                    femaleInst.transform.localPosition = Vector3.zero;
+                    femaleInst.transform.localRotation = Quaternion.identity;
+                    femaleInst.transform.localScale = Vector3.one;
+
+                    var femaleAnim = femaleInst.GetComponent<Animator>();
+                    if (femaleAnim != null)
+                    {
+                        Avatar builtAvatar = BuildStrawHatHumanoidAvatar(femaleInst);
+                        if (builtAvatar != null && builtAvatar.isValid && builtAvatar.isHuman)
+                            femaleAnim.avatar = builtAvatar;
+                    }
+
+                    // 精确继承原 MocapBody 180° Y 朝向，使草帽女主播正面朝向湖面抛竿，不再背对湖面！
+                    femaleInst.transform.localPosition = Vector3.zero;
+                    femaleInst.transform.localRotation = new Quaternion(0f, 1f, 0f, 0f);
+                    femaleInst.transform.localScale = Vector3.one * StreamerLocalScale;
+
+                    Transform newRodAttach = Find(femaleInst.transform, "RodAttach");
+                    if (rod != null && newRodAttach != null)
+                    {
+                        rod.SetParent(newRodAttach, false);
+                        rod.localPosition = Vector3.zero;
+                        rod.localRotation = new Quaternion(0f, 1f, 0f, 0f);
+                        rod.localScale = Vector3.one * (OriginalMocapScale / StreamerLocalScale);
+                    }
+
+                    // 立即将旧男角色节点脱离父级并销毁，防止 GetComponentInChildren 误抓已被禁用的旧 Animator 导致无动作及回退旧节点把鱼竿翻转 180°！
+                    for (int c = rig.childCount - 1; c >= 0; c--)
+                    {
+                        Transform ch = rig.GetChild(c);
+                        if (ch != femaleInst.transform)
+                        {
+                            ch.SetParent(null, false);
+                            ch.gameObject.SetActive(false);
+                            Destroy(ch.gameObject);
+                        }
+                    }
+
+                    EnsureFootContactShadow();
+                    if (femaleAnim != null)
+                    {
+                        femaleAnim.Rebind();
+                        femaleAnim.Update(0f);
+                    }
+
+                    animator = femaleAnim;
+                    isFemaleStreamer = true;
+                }
+            }
+
+            if (animator == null)
+                animator = GetComponentInChildren<Animator>(false) ?? GetComponentInChildren<Animator>(true);
+            head = Find(transform, "Character01_Head") ?? Find(transform, "Head") ?? Find(transform, "head");
+
+            if (!isFemaleStreamer)
+                ApplySeatOutfit(seatId);
+
+            if (isFemaleStreamer)
+            {
+                var smrs = rig != null ? rig.GetComponentsInChildren<SkinnedMeshRenderer>(true) : null;
+                if (smrs != null && smrs.Length > 0)
+                {
+                    var bodyList = new List<Renderer>(smrs.Length);
+                    for (int i = 0; i < smrs.Length; i++)
+                    {
+                        if (smrs[i] != null && (rod == null || !smrs[i].transform.IsChildOf(rod)))
+                            bodyList.Add(smrs[i]);
+                    }
+                    outfitRenderers = bodyList.ToArray();
+                }
+            }
+            if (outfitRenderers == null || outfitRenderers.Length == 0)
+            {
+                Transform graphics = Find(transform, "Graphics");
+                if (graphics != null)
+                    outfitRenderers = graphics.GetComponentsInChildren<Renderer>(true);
+                else if (rig != null)
+                    outfitRenderers = rig.GetComponentsInChildren<Renderer>(true);
+            }
+
+            if (outfitRenderers != null)
+            {
+                for (int i = 0; i < outfitRenderers.Length; i++)
+                {
+                    if (outfitRenderers[i] != null)
+                    {
+                        outfitRenderers[i].shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                        outfitRenderers[i].receiveShadows = true;
+                    }
+                }
+            }
 
             DiscoverFlexibleRod();
             CacheHumanoidBones();
@@ -387,6 +543,185 @@ namespace QingLan
             rightUpperLegBone = animator.GetBoneTransform(HumanBodyBones.RightUpperLeg);
             rightLowerLegBone = animator.GetBoneTransform(HumanBodyBones.RightLowerLeg);
             rightFootBone = animator.GetBoneTransform(HumanBodyBones.RightFoot);
+            rightFingersBone = Find(rig != null ? rig : transform, "Fingers.R");
+            rightThumbBone = Find(rig != null ? rig : transform, "Thumb.R");
+            if (rightFingersBone != null) rightFingersRestRot = rightFingersBone.localRotation;
+            if (rightThumbBone != null) rightThumbRestRot = rightThumbBone.localRotation;
+        }
+
+        static Avatar BuildStrawHatHumanoidAvatar(GameObject rootGo)
+        {
+            var allTrs = rootGo.GetComponentsInChildren<Transform>(true);
+            var savedRots = new Quaternion[allTrs.Length];
+            var byName = new Dictionary<string, Transform>(StringComparer.Ordinal);
+            for (int i = 0; i < allTrs.Length; i++)
+            {
+                savedRots[i] = allTrs[i].localRotation;
+                if (!byName.ContainsKey(allTrs[i].name))
+                    byName[allTrs[i].name] = allTrs[i];
+            }
+
+            // 将 A-Pose 骨骼临时旋至精确标准 T-Pose，构建无偏移 Humanoid Avatar
+            void SetTPoseRot(string boneName, Quaternion q)
+            {
+                if (byName.TryGetValue(boneName, out var b))
+                    b.localRotation = q;
+            }
+
+            SetTPoseRot("UpperArm.L", new Quaternion(-0.030475f,  0.524405f, -0.016003f, 0.850773f));
+            SetTPoseRot("Forearm.L",  new Quaternion( 0.000000f, -0.047544f,  0.000000f, 0.998869f));
+            SetTPoseRot("Hand.L",     new Quaternion( 0.000000f,  0.020255f,  0.000000f, 0.999795f));
+            SetTPoseRot("UpperArm.R", new Quaternion(-0.030475f, -0.524405f,  0.016003f, 0.850773f));
+            SetTPoseRot("Forearm.R",  new Quaternion( 0.000000f,  0.047544f,  0.000000f, 0.998869f));
+            SetTPoseRot("Hand.R",     new Quaternion( 0.000000f, -0.020255f,  0.000000f, 0.999795f));
+            SetTPoseRot("Thigh.L",    new Quaternion( 0.997293f,  0.000000f, -0.073527f, 0.000000f));
+            SetTPoseRot("Shin.L",     new Quaternion( 0.000000f,  0.016552f,  0.000000f, 0.999863f));
+            SetTPoseRot("Foot.L",     new Quaternion(-0.395760f,  0.086278f,  0.007912f, 0.914258f));
+            SetTPoseRot("Thigh.R",    new Quaternion( 0.997293f,  0.000000f,  0.073527f, 0.000000f));
+            SetTPoseRot("Shin.R",     new Quaternion( 0.000000f, -0.016552f,  0.000000f, 0.999863f));
+            SetTPoseRot("Foot.R",     new Quaternion(-0.395760f, -0.086278f, -0.007912f, 0.914258f));
+
+            var skel = new SkeletonBone[allTrs.Length];
+            for (int i = 0; i < allTrs.Length; i++)
+            {
+                skel[i] = new SkeletonBone
+                {
+                    name = allTrs[i].name,
+                    position = allTrs[i].localPosition,
+                    rotation = allTrs[i].localRotation,
+                    scale = allTrs[i].localScale
+                };
+            }
+
+            (HumanBodyBones human, string bone)[] pairs = new[]
+            {
+                (HumanBodyBones.Hips, "Hips"),
+                (HumanBodyBones.Spine, "Spine"),
+                (HumanBodyBones.Chest, "Chest"),
+                (HumanBodyBones.Neck, "Neck"),
+                (HumanBodyBones.Head, "Head"),
+                (HumanBodyBones.LeftShoulder, "Clavicle.L"),
+                (HumanBodyBones.LeftUpperArm, "UpperArm.L"),
+                (HumanBodyBones.LeftLowerArm, "Forearm.L"),
+                (HumanBodyBones.LeftHand, "Hand.L"),
+                (HumanBodyBones.RightShoulder, "Clavicle.R"),
+                (HumanBodyBones.RightUpperArm, "UpperArm.R"),
+                (HumanBodyBones.RightLowerArm, "Forearm.R"),
+                (HumanBodyBones.RightHand, "Hand.R"),
+                (HumanBodyBones.LeftUpperLeg, "Thigh.L"),
+                (HumanBodyBones.LeftLowerLeg, "Shin.L"),
+                (HumanBodyBones.LeftFoot, "Foot.L"),
+                (HumanBodyBones.LeftToes, "Toe.L"),
+                (HumanBodyBones.RightUpperLeg, "Thigh.R"),
+                (HumanBodyBones.RightLowerLeg, "Shin.R"),
+                (HumanBodyBones.RightFoot, "Foot.R"),
+                (HumanBodyBones.RightToes, "Toe.R")
+            };
+
+            string[] traitNames = HumanTrait.BoneName;
+            var humanList = new List<HumanBone>(pairs.Length);
+            for (int i = 0; i < pairs.Length; i++)
+            {
+                if (!byName.ContainsKey(pairs[i].bone)) continue;
+                int traitIdx = (int)pairs[i].human;
+                if (traitIdx < 0 || traitIdx >= traitNames.Length) continue;
+                var hb = new HumanBone
+                {
+                    humanName = traitNames[traitIdx],
+                    boneName = pairs[i].bone
+                };
+                hb.limit.useDefaultValues = true;
+                humanList.Add(hb);
+            }
+
+            var desc = new HumanDescription
+            {
+                human = humanList.ToArray(),
+                skeleton = skel,
+                upperArmTwist = 0.5f,
+                lowerArmTwist = 0.5f,
+                upperLegTwist = 0.5f,
+                lowerLegTwist = 0.5f,
+                armStretch = 0.05f,
+                legStretch = 0.05f,
+                feetSpacing = 0f,
+                hasTranslationDoF = false
+            };
+
+            Avatar avatar = AvatarBuilder.BuildHumanAvatar(rootGo, desc);
+            if (avatar != null)
+                avatar.name = "StrawHatStreamer_HumanAvatar";
+            if (avatar == null || !avatar.isValid || !avatar.isHuman)
+                Debug.LogError("[QingLan] StrawHatStreamer AvatarBuilder failed: valid=" + (avatar != null && avatar.isValid) + ", human=" + (avatar != null && avatar.isHuman));
+
+            for (int i = 0; i < allTrs.Length; i++)
+                allTrs[i].localRotation = savedRots[i];
+
+            return avatar;
+        }
+
+        void EnsureFootContactShadow()
+        {
+            if (footShadowTr != null || rig == null) return;
+            if (sharedContactTex == null)
+            {
+                const int sz = 64;
+                sharedContactTex = new Texture2D(sz, sz, TextureFormat.RGBA32, false);
+                sharedContactTex.wrapMode = TextureWrapMode.Clamp;
+                var px = new Color32[sz * sz];
+                for (int y = 0; y < sz; y++)
+                {
+                    float dy = (y + 0.5f) / sz * 2f - 1f;
+                    for (int x = 0; x < sz; x++)
+                    {
+                        float dx = (x + 0.5f) / sz * 2f - 1f;
+                        float r2 = dx * dx + dy * dy;
+                        float a = Mathf.Pow(Mathf.Clamp01(1f - r2), 2.1f) * 0.42f;
+                        px[y * sz + x] = new Color32(18, 12, 10, (byte)Mathf.RoundToInt(a * 255f));
+                    }
+                }
+                sharedContactTex.SetPixels32(px);
+                sharedContactTex.Apply();
+            }
+            if (sharedContactMat == null)
+            {
+                Shader sh = Shader.Find("Sprites/Default") ?? Shader.Find("Unlit/Transparent");
+                sharedContactMat = new Material(sh);
+                sharedContactMat.mainTexture = sharedContactTex;
+                sharedContactMat.renderQueue = 2460;
+            }
+
+            var qGo = new GameObject("FootContactShadow");
+            qGo.transform.SetParent(transform, false);
+            qGo.transform.localPosition = new Vector3(0f, 0.008f, 0f);
+            qGo.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            qGo.transform.localScale = new Vector3(0.62f, 0.52f, 1f);
+
+            var mf = qGo.AddComponent<MeshFilter>();
+            var m = new Mesh { name = "FootShadowQuad" };
+            m.vertices = new[]
+            {
+                new Vector3(-0.5f, -0.5f, 0f),
+                new Vector3( 0.5f, -0.5f, 0f),
+                new Vector3(-0.5f,  0.5f, 0f),
+                new Vector3( 0.5f,  0.5f, 0f)
+            };
+            m.uv = new[]
+            {
+                new Vector2(0f, 0f),
+                new Vector2(1f, 0f),
+                new Vector2(0f, 1f),
+                new Vector2(1f, 1f)
+            };
+            m.triangles = new[] { 0, 2, 1, 2, 3, 1 };
+            m.RecalculateNormals();
+            mf.sharedMesh = m;
+
+            footShadowRenderer = qGo.AddComponent<MeshRenderer>();
+            footShadowRenderer.sharedMaterial = sharedContactMat;
+            footShadowRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            footShadowRenderer.receiveShadows = false;
+            footShadowTr = qGo.transform;
         }
 
         void ApplySeatOutfit(int idx)
@@ -447,7 +782,7 @@ namespace QingLan
 
         void PlayAnim(string stateName, float fade = 0.16f, float timeOffset = -1f)
         {
-            if (animator == null || currentAnimState == stateName) return;
+            if (animator == null || !animator.isActiveAndEnabled || !gameObject.activeInHierarchy || currentAnimState == stateName) return;
             currentAnimState = stateName;
             if (timeOffset >= 0f)
                 animator.CrossFadeInFixedTime(stateName, fade, 0, timeOffset);
@@ -455,19 +790,25 @@ namespace QingLan
                 animator.CrossFadeInFixedTime(stateName, fade, 0);
         }
 
+        int ActiveCastStyle => seatId == 0 ? (castStyleIndex % 3) : (seatId % 3);
+
         string CastWindupState =>
-            (seatId % 3 == 1) ? "Spin_CastSide_Windup" :
-            (seatId % 3 == 2) ? "Spin_CastOneHand_Windup" : "Spin_CastUp_Windup";
+            (ActiveCastStyle == 1) ? "Spin_CastSide_Windup" :
+            (ActiveCastStyle == 2) ? "Spin_CastOneHand_Windup" : "Spin_CastUp_Windup";
 
         string CastThrowState =>
-            (seatId % 3 == 1) ? "Spin_CastSide_Throw" :
-            (seatId % 3 == 2) ? "Spin_CastOneHand_Throw" : "Spin_CastUp_Throw";
+            (ActiveCastStyle == 1) ? "Spin_CastSide_Throw" :
+            (ActiveCastStyle == 2) ? "Spin_CastOneHand_Throw" : "Spin_CastUp_Throw";
 
-        float CastWindupOffset => (seatId % 3 == 0) ? 0.35f : 0.15f;
+        string CastToWaitState =>
+            (ActiveCastStyle == 1) ? "Spin_CastSide_ToWait" :
+            (ActiveCastStyle == 2) ? "Spin_CastOneHand_ToWait" : "Spin_CastUp_ToWait";
+
+        float CastWindupOffset => (ActiveCastStyle == 0) ? 0.35f : 0.15f;
 
         float CastThrowOffset =>
-            (seatId % 3 == 1) ? 0.18f :
-            (seatId % 3 == 2) ? 0.24f : 0.56f;
+            (ActiveCastStyle == 1) ? 0.18f :
+            (ActiveCastStyle == 2) ? 0.24f : 0.56f;
 
         public static void StepProgressWithTug(
             ref float prog, ref float hookAt, ref float actorPace,
@@ -583,10 +924,9 @@ namespace QingLan
             currentAnimState = "";
             CurrentBodyScale = 1f;
             activeForceAPose = false;
-            activePanicDance = false;
-            activeJetFactor = 0f;
+            activeSpaceFlight = 0f;
             activeBangProgress = 0f;
-            activePancakeY = 1f;
+            smoothTurnToCam = 0f;
             ClearCharredSoot();
             RollNextCastProfile(true);
 
@@ -626,16 +966,17 @@ namespace QingLan
             wasHooked = false;
             hookAttachedToTip = true;
             releaseCastU = 0.68f;
+            if (seatId == 0) castStyleIndex = (castStyleIndex + 1) % 3;
             castOriginWorld = tip != null ? (tip.position + Vector3.down * 0.22f) : (transform.position + Vector3.up * 1.6f);
-            PlayAnim(CastWindupState, 0.12f, CastWindupOffset);
+            PlayAnim(CastWindupState, 0.18f, CastWindupOffset);
         }
 
         void EnterWaiting(float now)
         {
             state = ActionState.Waiting;
             hookAttachedToTip = false;
-            nextFidgetAt = now + UnityEngine.Random.Range(2.2f, 4.6f);
-            PlayAnim("Spin_Waiting_Loop", 0.22f, (seatId * 2.9f + UnityEngine.Random.Range(0f, 3f)) % 12f);
+            nextFidgetAt = now + UnityEngine.Random.Range(2.0f, 3.8f);
+            PlayAnim(seatId == 0 ? "Spin_Waiting_Mid" : "Spin_Waiting_Loop", 0.28f, (seatId * 2.9f + UnityEngine.Random.Range(0f, 3f)) % 12f);
         }
 
         public void Pull()
@@ -660,12 +1001,25 @@ namespace QingLan
             RollNextCastProfile(seatId != 0);
 
             currentAnimState = "";
-            PlayAnim("Stand_Idle_Freehand", 0.12f, (seatId * 1.7f) % 6f);
+            if (isBoot)
+            {
+                PlayAnim(isFemaleStreamer ? "Catch_Knee_Defeat" : "Stand_Idle_Freehand", 0.20f, 0.15f);
+            }
+            else if (isFemaleStreamer)
+            {
+                // 从动作库选用真实女性动捕待机与持鱼展示动作，灵动自然不僵硬！
+                string winClip = isBigFish ? "Catch_Trout_Photo" : ((caught % 2 == 0) ? "Stand_Female_Idle" : "Catch_SmallFish_Photo");
+                PlayAnim(winClip, 0.22f, 0.10f);
+            }
+            else
+            {
+                PlayAnim("Catch_SmallFish_Photo", 0.18f, (seatId * 0.7f) % 2f);
+            }
         }
 
         public void Pose(float t, int id, bool giant, float spin, float jet, float bang, LakeEffects fx)
         {
-            Pose(t, id, giant ? 1.18f : 1f, spin, false, 0f, jet, bang, 1, false, 1f, fx);
+            Pose(t, id, giant ? 1.25f : 1f, spin, false, 0f, jet, bang, 1, fx);
         }
 
         public static void EvaluateBombFlight(float bangProgress, int bangTier, out float worldAirY, out Quaternion spinRot, out int bounceIdx)
@@ -743,8 +1097,7 @@ namespace QingLan
         public void Pose(
             float t, int id, float targetBodyScale,
             float spinYaw, bool forceAPose, float hoverWorldHeight,
-            float jetFactor, float bangProgress, int bangTier,
-            bool panicDance, float pancakeSquashY,
+            float spaceFlightFactor, float bangProgress, int bangTier,
             LakeEffects fx)
         {
             if (rig == null || rod == null || tip == null || hook == null) return;
@@ -754,19 +1107,17 @@ namespace QingLan
             bool host = id == 0;
             fastReeling = fx != null && fx.Fast;
             activeForceAPose = forceAPose;
-            activePanicDance = panicDance;
-            activeJetFactor = jetFactor;
+            activeSpaceFlight = spaceFlightFactor;
             activeBangProgress = bangProgress;
-            activePancakeY = pancakeSquashY;
 
             float now = Time.time;
             float age = Age;
 
-            // 能力药丸：单调平稳过渡到目标体型（绝不忽大忽小抖动！）
-            float desiredScale = Mathf.Clamp(targetBodyScale, 0.90f, 1.50f);
-            CurrentBodyScale = Mathf.MoveTowards(CurrentBodyScale, desiredScale, Time.deltaTime * 1.45f);
+            // 支持仙女棒显著变小 (低至 0.42x) 与能力药丸显著变大 (高达 1.85x)，平滑过渡不抖动！
+            float desiredScale = Mathf.Clamp(targetBodyScale, 0.42f, 1.88f);
+            CurrentBodyScale = Mathf.Lerp(CurrentBodyScale, desiredScale, 1f - Mathf.Exp(-6.5f * Time.deltaTime));
 
-            UpdateCharredVisuals();
+            UpdateCharacterBuffVisuals(t);
 
             if (age >= Cycle && progress < 0.08f && lastTrackedProgress >= CastLandProgress)
             {
@@ -780,10 +1131,7 @@ namespace QingLan
             float rigBounceY = (id > 0 ? 0.014f * idle : 0f);
 
             if (fastReeling && age >= Cycle)
-                rigBounceY += 0.022f * Mathf.Abs(Mathf.Sin(t * 28f + phaseSeed));
-
-            if (panicDance && Mathf.Abs(pancakeSquashY - 1f) < 0.02f)
-                rigBounceY += 0.16f * Mathf.Abs(Mathf.Sin(t * 16.5f));
+                rigBounceY += 0.018f * Mathf.Abs(Mathf.Sin(t * 22f + phaseSeed));
 
             Vector3 targetFloat = waterSpot;
             targetFloat.y += 0.034f * Mathf.Sin(t * 2.9f + phaseSeed);
@@ -792,38 +1140,43 @@ namespace QingLan
 
             float ring = 2f;
             Vector3 ringCenter = waterSpot + Vector3.up * .04f;
+            float desiredTurnToCam = 0f;
 
             if (animator != null)
             {
-                if (forceAPose || bangProgress > 0.001f || panicDance || jetFactor > 0.05f)
+                if (forceAPose || bangProgress > 0.001f || spaceFlightFactor > 0.05f)
                 {
-                    animator.speed = panicDance ? 1.85f : 1.0f;
+                    animator.speed = 1.0f;
                     desiredReelWeight = 0f;
                     reelCrankSpeed = 0f;
                     hookAttachedToTip = true;
-                    PlayAnim("Stand_Idle_Freehand", 0.08f);
+                    PlayAnim(isFemaleStreamer ? "Stand_Female_Idle" : "Stand_Idle_Freehand", 0.12f);
                 }
                 else if (age < Cycle)
                 {
                     state = ActionState.Landing;
-                    animator.speed = lastCatchWasBoot ? 0.65f : 1.12f;
+                    animator.speed = lastCatchWasBoot ? 0.82f : 1.05f;
                     bailOpen = false;
                     desiredReelWeight = 0f;
                     reelCrankSpeed = 0f;
                     hookAttachedToTip = true;
-                    targetBend = lastCatchWasBoot ? 0.04f : 0.15f;
+                    targetBend = lastCatchWasBoot ? 0.04f : 0.12f;
                     lineSag = 0.02f;
-
-                    PlayAnim("Stand_Idle_Freehand", 0.14f);
 
                     if (age < 0.72f)
                         ring = age / 0.72f;
 
                     float env = ShowcaseEnvelope(age);
-                    if (!lastCatchWasBoot)
-                        rigBounceY += env * (lastCatchWasBig ? 0.076f : 0.054f) * Mathf.Abs(Mathf.Sin(age * 10.5f));
-                    else
-                        rigBounceY -= env * 0.038f;
+                    if (host && isFemaleStreamer && !lastCatchWasBoot)
+                    {
+                        // 出鱼欢呼时轻巧侧转身 48° 回眸朝向镜头展示草帽下的元气笑颜与挥手姿态！
+                        desiredTurnToCam = 48f * env;
+                        rigBounceY += env * 0.024f * Mathf.Sin(age * 9.2f);
+                    }
+                    else if (!lastCatchWasBoot)
+                    {
+                        rigBounceY += env * 0.032f * Mathf.Abs(Mathf.Sin(age * 9.0f));
+                    }
                 }
                 else if (progress < CastLandProgress)
                 {
@@ -834,12 +1187,12 @@ namespace QingLan
                     reelCrankSpeed = 0f;
 
                     float castU = Mathf.Clamp01(progress / CastLandProgress);
-                    float castAnimSpeed = (fastReeling ? 2.25f : 1.42f) * Mathf.Clamp(pace, 0.85f, 1.2f);
+                    float castAnimSpeed = (fastReeling ? 2.15f : 1.32f) * Mathf.Clamp(pace, 0.85f, 1.2f);
                     animator.speed = castAnimSpeed;
 
-                    if (castU < 0.35f)
+                    if (castU < 0.34f)
                     {
-                        PlayAnim(CastWindupState, 0.10f, CastWindupOffset);
+                        PlayAnim(CastWindupState, 0.14f, CastWindupOffset);
                         hookAttachedToTip = true;
                         targetBend = 0.12f;
                         lineSag = 0.015f;
@@ -850,20 +1203,24 @@ namespace QingLan
                         {
                             castThrown = true;
                             throwStartTime = now;
-                            PlayAnim(CastThrowState, 0.06f, CastThrowOffset);
+                            PlayAnim(CastThrowState, 0.08f, CastThrowOffset);
                         }
 
                         float throwClipElapsed = (now - throwStartTime) * castAnimSpeed;
-                        if (!castReleased && castU >= 0.64f && (throwClipElapsed >= 0.46f || castU >= 0.84f))
+                        if (!castReleased && castU >= 0.62f && (throwClipElapsed >= 0.44f || castU >= 0.82f))
                         {
                             castReleased = true;
-                            releaseCastU = Mathf.Min(castU, 0.86f);
+                            releaseCastU = Mathf.Min(castU, 0.84f);
                         }
+
+                        // 鱼饵出手后衔接动捕收势缓冲动作 (*_ToWait)，消除硬切卡顿！
+                        if (castReleased && castU >= 0.80f)
+                            PlayAnim(CastToWaitState, 0.22f);
 
                         if (!castReleased)
                         {
                             hookAttachedToTip = true;
-                            float whipPulse = Mathf.Sin(Mathf.PI * Ease(0.35f, 0.75f, castU));
+                            float whipPulse = Mathf.Sin(Mathf.PI * Ease(0.34f, 0.74f, castU));
                             targetBend = 0.12f + 0.34f * whipPulse;
                             lineSag = 0.015f;
                         }
@@ -893,23 +1250,24 @@ namespace QingLan
                     {
                         wasHooked = false;
                         state = ActionState.Waiting;
-                        animator.speed = (fastReeling ? 1.75f : 1.0f) * speedJitter;
+                        animator.speed = (fastReeling ? 1.65f : 1.0f) * speedJitter;
                         bailOpen = false;
 
                         if (now >= nextFidgetAt)
                         {
-                            nextFidgetAt = now + (fastReeling ? UnityEngine.Random.Range(1.0f, 2.0f) : UnityEngine.Random.Range(2.8f, 5.4f));
-                            int pick = (id + Mathf.FloorToInt(now * 1.3f)) % 4;
+                            nextFidgetAt = now + (fastReeling ? UnityEngine.Random.Range(1.1f, 2.0f) : UnityEngine.Random.Range(2.3f, 4.4f));
+                            int pick = (id + Mathf.FloorToInt(now * 1.4f)) % 5;
                             PlayAnim(
-                                pick == 0 ? "Spin_Twitch_Up" :
+                                pick == 0 ? "Spin_Twitch_Side" :
                                 pick == 1 ? "Waiting_Fidget01" :
-                                pick == 2 ? "Spin_Twitch_Side" : "Waiting_Fidget02",
-                                0.20f);
+                                pick == 2 ? "Spin_Twitch_Up" :
+                                pick == 3 ? "Waiting_Fidget02" : "Spin_Waiting_Mid",
+                                0.30f);
                         }
 
                         bool isTwitch = currentAnimState.StartsWith("Spin_Twitch");
-                        desiredReelWeight = isTwitch ? 0.65f : (fastReeling ? 0.38f : 0f);
-                        reelCrankSpeed = isTwitch ? (fastReeling ? 4.2f : 1.8f) : (fastReeling ? 2.2f : 0f);
+                        desiredReelWeight = isTwitch ? 0.65f : (fastReeling ? 0.38f : 0.12f);
+                        reelCrankSpeed = isTwitch ? (fastReeling ? 4.2f : 1.8f) : (fastReeling ? 2.2f : 0.35f);
 
                         float preBite = Mathf.Clamp01((progress - (hookThreshold - 0.07f)) / 0.07f);
                         float nibble = preBite > 0f ? Mathf.Sin(t * 14f + phaseSeed) * preBite : 0f;
@@ -930,32 +1288,44 @@ namespace QingLan
                                 if (host) fx.Splash(waterSpot, new Color(.42f, .88f, 1f), 20);
                             }
                             currentAnimState = "";
-                            PlayAnim("Spin_Strike", 0.05f);
+                            PlayAnim("Spin_Strike", 0.08f);
                         }
 
                         state = ActionState.Fighting;
                         bailOpen = false;
                         float sinceHook = now - hookedAtTime;
-                        if (sinceHook >= 0.46f)
-                            PlayAnim("Spin_Waiting_Up", 0.18f);
-
-                        animator.speed = (fishPulling ? (fastReeling ? 1.35f : 0.85f) : (fastReeling ? 2.15f : 1.16f)) * speedJitter;
-                        desiredReelWeight = fishPulling ? 0.35f : 1.0f;
-                        reelCrankSpeed = fishPulling ? (fastReeling ? 2.6f : 0.75f) : (fastReeling ? 8.5f : 3.3f);
-
-                        float fightSpan = Mathf.Max(0.15f, 1f - hookThreshold);
-                        float fightU = Mathf.Clamp01((progress - hookThreshold) / fightSpan);
-                        float struggle = 0.18f * Mathf.Sin(t * (fastReeling ? 31f : 21f) + phaseSeed) + 0.11f * Mathf.Sin(t * 8.3f + id);
-
-                        bool isGiant = CurrentBodyScale > 1.10f;
-                        float baseArch = fishPulling ? (isGiant ? 1.40f : 1.28f) : (isGiant ? 1.12f : 0.96f);
-                        targetBend = baseArch + struggle;
 
                         Vector3 shoreDir = rig.position - waterSpot;
                         shoreDir.y = 0f;
                         Vector3 shoreNorm = shoreDir.sqrMagnitude > 0.001f ? shoreDir.normalized : -transform.forward;
                         Vector3 lateral = Vector3.Cross(Vector3.up, shoreNorm);
-                        float dart = Mathf.Sin(t * (fishPulling ? 6.8f : 3.9f) + phaseSeed);
+                        float dart = Mathf.Sin(t * (fishPulling ? 5.2f : 3.2f) + phaseSeed);
+
+                        // 随大鱼左右挣扎游窜，动态平滑混合动捕库的左控竿、高顶竿、右控竿与起鱼抄网动作！
+                        if (sinceHook >= 0.45f)
+                        {
+                            if (progress >= 0.88f)
+                                PlayAnim("Spin_LandingNet", 0.26f);
+                            else if (dart < -0.38f)
+                                PlayAnim("Spin_Waiting_Left", 0.32f);
+                            else if (dart > 0.38f)
+                                PlayAnim("Spin_Waiting_Right", 0.32f);
+                            else
+                                PlayAnim("Spin_Waiting_Up", 0.28f);
+                        }
+
+                        animator.speed = (fishPulling ? (fastReeling ? 1.35f : 0.92f) : (fastReeling ? 2.05f : 1.12f)) * speedJitter;
+                        desiredReelWeight = fishPulling ? 0.35f : 1.0f;
+                        reelCrankSpeed = fishPulling ? (fastReeling ? 2.6f : 0.75f) : (fastReeling ? 8.5f : 3.3f);
+
+                        float fightSpan = Mathf.Max(0.15f, 1f - hookThreshold);
+                        float fightU = Mathf.Clamp01((progress - hookThreshold) / fightSpan);
+                        float struggle = 0.16f * Mathf.Sin(t * (fastReeling ? 28f : 18f) + phaseSeed) + 0.10f * Mathf.Sin(t * 7.8f + id);
+
+                        bool isGiant = CurrentBodyScale > 1.15f;
+                        float baseArch = fishPulling ? (isGiant ? 1.38f : 1.24f) : (isGiant ? 1.10f : 0.94f);
+                        targetBend = baseArch + struggle;
+
                         float pullDist = Mathf.Lerp(0.05f, 0.48f, fightU) - (fishPulling ? 0.12f : 0f);
                         targetFloat = waterSpot + shoreNorm * Mathf.Max(0f, pullDist)
                                     + lateral * ((fishPulling ? 0.34f : 0.18f) * dart);
@@ -974,14 +1344,16 @@ namespace QingLan
 
                 if (animator.layerCount > 1)
                 {
-                    currentReelWeight = Mathf.MoveTowards(currentReelWeight, desiredReelWeight, Time.deltaTime * 5.0f);
+                    currentReelWeight = Mathf.MoveTowards(currentReelWeight, desiredReelWeight, Time.deltaTime * 4.2f);
                     animator.SetLayerWeight(1, currentReelWeight);
                 }
             }
             else
             {
-                PoseLegacyNodes(t, id, now, idle, spinYaw, jetFactor, bangProgress, ref rigBounceY, ref targetFloat, ref lineSag);
+                PoseLegacyNodes(t, id, now, idle, spinYaw, spaceFlightFactor, bangProgress, ref rigBounceY, ref targetFloat, ref lineSag);
             }
+
+            smoothTurnToCam = Mathf.Lerp(smoothTurnToCam, desiredTurnToCam, 1f - Mathf.Exp(-7.5f * Time.deltaTime));
 
             if (ring >= 1f && now - castRippleStart < 0.68f)
             {
@@ -991,23 +1363,12 @@ namespace QingLan
 
             float parentScaleY = Mathf.Max(0.45f, transform.lossyScale.y);
 
-            // 组刷 10 仙女棒压扁成饼缩放计算
-            Vector3 squashVec = Vector3.one;
-            if (Mathf.Abs(pancakeSquashY - 1f) > 0.002f)
-            {
-                float yS = Mathf.Clamp(pancakeSquashY, 0.035f, 1.24f);
-                float xzS = yS < 1f
-                    ? Mathf.Lerp(1.78f, 1.0f, yS)
-                    : Mathf.Lerp(1.0f, 0.88f, (yS - 1f) / 0.24f);
-                squashVec = new Vector3(xzS, yS, xzS);
-            }
-
             if (bangProgress > 0.001f && bangProgress < 0.999f)
             {
                 EvaluateBombFlight(bangProgress, bangTier, out float worldAirY, out Quaternion chaoticSpin, out _);
                 float localAirY = worldAirY / parentScaleY;
                 Vector3 pivotLift = Vector3.up * 0.88f;
-                rig.localScale = Vector3.Scale(scale * CurrentBodyScale, squashVec);
+                rig.localScale = scale * CurrentBodyScale;
                 rig.localRotation = turn * chaoticSpin;
                 rig.localPosition = start + Vector3.up * (rigBounceY + localAirY) + pivotLift - (chaoticSpin * pivotLift);
             }
@@ -1015,8 +1376,22 @@ namespace QingLan
             {
                 float localHoverY = hoverWorldHeight / parentScaleY;
                 rig.localPosition = start + Vector3.up * (rigBounceY + localHoverY);
-                rig.localScale = Vector3.Scale(scale * CurrentBodyScale, squashVec);
-                rig.localRotation = turn * Quaternion.Euler(0f, spinYaw, jetFactor * 18f * Mathf.Sin(6.5f * t));
+                rig.localScale = scale * CurrentBodyScale;
+                rig.localRotation = turn * Quaternion.Euler(0f, spinYaw + smoothTurnToCam, spaceFlightFactor * 16f * Mathf.Sin(4.2f * t));
+            }
+
+            if (footShadowTr != null && footShadowRenderer != null)
+            {
+                float liftWorld = (bangProgress > 0.001f && bangProgress < 0.999f) ? 2.0f : hoverWorldHeight;
+                bool grounded = !forceAPose && spaceFlightFactor < 0.08f && liftWorld < 1.2f;
+                footShadowRenderer.enabled = grounded;
+                if (grounded)
+                {
+                    float airFade = Mathf.Clamp01(1f - liftWorld / 1.2f);
+                    float s = CurrentBodyScale * Mathf.Lerp(0.55f, 1.0f, airFade);
+                    footShadowTr.localPosition = new Vector3(start.x, 0.008f, start.z);
+                    footShadowTr.localScale = new Vector3(0.62f * s, 0.52f * s, 1f);
+                }
             }
 
             if (wave != null)
@@ -1096,7 +1471,6 @@ namespace QingLan
         void ApplyCharacterExpression()
         {
             if (spineBone == null || chestBone == null) return;
-            if (activePancakeY < 0.35f) return; // 已被巨型蛤蟆压扁成薄饼时不再额外扭转关节
 
             float t = Time.time;
             float dt = Time.deltaTime;
@@ -1110,65 +1484,65 @@ namespace QingLan
                 ? (neckBone.position - hipsBone.position).normalized
                 : rig.up;
 
-            // 1. 【甜甜圈僵直 A-Pose】 或 【炸飞空中无序翻滚】
+            // 1. 【甜甜圈丢入河中 A-Pose 高速水上飞轮】 或 【炸飞空中翻滚】
             if (activeForceAPose || (activeBangProgress > 0.001f && activeBangProgress < 0.92f))
             {
-                float spread = activeForceAPose ? 0.74f : (0.86f + 0.14f * Mathf.Sin(t * 24f));
-                float down   = activeForceAPose ? 0.67f : 0.45f;
+                float spread = activeForceAPose ? 0.74f : (0.86f + 0.14f * Mathf.Sin(t * 20f));
+                float down = activeForceAPose ? 0.67f : 0.45f;
 
-                Vector3 leftArmDir  = (-bodyRight * spread - bodyUp * down).normalized;
-                Vector3 rightArmDir = ( bodyRight * spread - bodyUp * down).normalized;
+                Vector3 leftArmDir = (-bodyRight * spread - bodyUp * down).normalized;
+                Vector3 rightArmDir = (bodyRight * spread - bodyUp * down).normalized;
                 AimLimb(leftUpperArmBone, leftLowerArmBone, leftHandBone, leftArmDir, 1f);
                 AimLimb(rightUpperArmBone, rightLowerArmBone, rightHandBone, rightArmDir, 1f);
 
-                float legSpread = activeForceAPose ? 0.19f : 0.36f;
-                Vector3 leftLegDir  = (-bodyUp - bodyRight * legSpread).normalized;
+                float legSpread = activeForceAPose ? 0.19f : 0.34f;
+                Vector3 leftLegDir = (-bodyUp - bodyRight * legSpread).normalized;
                 Vector3 rightLegDir = (-bodyUp + bodyRight * legSpread).normalized;
                 AimLimb(leftUpperLegBone, leftLowerLegBone, leftFootBone, leftLegDir, 0.92f);
                 AimLimb(rightUpperLegBone, rightLowerLegBone, rightFootBone, rightLegDir, 0.92f);
                 return;
             }
 
-            // 2. 【仙女棒组刷慌乱挥手整蛊舞】
-            if (activePanicDance)
+            // 2. 【爱的爆炸：飞入外太空星空背景失重漂浮游泳姿态】
+            if (activeSpaceFlight > 0.08f)
             {
                 Vector3 bodyFwd = Vector3.Cross(bodyRight, bodyUp).normalized;
-                float wig = Mathf.Sin(t * 21f);
-                ApplyTorsoTilt(bodyRight, bodyFwd, 10f * Mathf.Cos(t * 17f), 18f * wig, 24f * wig);
+                float sway = Mathf.Sin(t * 3.8f);
+                float kick = Mathf.Sin(t * 6.4f);
+                float wSp = Mathf.Clamp01(activeSpaceFlight * 1.3f);
 
-                if (headBone != null)
-                    headBone.rotation = Quaternion.AngleAxis(24f * Mathf.Sin(t * 26f), bodyUp) * headBone.rotation;
+                ApplyTorsoTilt(bodyRight, bodyFwd, 16f * Mathf.Cos(t * 2.8f) * wSp, 14f * sway * wSp, 12f * sway * wSp);
 
-                Vector3 lFlail = (-bodyRight * 0.62f + bodyUp * (0.95f + 0.48f * wig) + bodyFwd * 0.25f).normalized;
-                Vector3 rFlail = ( bodyRight * 0.62f + bodyUp * (0.95f - 0.48f * wig) + bodyFwd * 0.25f).normalized;
-                AimLimb(leftUpperArmBone, leftLowerArmBone, leftHandBone, lFlail, 0.95f);
-                AimLimb(rightUpperArmBone, rightLowerArmBone, rightHandBone, rFlail, 0.95f);
-                return;
-            }
+                Vector3 lSwim = (-bodyRight * 0.80f + bodyUp * (0.45f + 0.38f * sway) + bodyFwd * 0.18f).normalized;
+                Vector3 rSwim = (bodyRight * 0.80f + bodyUp * (0.45f - 0.38f * sway) + bodyFwd * 0.18f).normalized;
+                AimLimb(leftUpperArmBone, leftLowerArmBone, leftHandBone, lSwim, wSp * 0.88f);
+                AimLimb(rightUpperArmBone, rightLowerArmBone, rightHandBone, rSwim, wSp * 0.88f);
 
-            // 3. 【超能喷射：被水柱顶在半空手舞足蹈左右摇晃找平衡】
-            if (activeJetFactor > 0.08f)
-            {
-                Vector3 bodyFwd = Vector3.Cross(bodyRight, bodyUp).normalized;
-                float sway = Mathf.Sin(t * 7.5f);
-                float kick = Mathf.Sin(t * 16f);
-                float wJet = Mathf.Clamp01(activeJetFactor * 1.4f);
-
-                ApplyTorsoTilt(bodyRight, bodyFwd, 12f * Mathf.Cos(t * 6.2f) * wJet, 20f * sway * wJet, 15f * sway * wJet);
-
-                Vector3 lWave = (-bodyRight * 0.85f + bodyUp * (0.35f + 0.52f * sway)).normalized;
-                Vector3 rWave = ( bodyRight * 0.85f + bodyUp * (0.35f - 0.52f * sway)).normalized;
-                AimLimb(leftUpperArmBone, leftLowerArmBone, leftHandBone, lWave, wJet);
-                AimLimb(rightUpperArmBone, rightLowerArmBone, rightHandBone, rWave, wJet);
-
-                Vector3 lKick = (-bodyUp + bodyFwd * (0.32f * kick) - bodyRight * 0.18f).normalized;
-                Vector3 rKick = (-bodyUp - bodyFwd * (0.32f * kick) + bodyRight * 0.18f).normalized;
-                AimLimb(leftUpperLegBone, leftLowerLegBone, leftFootBone, lKick, wJet * 0.72f);
-                AimLimb(rightUpperLegBone, rightLowerLegBone, rightFootBone, rKick, wJet * 0.72f);
+                Vector3 lKick = (-bodyUp + bodyFwd * (0.28f * kick) - bodyRight * 0.16f).normalized;
+                Vector3 rKick = (-bodyUp - bodyFwd * (0.28f * kick) + bodyRight * 0.16f).normalized;
+                AimLimb(leftUpperLegBone, leftLowerLegBone, leftFootBone, lKick, wSp * 0.65f);
+                AimLimb(rightUpperLegBone, rightLowerLegBone, rightFootBone, rKick, wSp * 0.65f);
                 return;
             }
 
             if (stowed) return;
+
+            // 草帽女主播持竿时右手四指 (+Z 旋向掌心) 与拇指自然合拢握紧鱼竿手柄，不累加无漂移
+            if (isFemaleStreamer && rightFingersBone != null)
+            {
+                if (age >= Cycle)
+                {
+                    rightFingersBone.localRotation = rightFingersRestRot * Quaternion.Euler(0f, 0f, 52f);
+                    if (rightThumbBone != null)
+                        rightThumbBone.localRotation = rightThumbRestRot * Quaternion.Euler(-16f, 0f, 22f);
+                }
+                else
+                {
+                    rightFingersBone.localRotation = rightFingersRestRot;
+                    if (rightThumbBone != null)
+                        rightThumbBone.localRotation = rightThumbRestRot;
+                }
+            }
 
             Vector3 toLake = Vector3.ProjectOnPlane(waterSpot - rig.position, Vector3.up);
             if (toLake.sqrMagnitude < 0.001f) toLake = -rig.forward;
@@ -1184,139 +1558,138 @@ namespace QingLan
             float targetTwist = 0f;
             float targetSide = 0f;
 
+            // 3. 出鱼展示 / 霉运沮丧：保留动捕动作的自然韵律，仅叠加轻盈柔美的微律动，彻底告别生硬掰关节！
             if (age < Cycle)
             {
                 float w = ShowcaseEnvelope(age);
                 if (!lastCatchWasBoot)
                 {
-                    float cheerWave = Mathf.Sin(age * 13.5f);
-                    targetLean = (11f + 4f * cheerWave) * w;
-                    targetPump = (30f + 10f * cheerWave) * w;
-                    targetSide = 7f * Mathf.Sin(age * 8.5f) * w;
-                    targetTwist = -10f * w;
-
-                    smoothLeanBack = Mathf.Lerp(smoothLeanBack, targetLean, dt * 14f);
-                    smoothArmPump = Mathf.Lerp(smoothArmPump, targetPump, dt * 14f);
-                    smoothSideTilt = Mathf.Lerp(smoothSideTilt, targetSide, dt * 12f);
-                    smoothTorsoTwist = Mathf.Lerp(smoothTorsoTwist, targetTwist, dt * 12f);
-
-                    ApplyTorsoTilt(leanBackAxis, tiltRightAxis, smoothLeanBack, smoothSideTilt, smoothTorsoTwist);
-
-                    if (headBone != null)
-                        headBone.rotation = Quaternion.AngleAxis(22f * w, leanBackAxis) * headBone.rotation;
-
-                    if (rightUpperArmBone != null)
-                        rightUpperArmBone.rotation = Quaternion.AngleAxis(smoothArmPump, leanBackAxis) * rightUpperArmBone.rotation;
-
-                    if (leftUpperArmBone != null && leftLowerArmBone != null)
+                    if (isFemaleStreamer)
                     {
-                        Vector3 curUpper = (leftLowerArmBone.position - leftUpperArmBone.position).normalized;
-                        Vector3 pumpUpperDir = (Vector3.up * (1.25f + 0.35f * cheerWave) - rightDir * 0.45f + toLake * 0.18f).normalized;
-                        Quaternion aimUpper = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(curUpper, pumpUpperDir), w);
-                        leftUpperArmBone.rotation = aimUpper * leftUpperArmBone.rotation;
+                        // 青春女主播灵动欢呼：轻盈腰胯呼吸摆动 + 开心挥左手向镜头互动
+                        float rhythm = Mathf.Sin(age * 6.4f);
+                        if (hipsBone != null)
+                            hipsBone.position += rightDir * (0.024f * rhythm * rigScale * w);
 
-                        if (leftHandBone != null)
+                        targetLean = (6f + 3f * Mathf.Cos(age * 6.4f)) * w;
+                        targetSide = 8f * rhythm * w;
+                        targetTwist = 12f * w;
+
+                        smoothLeanBack = Mathf.Lerp(smoothLeanBack, targetLean, dt * 8f);
+                        smoothSideTilt = Mathf.Lerp(smoothSideTilt, targetSide, dt * 8f);
+                        smoothTorsoTwist = Mathf.Lerp(smoothTorsoTwist, targetTwist, dt * 8f);
+                        ApplyTorsoTilt(leanBackAxis, tiltRightAxis, smoothLeanBack, smoothSideTilt, smoothTorsoTwist);
+
+                        if (headBone != null)
+                            headBone.rotation = Quaternion.AngleAxis(10f * rhythm * w, tiltRightAxis)
+                                              * Quaternion.AngleAxis(8f * w, leanBackAxis)
+                                              * headBone.rotation;
+
+                        if (leftUpperArmBone != null && leftLowerArmBone != null)
                         {
-                            Vector3 curLower = (leftHandBone.position - leftLowerArmBone.position).normalized;
-                            Vector3 pumpLowerDir = (Vector3.up * 1.45f - rightDir * 0.12f + toLake * (0.22f - 0.12f * cheerWave)).normalized;
-                            Quaternion aimLower = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(curLower, pumpLowerDir), w);
-                            leftLowerArmBone.rotation = aimLower * leftLowerArmBone.rotation;
+                            float wave = Mathf.Sin(age * 11.5f);
+                            Vector3 waveUpper = (Vector3.up * 0.92f - rightDir * (0.58f + 0.16f * wave) - toLake * 0.28f).normalized;
+                            AimLimb(leftUpperArmBone, leftLowerArmBone, leftHandBone, waveUpper, w * 0.78f);
                         }
+                        return;
                     }
+
+                    float cheerWave = Mathf.Sin(age * 10.5f);
+                    targetLean = (8f + 3f * cheerWave) * w;
+                    targetSide = 5f * Mathf.Sin(age * 7f) * w;
+                    smoothLeanBack = Mathf.Lerp(smoothLeanBack, targetLean, dt * 10f);
+                    smoothSideTilt = Mathf.Lerp(smoothSideTilt, targetSide, dt * 10f);
+                    ApplyTorsoTilt(leanBackAxis, tiltRightAxis, smoothLeanBack, smoothSideTilt, 0f);
                     return;
                 }
                 else
                 {
-                    float sob = Mathf.Sin(age * 26f);
-                    targetLean = (-33f + 2.5f * sob) * w;
-                    targetPump = -26f * w;
-                    targetSide = 6f * Mathf.Sin(age * 4.5f) * w;
-                    targetTwist = 0f;
-
-                    smoothLeanBack = Mathf.Lerp(smoothLeanBack, targetLean, dt * 11f);
-                    smoothArmPump = Mathf.Lerp(smoothArmPump, targetPump, dt * 11f);
-                    smoothSideTilt = Mathf.Lerp(smoothSideTilt, targetSide, dt * 11f);
-                    smoothTorsoTwist = Mathf.Lerp(smoothTorsoTwist, targetTwist, dt * 11f);
-
-                    if (hipsBone != null)
-                        hipsBone.position += Vector3.down * ((0.065f + 0.012f * Mathf.Abs(sob)) * rigScale * w);
-
-                    ApplyTorsoTilt(leanBackAxis, tiltRightAxis, smoothLeanBack, smoothSideTilt, smoothTorsoTwist);
-
-                    float headShake = 21f * Mathf.Sin(age * 10.5f) * w;
-                    if (neckBone != null)
-                        neckBone.rotation = Quaternion.AngleAxis(-16f * w, leanBackAxis) * neckBone.rotation;
+                    // 钓起垃圾沮丧：配合 Catch_Knee_Defeat 动捕跪地/垂头，轻柔摇头叹气
+                    float headShake = 15f * Mathf.Sin(age * 8.5f) * w;
                     if (headBone != null)
                         headBone.rotation = Quaternion.AngleAxis(headShake, Vector3.up)
-                                          * Quaternion.AngleAxis(-28f * w, leanBackAxis)
+                                          * Quaternion.AngleAxis(-16f * w, leanBackAxis)
                                           * headBone.rotation;
-
-                    if (rightUpperArmBone != null)
-                        rightUpperArmBone.rotation = Quaternion.AngleAxis(smoothArmPump, leanBackAxis) * rightUpperArmBone.rotation;
-
-                    if (leftUpperArmBone != null && leftLowerArmBone != null)
-                    {
-                        Vector3 curUpper = (leftLowerArmBone.position - leftUpperArmBone.position).normalized;
-                        Vector3 droopDir = (Vector3.down * 1.35f + toLake * 0.28f - rightDir * 0.12f).normalized;
-                        leftUpperArmBone.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(curUpper, droopDir), w * 0.92f)
-                                                  * leftUpperArmBone.rotation;
-                    }
                     return;
                 }
             }
 
+            // 4. 女主播平等待口阶段：自然柔和的呼吸与重心微摆 (Contrapposto)，告别木桩站姿！
+            if (isFemaleStreamer && state == ActionState.Waiting && progress >= CastLandProgress && progress < hookThreshold)
+            {
+                float breath = Mathf.Sin(t * 1.85f);
+                float hipSway = Mathf.Sin(t * 1.25f);
+                if (hipsBone != null)
+                    hipsBone.position += rightDir * (0.014f * hipSway * rigScale);
+
+                targetLean = 2.5f * breath;
+                targetSide = -3.8f * hipSway;
+                targetTwist = 5.5f * Mathf.Sin(t * 0.92f);
+
+                smoothLeanBack = Mathf.Lerp(smoothLeanBack, targetLean, dt * 5f);
+                smoothSideTilt = Mathf.Lerp(smoothSideTilt, targetSide, dt * 5f);
+                smoothTorsoTwist = Mathf.Lerp(smoothTorsoTwist, targetTwist, dt * 5f);
+                ApplyTorsoTilt(leanBackAxis, tiltRightAxis, smoothLeanBack, smoothSideTilt, smoothTorsoTwist);
+
+                if (headBone != null)
+                {
+                    float lookTurn = 11f * Mathf.Sin(t * 0.78f + 0.6f);
+                    headBone.rotation = Quaternion.AngleAxis(lookTurn, Vector3.up) * headBone.rotation;
+                }
+                return;
+            }
+
+            // 5. 中竿角力阶段：顺应动捕控竿姿态叠加柔和弹性拉扯
             if (state == ActionState.Fighting && progress >= hookThreshold)
             {
-                float heaveSpeed = fastReeling ? 15f : 7.2f;
+                float heaveSpeed = fastReeling ? 11f : 5.8f;
                 float heave = 0.5f + 0.5f * Mathf.Sin(t * heaveSpeed + phaseSeed);
-                float dart = Mathf.Sin(t * (fishPulling ? 6.8f : 3.9f) + phaseSeed);
+                float dart = Mathf.Sin(t * (fishPulling ? 5.2f : 3.2f) + phaseSeed);
 
                 if (!fishPulling)
                 {
-                    targetLean = 24f + 9f * heave;
-                    targetPump = 16f + 11f * heave;
-                    targetSide = -6f * dart;
-                    targetTwist = 8f * dart;
+                    targetLean = 16f + 7f * heave;
+                    targetPump = 11f + 8f * heave;
+                    targetSide = -5f * dart;
+                    targetTwist = 7f * dart;
                 }
                 else
                 {
-                    targetLean = 5f + 3f * heave;
-                    targetPump = -7f + 4f * Mathf.Sin(t * 19f + phaseSeed);
-                    targetSide = 10f * dart;
-                    targetTwist = 16f * dart;
+                    targetLean = 4f + 3f * heave;
+                    targetPump = -5f + 3f * Mathf.Sin(t * 14f + phaseSeed);
+                    targetSide = 8f * dart;
+                    targetTwist = 12f * dart;
                 }
 
-                float resp = fastReeling ? 14f : 8.5f;
+                float resp = fastReeling ? 9.5f : 5.8f;
                 smoothLeanBack = Mathf.Lerp(smoothLeanBack, targetLean, dt * resp);
-                smoothArmPump = Mathf.Lerp(smoothArmPump, targetPump, dt * (resp + 1f));
+                smoothArmPump = Mathf.Lerp(smoothArmPump, targetPump, dt * resp);
                 smoothSideTilt = Mathf.Lerp(smoothSideTilt, targetSide, dt * resp);
                 smoothTorsoTwist = Mathf.Lerp(smoothTorsoTwist, targetTwist, dt * resp);
 
-                float braceRatio = Mathf.Clamp01(smoothLeanBack / 30f);
+                float braceRatio = Mathf.Clamp01(smoothLeanBack / 26f);
                 if (hipsBone != null)
-                {
-                    hipsBone.position += (backDir * (0.068f * braceRatio) + Vector3.down * (0.045f * (0.4f + 0.6f * braceRatio))) * rigScale;
-                }
+                    hipsBone.position += (backDir * (0.045f * braceRatio) + Vector3.down * (0.032f * braceRatio)) * rigScale;
 
                 ApplyTorsoTilt(leanBackAxis, tiltRightAxis, smoothLeanBack, smoothSideTilt, smoothTorsoTwist);
 
                 if (headBone != null)
-                    headBone.rotation = Quaternion.AngleAxis(smoothLeanBack * 0.32f, leanBackAxis) * headBone.rotation;
+                    headBone.rotation = Quaternion.AngleAxis(smoothLeanBack * 0.25f, leanBackAxis) * headBone.rotation;
 
                 if (rightUpperArmBone != null)
-                    rightUpperArmBone.rotation = Quaternion.AngleAxis(smoothArmPump, leanBackAxis) * rightUpperArmBone.rotation;
+                    rightUpperArmBone.rotation = Quaternion.AngleAxis(smoothArmPump * 0.75f, leanBackAxis) * rightUpperArmBone.rotation;
                 if (leftUpperArmBone != null)
-                    leftUpperArmBone.rotation = Quaternion.AngleAxis(smoothArmPump * 0.72f, leanBackAxis) * leftUpperArmBone.rotation;
+                    leftUpperArmBone.rotation = Quaternion.AngleAxis(smoothArmPump * 0.55f, leanBackAxis) * leftUpperArmBone.rotation;
                 return;
             }
 
             if (Mathf.Abs(smoothLeanBack) > 0.05f || Mathf.Abs(smoothArmPump) > 0.05f ||
                 Mathf.Abs(smoothSideTilt) > 0.05f || Mathf.Abs(smoothTorsoTwist) > 0.05f)
             {
-                smoothLeanBack = Mathf.Lerp(smoothLeanBack, 0f, dt * 10f);
-                smoothArmPump = Mathf.Lerp(smoothArmPump, 0f, dt * 10f);
-                smoothSideTilt = Mathf.Lerp(smoothSideTilt, 0f, dt * 10f);
-                smoothTorsoTwist = Mathf.Lerp(smoothTorsoTwist, 0f, dt * 10f);
+                smoothLeanBack = Mathf.Lerp(smoothLeanBack, 0f, dt * 7f);
+                smoothArmPump = Mathf.Lerp(smoothArmPump, 0f, dt * 7f);
+                smoothSideTilt = Mathf.Lerp(smoothSideTilt, 0f, dt * 7f);
+                smoothTorsoTwist = Mathf.Lerp(smoothTorsoTwist, 0f, dt * 7f);
                 ApplyTorsoTilt(leanBackAxis, tiltRightAxis, smoothLeanBack, smoothSideTilt, smoothTorsoTwist);
             }
         }

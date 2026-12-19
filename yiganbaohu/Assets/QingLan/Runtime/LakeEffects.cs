@@ -13,8 +13,21 @@ namespace QingLan
             public float weight;
             public float visualScale;
             public int trophyRank;
+            public int rarity; // 1=绿(普通), 2=蓝(稀有), 3=紫(珍奇), 4=金(传说), 5=红(神话)
             public bool canPileOnGround;
             public bool isRare;
+        }
+
+        public struct FishPopup
+        {
+            public LakeActor actor;
+            public Vector3 worldFoot;
+            public string text;
+            public Color color;
+            public int rarity;
+            public float spawnTime;
+            public float duration;
+            public bool isHost;
         }
 
         class PooledGiftModel
@@ -51,6 +64,9 @@ namespace QingLan
             public int streakIndex;
             public int streakTotal;
             public float spinSeed;
+            public string fishTitle;
+            public int fishRarity;
+            public int fishGain;
             public bool isBoot, isLarge, popped, flightDone;
         }
 
@@ -69,6 +85,9 @@ namespace QingLan
             public float baseScale;
             public Vector3 spinVel;
             public Color trailColor;
+            public string fishTitle;
+            public int fishRarity;
+            public int fishGain;
             public bool hasTrail;
             public bool usePhysicsParabola;
             public bool alignToVelocity;
@@ -90,58 +109,59 @@ namespace QingLan
 
         static readonly GachaSpecies[] GachaTable =
         {
-            // 不同鱼种之间拉开鲜明体型跨度（0.94 小巧鱼苗 ~ 2.42 巨无霸鱼王），叠加个体随机体型，绝不千篇一律统一大小！
-            // Common Freshwater & Coastal Fish (~44% base lottery weight)
-            new GachaSpecies { key = "__CARP__",      title = "红鲤",       weight = 9.0f, visualScale = 1.44f, trophyRank = 1,  canPileOnGround = true,  isRare = false },
-            new GachaSpecies { key = "__KOI__",       title = "锦鲤",       weight = 8.5f, visualScale = 1.56f, trophyRank = 2,  canPileOnGround = true,  isRare = false },
-            new GachaSpecies { key = "Goldfish",      title = "富贵大金鱼", weight = 8.0f, visualScale = 1.06f, trophyRank = 2,  canPileOnGround = true,  isRare = false },
-            new GachaSpecies { key = "Bass",          title = "大口黑鲈",   weight = 7.8f, visualScale = 1.42f, trophyRank = 3,  canPileOnGround = true,  isRare = false },
-            new GachaSpecies { key = "Perch",         title = "虎纹河鲈",   weight = 7.4f, visualScale = 1.18f, trophyRank = 2,  canPileOnGround = true,  isRare = false },
-            new GachaSpecies { key = "RainbowTrout",  title = "七彩虹鳟",   weight = 7.2f, visualScale = 1.48f, trophyRank = 3,  canPileOnGround = true,  isRare = false },
-            new GachaSpecies { key = "Salmon",        title = "帝王三文鱼", weight = 6.8f, visualScale = 1.72f, trophyRank = 4,  canPileOnGround = true,  isRare = false },
-            new GachaSpecies { key = "Catfish",       title = "斑纹大鲶鱼", weight = 6.6f, visualScale = 1.78f, trophyRank = 4,  canPileOnGround = true,  isRare = false },
-            new GachaSpecies { key = "Flounder",      title = "歪嘴比目鱼", weight = 6.2f, visualScale = 1.28f, trophyRank = 2,  canPileOnGround = true,  isRare = false },
-            new GachaSpecies { key = "BlueTang",      title = "蓝吊神仙鱼", weight = 6.0f, visualScale = 1.10f, trophyRank = 3,  canPileOnGround = true,  isRare = false },
-            new GachaSpecies { key = "TropFishA",     title = "彩纹热带鱼", weight = 5.8f, visualScale = 1.02f, trophyRank = 2,  canPileOnGround = true,  isRare = false },
-            new GachaSpecies { key = "TropFishB",     title = "高鳍神仙鱼", weight = 5.5f, visualScale = 1.16f, trophyRank = 3,  canPileOnGround = true,  isRare = false },
-            new GachaSpecies { key = "TropFishC",     title = "金斑神仙鱼", weight = 5.5f, visualScale = 1.04f, trophyRank = 3,  canPileOnGround = true,  isRare = false },
-            new GachaSpecies { key = "Clownfish",     title = "呆萌小丑鱼", weight = 6.0f, visualScale = 0.94f, trophyRank = 2,  canPileOnGround = true,  isRare = false },
+            // 不同鱼种之间拉开鲜明体型跨度（0.94 小巧鱼苗 ~ 2.42 巨无霸鱼王），并配备 5 阶稀有度颜色 (1绿/2蓝/3紫/4金/5红)！
+            // Common & Freshwater Fish
+            new GachaSpecies { key = "Perch",         title = "鲫鱼",       weight = 9.2f, visualScale = 1.16f, trophyRank = 1,  rarity = 1, canPileOnGround = true,  isRare = false },
+            new GachaSpecies { key = "__CARP__",      title = "鲤鱼",       weight = 8.8f, visualScale = 1.46f, trophyRank = 4,  rarity = 4, canPileOnGround = true,  isRare = false },
+            new GachaSpecies { key = "__KOI__",       title = "锦鲤",       weight = 7.6f, visualScale = 1.56f, trophyRank = 4,  rarity = 4, canPileOnGround = true,  isRare = false },
+            new GachaSpecies { key = "Goldfish",      title = "富贵金鱼",   weight = 7.4f, visualScale = 1.06f, trophyRank = 4,  rarity = 4, canPileOnGround = true,  isRare = false },
+            new GachaSpecies { key = "Bass",          title = "大口黑鲈",   weight = 7.8f, visualScale = 1.42f, trophyRank = 2,  rarity = 2, canPileOnGround = true,  isRare = false },
+            new GachaSpecies { key = "Perch",         title = "虎纹河鲈",   weight = 6.4f, visualScale = 1.20f, trophyRank = 1,  rarity = 1, canPileOnGround = true,  isRare = false },
+            new GachaSpecies { key = "RainbowTrout",  title = "七彩虹鳟",   weight = 7.2f, visualScale = 1.48f, trophyRank = 2,  rarity = 2, canPileOnGround = true,  isRare = false },
+            new GachaSpecies { key = "Salmon",        title = "帝王三文鱼", weight = 6.6f, visualScale = 1.72f, trophyRank = 3,  rarity = 3, canPileOnGround = true,  isRare = false },
+            new GachaSpecies { key = "Catfish",       title = "斑纹大鲶鱼", weight = 6.6f, visualScale = 1.78f, trophyRank = 2,  rarity = 2, canPileOnGround = true,  isRare = false },
+            new GachaSpecies { key = "Flounder",      title = "歪嘴比目鱼", weight = 6.4f, visualScale = 1.28f, trophyRank = 1,  rarity = 1, canPileOnGround = true,  isRare = false },
+            new GachaSpecies { key = "BlueTang",      title = "蓝吊神仙鱼", weight = 6.0f, visualScale = 1.10f, trophyRank = 2,  rarity = 2, canPileOnGround = true,  isRare = false },
+            new GachaSpecies { key = "TropFishA",     title = "彩纹热带鱼", weight = 6.0f, visualScale = 1.02f, trophyRank = 1,  rarity = 1, canPileOnGround = true,  isRare = false },
+            new GachaSpecies { key = "TropFishB",     title = "高鳍神仙鱼", weight = 5.5f, visualScale = 1.16f, trophyRank = 2,  rarity = 2, canPileOnGround = true,  isRare = false },
+            new GachaSpecies { key = "TropFishC",     title = "金斑神仙鱼", weight = 5.2f, visualScale = 1.04f, trophyRank = 3,  rarity = 3, canPileOnGround = true,  isRare = false },
+            new GachaSpecies { key = "Clownfish",     title = "小丑鱼",     weight = 6.2f, visualScale = 0.94f, trophyRank = 1,  rarity = 1, canPileOnGround = true,  isRare = false },
 
-            // Uncommon / Funny Exotic Creatures (~34% base weight)
-            new GachaSpecies { key = "Tuna",          title = "蓝鳍金枪鱼", weight = 5.6f, visualScale = 1.86f, trophyRank = 5,  canPileOnGround = true,  isRare = false },
-            new GachaSpecies { key = "Puffer",        title = "气鼓鼓河豚", weight = 5.8f, visualScale = 1.32f, trophyRank = 4,  canPileOnGround = true,  isRare = false },
-            new GachaSpecies { key = "Lobster",       title = "霸王大龙虾", weight = 5.8f, visualScale = 1.66f, trophyRank = 6,  canPileOnGround = true,  isRare = true  },
-            new GachaSpecies { key = "SandCrab",      title = "沙洲横行蟹", weight = 4.8f, visualScale = 1.24f, trophyRank = 3,  canPileOnGround = true,  isRare = false },
-            new GachaSpecies { key = "ChunkyCrab",    title = "铁钳大红蟹", weight = 4.6f, visualScale = 1.36f, trophyRank = 4,  canPileOnGround = true,  isRare = false },
-            new GachaSpecies { key = "ReefSquid",     title = "珊瑚大乌贼", weight = 4.6f, visualScale = 1.52f, trophyRank = 5,  canPileOnGround = true,  isRare = false },
-            new GachaSpecies { key = "Octopus",       title = "紫电八爪鱼", weight = 4.4f, visualScale = 1.48f, trophyRank = 5,  canPileOnGround = true,  isRare = true  },
-            new GachaSpecies { key = "Turtle",        title = "铁甲大海龟", weight = 4.2f, visualScale = 1.68f, trophyRank = 5,  canPileOnGround = true,  isRare = true  },
-            new GachaSpecies { key = "Lionfish",      title = "毒刺狮子鱼", weight = 4.4f, visualScale = 1.54f, trophyRank = 5,  canPileOnGround = true,  isRare = true  },
-            new GachaSpecies { key = "GreenFrog",     title = "绿皮大青蛙", weight = 4.5f, visualScale = 1.26f, trophyRank = 5,  canPileOnGround = true,  isRare = false },
-            new GachaSpecies { key = "TreeFrog",      title = "红眼花树蛙", weight = 4.0f, visualScale = 1.14f, trophyRank = 5,  canPileOnGround = true,  isRare = true  },
-            new GachaSpecies { key = "Mallard",       title = "绿头大水鸭", weight = 3.8f, visualScale = 1.42f, trophyRank = 5,  canPileOnGround = false, isRare = false },
-            new GachaSpecies { key = "Otter",         title = "摸鱼小水獭", weight = 3.5f, visualScale = 1.50f, trophyRank = 6,  canPileOnGround = false, isRare = true  },
-            new GachaSpecies { key = "WaterRat",      title = "偷饵水耗子", weight = 3.2f, visualScale = 1.12f, trophyRank = 4,  canPileOnGround = false, isRare = false },
+            // Uncommon / Exotic Creatures
+            new GachaSpecies { key = "Tuna",          title = "蓝鳍金枪鱼", weight = 5.4f, visualScale = 1.86f, trophyRank = 5,  rarity = 4, canPileOnGround = true,  isRare = false },
+            new GachaSpecies { key = "Puffer",        title = "气鼓鼓河豚", weight = 5.8f, visualScale = 1.32f, trophyRank = 3,  rarity = 3, canPileOnGround = true,  isRare = false },
+            new GachaSpecies { key = "Lobster",       title = "霸王大龙虾", weight = 5.6f, visualScale = 1.66f, trophyRank = 6,  rarity = 4, canPileOnGround = true,  isRare = true  },
+            new GachaSpecies { key = "SandCrab",      title = "沙洲横行蟹", weight = 5.0f, visualScale = 1.24f, trophyRank = 1,  rarity = 1, canPileOnGround = true,  isRare = false },
+            new GachaSpecies { key = "ChunkyCrab",    title = "铁钳大红蟹", weight = 4.6f, visualScale = 1.36f, trophyRank = 3,  rarity = 3, canPileOnGround = true,  isRare = false },
+            new GachaSpecies { key = "ReefSquid",     title = "珊瑚大乌贼", weight = 4.6f, visualScale = 1.52f, trophyRank = 3,  rarity = 3, canPileOnGround = true,  isRare = false },
+            new GachaSpecies { key = "Octopus",       title = "紫电八爪鱼", weight = 4.4f, visualScale = 1.48f, trophyRank = 5,  rarity = 3, canPileOnGround = true,  isRare = true  },
+            new GachaSpecies { key = "Turtle",        title = "铁甲大海龟", weight = 4.2f, visualScale = 1.68f, trophyRank = 5,  rarity = 4, canPileOnGround = true,  isRare = true  },
+            new GachaSpecies { key = "Lionfish",      title = "毒刺狮子鱼", weight = 4.4f, visualScale = 1.54f, trophyRank = 5,  rarity = 3, canPileOnGround = true,  isRare = true  },
+            new GachaSpecies { key = "GreenFrog",     title = "绿皮大青蛙", weight = 4.5f, visualScale = 1.26f, trophyRank = 2,  rarity = 2, canPileOnGround = true,  isRare = false },
+            new GachaSpecies { key = "TreeFrog",      title = "红眼花树蛙", weight = 4.0f, visualScale = 1.14f, trophyRank = 3,  rarity = 3, canPileOnGround = true,  isRare = true  },
+            new GachaSpecies { key = "Mallard",       title = "绿头大水鸭", weight = 3.8f, visualScale = 1.42f, trophyRank = 2,  rarity = 2, canPileOnGround = false, isRare = false },
+            new GachaSpecies { key = "Otter",         title = "摸鱼小水獭", weight = 3.5f, visualScale = 1.50f, trophyRank = 4,  rarity = 3, canPileOnGround = false, isRare = true  },
+            new GachaSpecies { key = "WaterRat",      title = "偷饵水耗子", weight = 3.2f, visualScale = 1.12f, trophyRank = 2,  rarity = 2, canPileOnGround = false, isRare = false },
 
-            // Rare / Bizarre Jackpot Beasts (~22% base weight, boosted during Giant Pill / Rush!)
-            new GachaSpecies { key = "Frog",          title = "癞皮蛤蟆王", weight = 4.2f, visualScale = 1.72f, trophyRank = 6,  canPileOnGround = true,  isRare = true  },
-            new GachaSpecies { key = "Scorpion",      title = "铁钳黑帝蝎", weight = 2.8f, visualScale = 1.38f, trophyRank = 6,  canPileOnGround = false, isRare = true  },
-            new GachaSpecies { key = "Axolotl",       title = "粉红六角恐龙", weight = 3.4f, visualScale = 1.46f, trophyRank = 6, canPileOnGround = true,  isRare = true  },
-            new GachaSpecies { key = "Lizard",        title = "花斑大蝾螈", weight = 3.0f, visualScale = 1.64f, trophyRank = 6,  canPileOnGround = true,  isRare = true  },
-            new GachaSpecies { key = "Seal",          title = "呆萌斑海豹", weight = 2.8f, visualScale = 1.84f, trophyRank = 7,  canPileOnGround = true,  isRare = true  },
-            new GachaSpecies { key = "Walrus",        title = "长牙大海象", weight = 2.4f, visualScale = 2.08f, trophyRank = 8,  canPileOnGround = true,  isRare = true  },
-            new GachaSpecies { key = "Crocodile",     title = "沼泽大鳄鱼", weight = 2.6f, visualScale = 2.15f, trophyRank = 8,  canPileOnGround = true,  isRare = true  },
-            new GachaSpecies { key = "Dolphin",       title = "跃浪海豚",   weight = 2.8f, visualScale = 2.04f, trophyRank = 8,  canPileOnGround = true,  isRare = true  },
-            new GachaSpecies { key = "LanternWraith", title = "深渊灯笼鱼", weight = 3.4f, visualScale = 1.76f, trophyRank = 7,  canPileOnGround = true,  isRare = true  },
-            new GachaSpecies { key = "NebulaBetta",   title = "星云斗鱼",   weight = 3.4f, visualScale = 1.74f, trophyRank = 7,  canPileOnGround = true,  isRare = true  },
-            new GachaSpecies { key = "CrownKoi",      title = "皇冠锦鲤王", weight = 3.4f, visualScale = 1.98f, trophyRank = 9,  canPileOnGround = true,  isRare = true  },
-            new GachaSpecies { key = "Sailfish",      title = "破浪旗鱼",   weight = 3.2f, visualScale = 2.12f, trophyRank = 8,  canPileOnGround = true,  isRare = true  },
-            new GachaSpecies { key = "TideDragon",    title = "潮汐海龙王", weight = 2.8f, visualScale = 2.18f, trophyRank = 10, canPileOnGround = true,  isRare = true  },
-            new GachaSpecies { key = "MantaRay",      title = "巨翼魔鬼鱼", weight = 2.4f, visualScale = 2.14f, trophyRank = 8,  canPileOnGround = true,  isRare = true  },
-            new GachaSpecies { key = "PolyShark",     title = "恶霸大白鲨", weight = 2.6f, visualScale = 2.26f, trophyRank = 9,  canPileOnGround = true,  isRare = true  },
-            new GachaSpecies { key = "ReefShark",     title = "礁石狂鲨",   weight = 2.4f, visualScale = 2.22f, trophyRank = 9,  canPileOnGround = true,  isRare = true  },
-            new GachaSpecies { key = "Hammerhead",    title = "双髻锤头鲨", weight = 2.1f, visualScale = 2.34f, trophyRank = 10, canPileOnGround = true,  isRare = true  },
-            new GachaSpecies { key = "BabyWhale",     title = "深海小蓝鲸", weight = 1.8f, visualScale = 2.42f, trophyRank = 10, canPileOnGround = false, isRare = true  },
+            // Rare / Mythic Jackpot Beasts
+            new GachaSpecies { key = "Frog",          title = "癞皮蛤蟆王", weight = 3.8f, visualScale = 1.72f, trophyRank = 7,  rarity = 5, canPileOnGround = true,  isRare = true  },
+            new GachaSpecies { key = "Scorpion",      title = "铁钳黑帝蝎", weight = 2.8f, visualScale = 1.38f, trophyRank = 6,  rarity = 4, canPileOnGround = false, isRare = true  },
+            new GachaSpecies { key = "Axolotl",       title = "六角恐龙",   weight = 3.4f, visualScale = 1.46f, trophyRank = 6,  rarity = 3, canPileOnGround = true,  isRare = true  },
+            new GachaSpecies { key = "Lizard",        title = "花斑大蝾螈", weight = 3.0f, visualScale = 1.64f, trophyRank = 6,  rarity = 3, canPileOnGround = true,  isRare = true  },
+            new GachaSpecies { key = "Seal",          title = "呆萌斑海豹", weight = 2.8f, visualScale = 1.84f, trophyRank = 7,  rarity = 4, canPileOnGround = true,  isRare = true  },
+            new GachaSpecies { key = "Walrus",        title = "长牙大海象", weight = 2.4f, visualScale = 2.08f, trophyRank = 8,  rarity = 5, canPileOnGround = true,  isRare = true  },
+            new GachaSpecies { key = "Crocodile",     title = "沼泽大鳄鱼", weight = 2.6f, visualScale = 2.15f, trophyRank = 8,  rarity = 5, canPileOnGround = true,  isRare = true  },
+            new GachaSpecies { key = "Dolphin",       title = "跃浪海豚",   weight = 2.8f, visualScale = 2.04f, trophyRank = 8,  rarity = 4, canPileOnGround = true,  isRare = true  },
+            new GachaSpecies { key = "LanternWraith", title = "深渊灯笼鱼", weight = 3.4f, visualScale = 1.76f, trophyRank = 7,  rarity = 4, canPileOnGround = true,  isRare = true  },
+            new GachaSpecies { key = "NebulaBetta",   title = "星云斗鱼",   weight = 3.4f, visualScale = 1.74f, trophyRank = 7,  rarity = 4, canPileOnGround = true,  isRare = true  },
+            new GachaSpecies { key = "CrownKoi",      title = "皇冠锦鲤王", weight = 3.4f, visualScale = 1.98f, trophyRank = 9,  rarity = 5, canPileOnGround = true,  isRare = true  },
+            new GachaSpecies { key = "Sailfish",      title = "破浪旗鱼",   weight = 3.2f, visualScale = 2.12f, trophyRank = 8,  rarity = 4, canPileOnGround = true,  isRare = true  },
+            new GachaSpecies { key = "TideDragon",    title = "潮汐海龙王", weight = 2.6f, visualScale = 2.18f, trophyRank = 10, rarity = 5, canPileOnGround = true,  isRare = true  },
+            new GachaSpecies { key = "MantaRay",      title = "巨翼魔鬼鱼", weight = 2.4f, visualScale = 2.14f, trophyRank = 8,  rarity = 5, canPileOnGround = true,  isRare = true  },
+            new GachaSpecies { key = "PolyShark",     title = "大白鲨",     weight = 3.0f, visualScale = 2.26f, trophyRank = 9,  rarity = 5, canPileOnGround = true,  isRare = true  },
+            new GachaSpecies { key = "ReefShark",     title = "礁石狂鲨",   weight = 2.4f, visualScale = 2.22f, trophyRank = 9,  rarity = 5, canPileOnGround = true,  isRare = true  },
+            new GachaSpecies { key = "Hammerhead",    title = "双髻锤头鲨", weight = 2.2f, visualScale = 2.34f, trophyRank = 10, rarity = 5, canPileOnGround = true,  isRare = true  },
+            new GachaSpecies { key = "BabyWhale",     title = "深海小蓝鲸", weight = 2.0f, visualScale = 2.42f, trophyRank = 10, rarity = 5, canPileOnGround = false, isRare = true  },
         };
 
         static readonly string[] SmallThunderFishKeys =
@@ -157,6 +177,7 @@ namespace QingLan
         };
 
         static readonly string[] TrashPullKeys = { "__BOOT__", "CrushedCan", "OldBottle", "MetalBucket" };
+        static readonly string[] TrashPullNames = { "破靴子", "扁易拉罐", "烂酒瓶", "破铁桶" };
 
         const int MaxGroundPileVisuals = 18;
 
@@ -165,6 +186,42 @@ namespace QingLan
         readonly List<CatchArc> catches = new List<CatchArc>();
         readonly List<FlyingCreatureArc> flyingArcs = new List<FlyingCreatureArc>(64);
         readonly List<GroundPileItem> groundPile = new List<GroundPileItem>(MaxGroundPileVisuals + 4);
+        public readonly List<FishPopup> fishPopups = new List<FishPopup>(24);
+
+        public static Color RarityColor(int rarity)
+        {
+            switch (rarity)
+            {
+                case 0: return new Color(.75f, .80f, .86f); // 垃圾：灰银
+                case 1: return new Color(.44f, .96f, .22f); // 普通：翠绿 (鲫鱼+1)
+                case 2: return new Color(.28f, .82f, 1.00f); // 稀有：天蓝
+                case 3: return new Color(.88f, .44f, 1.00f); // 珍奇：霓虹紫
+                case 4: return new Color(1.00f, .80f, .12f); // 传说：金黄 (鲤鱼+1)
+                default: return new Color(1.00f, .26f, .24f); // 神话：绯红 (大白鲨+1)
+            }
+        }
+
+        public void EmitFishPopup(LakeActor actor, string title, int gain, int rarity)
+        {
+            if (actor == null || string.IsNullOrEmpty(title)) return;
+            bool isHost = lake != null && lake.seats != null && lake.seats.Length > 0 && actor == lake.seats[0];
+            if (!isHost && fishPopups.Count >= 18) return; // Keep screen crisp when 20 boats are active
+            if (fishPopups.Count >= 28) fishPopups.RemoveAt(0);
+
+            Vector3 foot = actor.rig != null ? actor.rig.position : actor.transform.position;
+            string label = gain > 0 ? (title + "+" + gain) : title;
+            fishPopups.Add(new FishPopup
+            {
+                actor = actor,
+                worldFoot = foot,
+                text = label,
+                color = RarityColor(rarity),
+                rarity = rarity,
+                spawnTime = Time.time,
+                duration = isHost ? 1.85f : 1.50f,
+                isHost = isHost
+            });
+        }
         readonly Stack<PooledGiftModel>[] giftPools = new Stack<PooledGiftModel>[10];
         readonly Dictionary<GameObject, Stack<Transform>> catchPools = new Dictionary<GameObject, Stack<Transform>>();
         readonly AudioClip[] waterSounds = new AudioClip[3];
@@ -460,6 +517,7 @@ namespace QingLan
             flyingArcs.Clear();
 
             ClearGroundFishPile();
+            fishPopups.Clear();
 
             if (sparks) sparks.Clear();
             if (vfx != null) vfx.ClearAll();
@@ -765,6 +823,9 @@ namespace QingLan
                     baseScale = indivScale,
                     spinVel = Vector3.zero,
                     trailColor = sp.isRare ? new Color(1f, 0.88f, 0.38f) : new Color(0.55f, 0.96f, 1f),
+                    fishTitle = sp.title,
+                    fishRarity = sp.rarity,
+                    fishGain = pillScaleBoost > 1.25f ? 2 : 1,
                     hasTrail = enableTrail,
                     usePhysicsParabola = false,
                     alignToVelocity = true,
@@ -966,11 +1027,16 @@ namespace QingLan
                 float u = elapsed / Max(0.05f, fa.duration);
                 if (u >= 1f)
                 {
-                    if (!fa.offscreenBlast && fa.targetActor != null && vfx != null)
+                    if (!fa.offscreenBlast && fa.targetActor != null)
                     {
-                        Vector3 hitPos = Vector3.Lerp(fa.targetActor.rig.position, fa.targetActor.HeadWorldPos, 0.58f);
-                        vfx.EmitCoinBurst(hitPos, 4);
-                        vfx.EmitStars(hitPos, new Color(1f, 0.9f, 0.35f), 5, 1.8f, 0.18f, 0.34f);
+                        if (!string.IsNullOrEmpty(fa.fishTitle))
+                            EmitFishPopup(fa.targetActor, fa.fishTitle, fa.fishGain, fa.fishRarity);
+                        if (vfx != null)
+                        {
+                            Vector3 hitPos = Vector3.Lerp(fa.targetActor.rig.position, fa.targetActor.HeadWorldPos, 0.58f);
+                            vfx.EmitCoinBurst(hitPos, 4);
+                            vfx.EmitStars(hitPos, new Color(1f, 0.9f, 0.35f), 5, 1.8f, 0.18f, 0.34f);
+                        }
                     }
                     ReleaseCatchModel(fa.sourcePrefab, fa.tr);
                     flyingArcs.RemoveAt(i);
@@ -1046,24 +1112,20 @@ namespace QingLan
             var h = lake.seats[0];
             if (h != null && h.gameObject.activeSelf && h.rig != null)
             {
-                float worldHeight = Max(1.75f, h.HeadTopWorldPos.y - h.rig.position.y);
+                float worldHeight = Max(0.72f, h.HeadTopWorldPos.y - h.rig.position.y);
 
-                // 1. 魔法镜 3D 球形全身护盾：直接基于世界空间脚底与帽尖包住整个人（完美兼容竖屏 2.16x 缩放！）
+                // 1. 魔法镜 3D 球形全身护盾（保护玩家 10 秒）
                 bool showShield = guardCount > 0 || mirrorShowFade > 0.01f;
-                vfx.SetMirrorShieldDome(showShield, h.rig.position, h.HeadTopWorldPos, guardCount, mirrorShowFade);
+                vfx.SetMirrorShieldDome(showShield, h.rig.position, h.HeadTopWorldPos, Max(1, guardCount), mirrorShowFade);
 
-                // 2. 仙女棒诅咒：组刷5蛤蟆上身、被炸飞或沮丧淋雨期间暂停黑红火焰，绝不遮挡蛤蟆与地面掉落道具！
+                // 2. 仙女棒霉运缠身：随层数叠加黑红霉运粒子（角色同步变黑变小）
                 bool inDejection = h.lastCatchWasBoot && h.Age < LakeActor.Cycle;
                 if (shoeCount > 0 && !inDejection && !suppressCurseAura)
                     vfx.EmitCurseBodyAura(h.rig.position, worldHeight, shoeCount);
 
-                // 3. 能力药丸巨化：全身金色气焰升腾光环
+                // 3. 能力药丸：变大 + 全身耀眼金光气焰
                 if (strongCount > 0)
-                    vfx.EmitPowerBodyAura(h.rig.position, h.CurrentBodyScale, Max(1, pillStacks));
-
-                // 4. 组刷 10 炸弹：浑身焦黑持续冒黑烟！
-                if (h.IsCharred)
-                    vfx.EmitCharredBodySmoke(h.rig.position, h.HeadTopWorldPos);
+                    vfx.EmitPowerBodyAura(h.rig.position, h.CurrentBodyScale, Max(2, pillStacks + 1));
             }
 
             // 5. 能量电池加速状态：所有在场钓手全身雷电环绕 + 电弧跳跃！
@@ -1246,6 +1308,9 @@ namespace QingLan
                     streakIndex = k,
                     streakTotal = count,
                     spinSeed = k * 72f,
+                    fishTitle = sp.title,
+                    fishRarity = sp.rarity,
+                    fishGain = pillScaleBoost > 1.25f ? 2 : 1,
                     isBoot = false,
                     isLarge = bigBonus || sp.isRare || pillScaleBoost > 1.2f,
                     popped = false,
@@ -1271,7 +1336,9 @@ namespace QingLan
 
             Water(a.waterSpot, isHost, 1);
 
-            string trashKey = TrashPullKeys[Random.Range(0, TrashPullKeys.Length)];
+            int trashIdx = Random.Range(0, TrashPullKeys.Length);
+            string trashKey = TrashPullKeys[trashIdx];
+            string trashTitle = TrashPullNames[trashIdx];
             GameObject trashPrefab = trashKey == "__BOOT__" ? model : (GetCreaturePrefab(trashKey) ?? model);
             if (!trashPrefab) return;
 
@@ -1294,6 +1361,9 @@ namespace QingLan
                 streakIndex = 0,
                 streakTotal = 1,
                 spinSeed = 0f,
+                fishTitle = trashTitle,
+                fishRarity = 0,
+                fishGain = 0,
                 isBoot = true,
                 isLarge = false,
                 popped = false,
@@ -1414,6 +1484,9 @@ namespace QingLan
                         k.flightDone = true;
                         var trail = k.fish.GetComponent<TrailRenderer>();
                         if (trail != null) trail.emitting = false;
+
+                        if (!string.IsNullOrEmpty(k.fishTitle))
+                            EmitFishPopup(a, k.fishTitle, k.fishGain, k.fishRarity);
 
                         if (!k.isBoot && vfx != null)
                         {
@@ -1602,6 +1675,13 @@ namespace QingLan
             {
                 if (!hasBattery) vfx.HideStormBolts();
                 vfx.Step(t);
+            }
+
+            float realNow = Time.time;
+            for (int i = fishPopups.Count - 1; i >= 0; i--)
+            {
+                if (realNow - fishPopups[i].spawnTime >= fishPopups[i].duration)
+                    fishPopups.RemoveAt(i);
             }
         }
 

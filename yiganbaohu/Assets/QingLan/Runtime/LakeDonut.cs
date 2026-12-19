@@ -14,14 +14,6 @@ namespace QingLan
         Light blush;
         float donutStart, donutEnd, nextSpray;
         int donutLevel;
-        string quip;
-        readonly string[] jokes =
-        {
-            "救命！A-Pose 人肉陀螺停不下来了！",
-            "别再送甜甜圈了，越送转得越快越高啦！",
-            "高速水上飞轮来袭 · 钓友们快闪开！",
-            "高速旋转升空，隔夜饭都甩飞啦！"
-        };
 
         struct Rock
         {
@@ -109,17 +101,8 @@ namespace QingLan
                 donutStart = t;
             donutLevel = Max(donutLevel, level);
             donutEnd = spin;
-            quip = jokes[Random.Range(0, jokes.Length)];
             nextSpray = t;
             fx.PlayDonutBurst(host.rig.position, false);
-        }
-
-        string DonutStatus()
-        {
-            if (donutLevel >= 3)
-                return "超高速 A-Pose 水上飞轮冲撞中   ·   " + CeilToInt(spin - t) + " 秒";
-            float rpm = (1180f + Min(2570f, Max(0, donutStacks - 1) * 440f)) / 360f;
-            return "A-Pose 人肉陀螺 (" + rpm.ToString("0.0") + "转/秒 · 离地" + DonutHoverHeight().ToString("0.0") + "m)   ·   " + CeilToInt(spin - t) + " 秒";
         }
 
         void RestoreBoats()
@@ -248,121 +231,97 @@ namespace QingLan
 
             float totalSpan = Max(0.1f, spin - donutStart);
             float u = Clamp01((t - donutStart) / totalSpan);
-            float fade = Blend(0f, .08f, u) * Blend(1f, .92f, u);
-            bool bigWheel = donutLevel >= 3;
+            float fade = Blend(0f, .06f, u) * Blend(1f, .94f, u);
             host.Stow(true);
 
             var rig = host.rig;
-            float fullWorldH = Max(1.85f, host.HeadTopWorldPos.y - rig.position.y);
+            float fullWorldH = Max(0.95f, host.HeadTopWorldPos.y - rig.position.y);
 
-            if (!bigWheel)
-            {
-                Vector3 waist = rig.position + Vector3.up * (fullWorldH * 0.52f);
-                int visibleRings = Clamp(donutLevel == 2 ? Max(3, donutStacks) : Max(1, (donutStacks + 1) / 2), 1, rings.Length);
-                float ringBaseSize = (fullWorldH * 0.56f + Min(0.42f, donutStacks * 0.05f)) * fade;
-
-                for (int i = 0; i < rings.Length; i++)
-                {
-                    bool show = i < visibleRings;
-                    var ring = rings[i];
-                    ring.gameObject.SetActive(show);
-                    if (!show) continue;
-
-                    float yOff = (i - (visibleRings - 1) * 0.5f) * (fullWorldH * 0.16f);
-                    Quaternion rTurn = Quaternion.Euler(
-                        10f * Sin(t * 7f + i),
-                        donutSpinAngle * (i % 2 == 0 ? 1f : -0.85f) + i * 45f,
-                        10f * Cos(t * 6f + i));
-                    ring.SetPositionAndRotation(waist + Vector3.up * yOff, rTurn);
-                    ring.localScale = Vector3.one * Max(.001f, ringBaseSize * gifts[3].scale * (1f - i * 0.04f));
-                }
-
-                if (t >= nextSpray)
-                {
-                    nextSpray = t + 0.45f;
-                    fx.PlayDonutBurst(rig.position, false);
-                }
-
-                blush.transform.position = waist + new Vector3(.4f, 1.2f, -1.5f);
-                blush.intensity = fade * 3.8f * gifts[3].power;
-                Dizzy(true, fade);
-                return;
-            }
-
-            // 组刷 ×10：超高速 A-Pose 水上飞轮，在湖面多艘钓船之间高速弹射冲撞！
+            // 甜甜圈：直接把主播从栈桥丢进河水里高速旋转 10 秒（不叠时长），在湖面冲撞钓船激起水浪！
             Vector3 pierOrigin = host.transform.position;
-            Vector3 pierWaist = pierOrigin + Vector3.up * (fullWorldH * 0.55f);
-            Vector3 centre = pierWaist;
+            Vector3 riverEntry = new Vector3(Vertical ? -0.6f : 1.2f, 0.16f, 6.2f);
+            Vector3 centre;
 
             float elapsed = t - donutStart;
             float remain = spin - t;
 
-            Quaternion wheelTurn;
-            float wheelScale = (fullWorldH * 0.72f + Min(0.45f, donutStacks * 0.04f)) * fade;
-            bool onLakePinball = elapsed >= 0.75f && remain >= 1.15f;
+            Quaternion spinTurn;
+            float ringScale = (Max(1.35f, fullWorldH * 0.70f) + Min(0.35f, donutStacks * 0.05f)) * fade;
+            bool inRiverSpin = elapsed >= 0.62f && remain >= 0.88f;
 
-            if (elapsed < 0.75f)
+            if (elapsed < 0.62f)
             {
-                float dU = elapsed / 0.75f;
-                centre = pierWaist + Vector3.up * (1.1f * dU);
-                wheelTurn = Quaternion.Euler(0f, donutSpinAngle, 90f * SmoothStep(0.35f, 1f, dU));
+                // 0..0.62s：高抛弧线直接从栈桥被丢进河里！
+                float dU = Clamp01(elapsed / 0.62f);
+                centre = Vector3.Lerp(pierOrigin + Vector3.up * 0.9f, riverEntry + Vector3.up * 0.55f, dU)
+                       + Vector3.up * (3.1f * Sin(PI * dU));
+                spinTurn = Quaternion.Euler(22f * Sin(dU * PI), donutSpinAngle, 25f * Sin(dU * 10f));
+                if (dU > 0.92f && t >= nextSpray)
+                {
+                    nextSpray = t + 0.12f;
+                    fx.Splash(new Vector3(riverEntry.x, 0.05f, riverEntry.z), new Color(.35f, .92f, 1f), 85);
+                }
             }
-            else if (remain < 1.15f)
+            else if (remain < 0.88f)
             {
-                float rU = 1f - Clamp01(remain / 1.15f);
-                Vector3 bank = new Vector3(Vertical ? -3.8f : -4.5f, 1.95f, 5.5f);
-                centre = Vector3.Lerp(bank, pierWaist, rU) + Vector3.up * (3.8f * Sin(PI * rU));
-                wheelTurn = Quaternion.Euler(0f, 0f, -1440f * (1f - rU));
+                // 最后 0.88s：从河里狼狈弹回木栈桥
+                float rU = 1f - Clamp01(remain / 0.88f);
+                Vector3 lastRiver = new Vector3(Vertical ? -1.4f : -0.8f, 0.55f, 5.2f);
+                centre = Vector3.Lerp(lastRiver, pierOrigin + Vector3.up * (fullWorldH * 0.50f), rU)
+                       + Vector3.up * (2.9f * Sin(PI * rU));
+                spinTurn = Quaternion.Euler(0f, donutSpinAngle * (1f - rU), -720f * (1f - rU));
             }
             else
             {
+                // 河中高速陀螺漂移冲撞（浸泡在河面 y≈0.48m 疯狂旋转溅水！）
                 Vector3[] waypoints =
                 {
-                    seats[1].transform.position + Vector3.up * 1.85f,
-                    seats[2].transform.position + Vector3.up * 1.85f,
-                    seats[3].transform.position + Vector3.up * 1.85f,
-                    new Vector3(Vertical ? -3.8f : -4.5f, 1.92f, 6.2f)
+                    riverEntry + Vector3.up * 0.42f,
+                    seats[1].transform.position + Vector3.up * 0.58f,
+                    new Vector3(Vertical ? 2.4f : 3.6f, 0.55f, 11.5f),
+                    seats[2].transform.position + Vector3.up * 0.58f,
+                    seats[3].transform.position + Vector3.up * 0.58f,
+                    new Vector3(Vertical ? -2.2f : -2.6f, 0.55f, 7.0f)
                 };
-                float segTime = (elapsed - 0.75f) / 1.28f;
+                float segTime = (elapsed - 0.62f) / 1.15f;
                 int segIdx = FloorToInt(segTime);
-                float segF = segTime - segIdx;
+                float segF = SmoothStep(0f, 1f, segTime - segIdx);
 
-                Vector3 wpA = segIdx == 0 ? (pierWaist + Vector3.up * 1.1f) : waypoints[(segIdx - 1) % waypoints.Length];
-                Vector3 wpB = waypoints[segIdx % waypoints.Length];
-                centre = Vector3.Lerp(wpA, wpB, segF) + Vector3.up * (0.75f * Abs(Sin(segF * PI)));
+                Vector3 wpA = waypoints[segIdx % waypoints.Length];
+                Vector3 wpB = waypoints[(segIdx + 1) % waypoints.Length];
+                centre = Vector3.Lerp(wpA, wpB, segF) + Vector3.up * (0.14f * Sin(t * 11f));
 
-                float fastRoll = -elapsed * 2240f;
-                Vector3 travelDir = (wpB - wpA);
-                travelDir.y = 0f;
-                float faceYaw = travelDir.sqrMagnitude > 0.01f ? Atan2(travelDir.x, travelDir.z) * Rad2Deg - 90f : 0f;
-                wheelTurn = Quaternion.Euler(0f, faceYaw, fastRoll);
+                // 在河水里竖直略微歪斜高速陀螺狂转！
+                spinTurn = Quaternion.Euler(14f * Sin(t * 8.5f), donutSpinAngle, 16f * Cos(t * 9.2f));
 
                 if (t >= nextSpray)
                 {
-                    nextSpray = t + .085f;
-                    var water = centre; water.y = .06f;
+                    nextSpray = t + 0.08f;
+                    var water = new Vector3(centre.x, 0.05f, centre.z);
                     fx.Water(water, false, 1);
-                    fx.Splash(water, new Color(.38f, .88f, 1f), 22);
+                    fx.Splash(water, new Color(.38f, .90f, 1f), 24);
                 }
             }
 
-            rig.position = centre + wheelTurn * (Vector3.down * (fullWorldH * 0.50f));
-            rig.rotation = wheelTurn;
+            rig.position = centre + Vector3.down * (fullWorldH * 0.48f);
+            rig.rotation = spinTurn;
 
             for (int i = 0; i < rings.Length; i++)
             {
-                bool show = i == 0;
+                bool show = i < 2;
                 var ring = rings[i];
                 ring.gameObject.SetActive(show);
                 if (!show) continue;
-                ring.SetPositionAndRotation(centre, wheelTurn * Quaternion.Euler(90f, 0f, 0f));
-                ring.localScale = Vector3.one * Max(.001f, wheelScale * gifts[3].scale);
+                float yOff = i == 0 ? 0f : -0.22f;
+                Quaternion rRot = Quaternion.Euler(12f * Sin(t * 7f + i), -donutSpinAngle * (i == 0 ? 1.1f : 0.8f), 12f * Cos(t * 6f));
+                ring.SetPositionAndRotation(centre + Vector3.up * yOff, rRot);
+                ring.localScale = Vector3.one * Max(.001f, ringScale * gifts[3].scale * (i == 0 ? 1f : 0.78f));
             }
 
-            blush.transform.position = centre + new Vector3(.4f, 1.45f, -1.5f);
-            blush.intensity = fade * 4.0f * gifts[3].power;
-            RockBoats(centre, onLakePinball);
-            Dizzy(remain < 1.15f, fade);
+            blush.transform.position = centre + new Vector3(.4f, 1.35f, -1.4f);
+            blush.intensity = fade * 3.8f * gifts[3].power;
+            RockBoats(centre, inRiverSpin);
+            Dizzy(inRiverSpin || remain < 0.88f, fade);
         }
     }
 }

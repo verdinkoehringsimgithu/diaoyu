@@ -1,286 +1,1218 @@
-﻿using UnityEngine;
+﻿using System.Collections.Generic;
+using UnityEngine;
 using static UnityEngine.Mathf;
-namespace QingLan {
- public class LakeHud {
-    readonly LakeDirector lake;
-    readonly Color navy=new Color(.02f,.061f,.117f,.88f),ivory=new Color(1,.96f,.85f),gold=new Color(1,.806f,.465f);
-    readonly Color mint=new Color(.42f,1,.86f),coral=new Color(1,.535f,.57f),blue=new Color(.57f,.8f,.96f);
-    readonly GUIStyle label,field;
-    readonly Rect[] tags;
-    readonly int[] quantities={1,5,10};
-    readonly Texture2D panel;
-    float w,h,scale;
-    bool narrow,foldMenu;
-    Rect menu,crew;
-    public LakeHud(LakeDirector l){
-        lake=l;tags=new Rect[l.seats.Length];
-        label=new GUIStyle(GUI.skin.label){alignment=TextAnchor.MiddleCenter,font=l.font,richText=false,
-            padding=new RectOffset(),clipping=TextClipping.Clip,wordWrap=false};
-        field=new GUIStyle(GUI.skin.textField){font=l.font,alignment=TextAnchor.MiddleLeft,fontSize=16,padding=new RectOffset(7,7,2,2)};
-        panel=new Texture2D(1,64,TextureFormat.RGBA32,false){wrapMode=TextureWrapMode.Clamp,hideFlags=HideFlags.HideAndDontSave};
-        for(int i=0;i<64;i++)panel.SetPixel(0,i,Color.Lerp(new Color(.035f,.06f,.135f,.93f),new Color(.048f,.19f,.26f,.91f),Pow(i/63f,4)));
-        panel.Apply(false,true);
-    }
-    public void Dispose(){if(panel)Object.Destroy(panel);}
-    static void Fill(Rect r,Color c){
-        var prev=GUI.color;GUI.color=c;GUI.DrawTexture(r,Texture2D.whiteTexture);GUI.color=prev;
-    }
-    void Box(Rect r){
-        Fill(r,navy);
-        Fill(new Rect(r.x,r.y,r.width,1),new Color(.98f,.8f,.48f,.7f));
-        Fill(new Rect(r.x,r.yMax-1,r.width,1),new Color(.98f,.8f,.48f,.4f));
-    }
-    void Text(Rect r,string txt,int sz,Color c,Font face=null,TextAnchor align=TextAnchor.MiddleCenter,bool bold=false){
-        label.font=face?face:lake.font;label.fontSize=sz;label.normal.textColor=c;label.alignment=align;
-        label.fontStyle=bold?FontStyle.Bold:FontStyle.Normal;
-        GUI.Label(r,txt,label);
-    }
-    void Fit(Rect r,string txt,int sz,Color c,TextAnchor align=TextAnchor.MiddleCenter){
-        label.font=lake.font;label.fontSize=sz;label.fontStyle=FontStyle.Normal;
-        float width=label.CalcSize(new GUIContent(txt)).x;
-        if(width>r.width)sz=Max(10,FloorToInt(sz*r.width/width));
-        Text(r,txt,sz,c,null,align);
-    }
-    bool Click(Rect r,string txt,int sz=15,bool solid=false){
-        Box(r);bool hot=r.Contains(Event.current.mousePosition);
-        if(solid||hot)Fill(r,solid?gold:new Color(.2f,.55f,.75f,.3f));
-        Text(r,txt,sz,solid?navy:ivory,null,TextAnchor.MiddleCenter,solid);
-        if(!GUI.Button(r,GUIContent.none,GUIStyle.none))return false;
-        GUI.FocusControl(null);return true;
-    }
-    void Inputs(ref string who,ref string cmd,bool end){
-        var e=Event.current;
-        if(e.type!=EventType.KeyDown)return;
-        bool typing=GUI.GetNameOfFocusedControl()=="nickname"||GUI.GetNameOfFocusedControl()=="chat";
-        if(typing){
-            if(e.keyCode==KeyCode.Return||e.keyCode==KeyCode.KeypadEnter){
-                lake.Submit(who,cmd);GUI.FocusControl(null);e.Use();
-            }else if(e.keyCode==KeyCode.Escape){GUI.FocusControl(null);e.Use();}
-            return;
+
+namespace QingLan
+{
+    public class LakeHud
+    {
+        readonly LakeDirector lake;
+        readonly Color ivory = new Color(1f, .97f, .89f);
+        readonly Color gold = new Color(1f, .82f, .34f);
+        readonly Color mint = new Color(.38f, .98f, .84f);
+        readonly Color coral = new Color(1f, .48f, .52f);
+        readonly Color lime = new Color(.36f, .98f, .44f);
+        readonly Color shadowCol = new Color(.015f, .035f, .085f, .90f);
+
+        readonly GUIStyle label, field;
+        readonly Rect[] tags;
+        readonly Texture2D fieldBg, spotlightTex;
+        const float PanelGlassAlpha = 0.54f;
+        const float BtnGlassAlpha = 0.66f;
+        const float TagGlassAlpha = 0.76f;
+
+        // Core HUD & Panel UI Sprites (Resources/QingLanUI/*)
+        readonly Texture2D texTimerPill, texMainFrame, texMainBezel, texMainFillBlue;
+        readonly Texture2D texSubTrack, texSubFillGreen, texSubFillGold;
+        readonly Texture2D texPanelCard, texBtnGold, texBtnCoral, texBtnTeal;
+        readonly Texture2D texTagBoss, texTagTop1, texTagViewer;
+        readonly Texture2D texMedal1, texMedal2, texMedal3;
+
+        // Gift Toast, Leaderboard Podium Crests, Settlement MVP Trophy & Player Avatars
+        readonly Texture2D texGiftToast, texVictoryBanner, texMvpTrophy;
+        readonly Texture2D texCrest1, texCrest2, texCrest3;
+        readonly Texture2D[] texAvatars = new Texture2D[9];
+
+        // Temporary buffer for anti-overlap rising fish popups
+        readonly List<PopupDrawItem> popupBuffer = new List<PopupDrawItem>(28);
+
+        struct PopupDrawItem
+        {
+            public LakeActor actor;
+            public float sx, sy, u, alpha;
+            public int fontSize;
+            public string text;
+            public Color color;
         }
-        if(e.keyCode==KeyCode.H){lake.hidePanel=!lake.hidePanel;e.Use();return;}
-        if(end)return;
-        if(e.keyCode==KeyCode.Space){lake.Steady();e.Use();return;}
-        int i=(int)e.keyCode-(int)KeyCode.Alpha0;
-        if(i<0||i>8)i=(int)e.keyCode-(int)KeyCode.Keypad0;
-        if(i==0)lake.Tour();
-        else if(i>=1&&i<=8)lake.PlayGift(LakeDirector.GiftAt(i-1),who,lake.GroupSize);
-        else if(e.keyCode==KeyCode.L)lake.PlayGift(0,who,1);
-        else return;
-        e.Use();
-    }
-    void Icon(Rect r,int cell,float pulse){
-        // Only transform the icon. Keep the entire row clickable and the copy still.
-        var saved=GUI.matrix;
-        float phase=lake.Clock*2.6f+cell*.88f;
-        float angle=cell<0?0:Sin(phase)*6f+360f*SmoothStep(0,1,pulse);
-        float size=1+.035f*Sin(phase)+.16f*Sin(PI*pulse);
-        var p=r.center;
-        GUI.matrix=saved*Matrix4x4.TRS(new Vector3(p.x,p.y,0),Quaternion.Euler(0,0,angle),new Vector3(size,size,1))*
-            Matrix4x4.Translate(new Vector3(-p.x,-p.y,0));
-        if(cell<0){
-            if(lake.likeIcon)GUI.DrawTexture(r,lake.likeIcon,ScaleMode.ScaleToFit,true);
-        }else{
-            float u=(cell%4)*.25f,v=(1-cell/4)*.5f;
-            GUI.DrawTextureWithTexCoords(r,lake.icons,new Rect(u+.002f,v+.004f,.246f,.492f),true);
-        }
-        GUI.matrix=saved;
-    }
-    void Frame(Rect r){
-        Fill(new Rect(r.x+2,r.y+3,r.width,r.height),new Color(.005f,.02f,.047f,.53f));
-        GUI.DrawTexture(r,panel);
-        var brass=new Color(.94f,.75f,.46f,.68f);
-        for(int i=0;i<2;i++){
-            float x=i==0?r.x:r.xMax-1,y=i==0?r.y:r.yMax-1;
-            Fill(new Rect(x,r.y,1,r.height),brass);
-            Fill(new Rect(r.x,y,r.width,1),brass);
-            for(int j=0;j<2;j++){
-                float edge=j==0?r.y+3:r.yMax-5;
-                Fill(new Rect(i==0?x+3:x-19,edge,17,2),gold);
-                Fill(new Rect(i==0?x+3:x-4,j==0?edge:edge-12,2,14),gold);
-            }
-        }
-    }
-    void Gifts(string who){
-        Frame(menu);
-        float x=menu.x+7,y=menu.y+5,b=menu.width-14;
-        if(foldMenu){
-            Text(new Rect(x+6,menu.y+6,b-58,28),"发「加入」上船",16,ivory,null,TextAnchor.MiddleCenter,true);
-            if(Click(new Rect(x+b-49,menu.y+8,46,24),"展开",13)||GUI.Button(menu,GUIContent.none,GUIStyle.none)){
-                GUI.FocusControl(null);foldMenu=false;
-            }
-            return;
-        }
-        Text(new Rect(x+6,y,b-58,27),"发「加入」上船",16,ivory,null,TextAnchor.MiddleCenter,true);
-        if(Click(new Rect(x+b-49,y+2,46,24),"收起",13))foldMenu=true;
-        y+=30;
-        Text(new Rect(x,y,45,26),"组刷",14,gold);
-        float step=(b-48)/3;
-        for(int j=0;j<3;j++){
-            int n=quantities[j];
-            if(Click(new Rect(x+48+step*j,y,step-3,26),"×"+n,15,lake.GroupSize==n))lake.SelectGroup(n);
-        }
-        y+=31;
-        float row=(menu.yMax-y-7)/8,icon=Min(39,row-3);
-        float age=lake.Clock-lake.GiftTime;
-        for(int i=0;i<8;i++){
-            int id=LakeDirector.GiftAt(i);
-            var r=new Rect(x,y+i*row,b,row);
-            bool active=lake.LastGift==id&&age<LakeDirector.Window;
-            bool aid=id==2||id==4||id==6||id==LakeDirector.Mirror;
-            var tint=aid?mint:coral;
-            if(active||r.Contains(Event.current.mousePosition))
-                Fill(r,new Color(tint.r,tint.g,tint.b,active?.18f:.09f));
-            Fill(new Rect(x+3,r.y,b-6,1),new Color(.68f,.85f,1,.15f));
-            Text(new Rect(x,r.y,15,row),(i+1).ToString(),11,gold);
-            Icon(new Rect(x+15,r.center.y-icon*.5f,icon,icon),i,active?Clamp01(age/.56f):0);
-            float tx=x+icon+18;
-            Fit(new Rect(tx,r.y,65,row),lake.Gift(id).title,15,ivory,TextAnchor.MiddleLeft);
-            Fit(new Rect(tx+64,r.y,r.xMax-tx-68,row),lake.Effect(id,lake.GroupSize),15,tint,TextAnchor.MiddleRight);
-            if(active)Fill(new Rect(x,r.yMax-2,b*(1-age/LakeDirector.Window),2),gold);
-            if(GUI.Button(r,GUIContent.none,GUIStyle.none)){
-                GUI.FocusControl(null);lake.PlayGift(id,who,lake.GroupSize);
-            }
-        }
-    }
-    void Names(bool controls){
-        int n=0;
-        for(int i=0;i<lake.seats.Length;i++){
-            var a=lake.seats[i];
-            if(!a.gameObject.activeSelf||(i>0&&lake.InFlight))continue;
-            var p=lake.main.WorldToScreenPoint(a.LabelPosition);
-            if(p.z<=0)continue;
-            bool host=i==0,focus=!host&&a.nickname==lake.Fleet.FocusId&&lake.Clock<lake.Fleet.FocusUntil;
-            var c=host?gold:focus?mint:Color.white;
-            string name=(host?"主播  ":"")+a.nickname+"  "+a.caught;
-            label.font=lake.font;label.fontSize=14;label.fontStyle=FontStyle.Normal;
-            float full=label.CalcSize(new GUIContent(name)).x;
-            float width=Clamp(full+18,64,narrow?151:208);
-            bool compact=!host&&!focus&&lake.Fleet.Count>7;
-            if(compact)width=Clamp(full*.8f+10,46,94);
-            bool twoLines=!compact&&full>(width-6)*1.36f;
-            float height=compact?18:twoLines?37:24;
-            float x=p.x/scale,y=h-p.y/scale;
-            float minY=narrow?164:119;
-            Rect tag=new Rect(Clamp(x-width/2,3,w-width-3),Clamp(y-height-5,minY,h-height-9),width,height);
-            // Stack close labels upwards, keeping them out of the gift board and fleet controls.
-            for(int pass=0;pass<=n+2;pass++){
-                float prior=tag.y;
-                if(controls&&tag.Overlaps(menu))tag.y=menu.y-height-4;
-                if(controls&&tag.Overlaps(crew))tag.y=crew.y-height-4;
-                for(int j=0;j<n;j++)if(tag.Overlaps(tags[j]))tag.y=tags[j].y-height-3;
-                if(tag.y==prior)break;
-            }
-            if(tag.y<minY)tag.y=minY;
-            tags[n++]=tag;
-            if(y-tag.yMax>12)Fill(new Rect(Clamp(x,tag.x+4,tag.xMax-4),tag.yMax,1,y-tag.yMax-2),new Color(c.r,c.g,c.b,.5f));
-            Fill(tag,focus?new Color(.03f,.27f,.28f,.96f):navy);
-            if(twoLines){
-                int split=name.Length/2;
-                if(char.IsLowSurrogate(name[split]))split++;
-                Fit(new Rect(tag.x+2,tag.y,tag.width-4,17),name.Substring(0,split),13,c);
-                Fit(new Rect(tag.x+2,tag.y+17,tag.width-4,17),name.Substring(split),13,c);
-            }else Fit(new Rect(tag.x+3,tag.y,tag.width-6,height-2),name,compact?11:14,c);
-            Fill(new Rect(tag.x,tag.yMax-2,tag.width*a.progress,2),host||a.progress>=.7f?gold:mint);
-        }
-    }
-    void Standings(Rect r){
-        for(int j=0;j<3;j++){
-            var v=lake.Fleet.Leader(j);
-            if(v==null)break;
-            float y=r.y+j*r.height/3;
-            Text(new Rect(r.x,y,24,r.height/3),(j+1).ToString(),14,j==0?gold:blue);
-            Fit(new Rect(r.x+30,y,r.width-95,r.height/3),v.id,15,ivory,TextAnchor.MiddleLeft);
-            Text(new Rect(r.xMax-64,y,58,r.height/3),v.caught+" 条",14,mint,null,TextAnchor.MiddleRight);
-        }
-    }
-    void Crew(string who){
-        var fleet=lake.Fleet;
-        float x=crew.x+7,y=crew.y+5,b=crew.width-14;
-        Frame(crew);
-        Text(new Rect(x,y,b,24),"渔获榜   /   "+fleet.Count+" 位钓友",15,gold,null,TextAnchor.MiddleCenter,true);
-        Standings(new Rect(x,y+25,b,68));
-        y+=98;
-        if(Click(new Rect(x,y,27,29),"<"))fleet.Show(fleet.Page-1,lake.Clock);
-        Fit(new Rect(x+28,y,b-122,29),"同屏 "+Mathf.Min(fleet.Count,lake.seats.Length-1)+"/"+fleet.Count,14,ivory);
-        if(Click(new Rect(x+b-92,y,27,29),">"))fleet.Show(fleet.Page+1,lake.Clock);
-        if(Click(new Rect(x+b-60,y,60,29),fleet.Auto?"轮播中":"轮播关",13,fleet.Auto))fleet.Toggle(lake.Clock);
-        y+=34;
-        if(Click(new Rect(x,y,b*.5f-2,31),"模拟 +50",14)){
-            fleet.Populate(lake.Clock);lake.Hint("已加入 50 位钓友，共 "+fleet.Pages+" 支船队");
-        }
-        var viewer=fleet.Find(who.Trim());
-        var reel=new Rect(x+b*.5f+2,y,b*.5f-2,31);
-        bool ready=viewer!=null&&viewer.progress>=.7f;
-        string action=viewer==null?"提竿 +2":ready?"提竿 +2":"提竿 "+FloorToInt(100*viewer.progress)+"%";
-        if(Click(reel,action,14,ready))lake.Submit(who,"提竿");
-        if(viewer!=null)Fill(new Rect(reel.x,reel.yMax-3,reel.width*viewer.progress,3),ready?gold:mint);
-        y+=36;
-        var like=new Rect(x,y,b,34);
-        if(Click(like,""))lake.PlayGift(0,who,1);
-        Icon(new Rect(x+8,y+1,32,32),-1,lake.LastGift==0?Clamp01((lake.Clock-lake.GiftTime)/.38f):0);
-        Text(new Rect(x+42,y,b-45,34),"点赞  "+lake.Effect(0,1)+"   L",14,ivory);
-    }
-    void Chat(ref string who,ref string cmd){
-        float width=Min(w-20,620),x=(w-width)*.5f,y=h-52;
-        float idWidth=width*.30f;
-        Box(new Rect(x,y,width,45));
-        Text(new Rect(x+3,y,36,45),"ID",16,gold);
-        GUI.SetNextControlName("nickname");who=GUI.TextField(new Rect(x+38,y+5,idWidth,34),who,32,field);
-        GUI.SetNextControlName("chat");cmd=GUI.TextField(new Rect(x+45+idWidth,y+5,width-idWidth-194,34),cmd,36,field);
-        if(Click(new Rect(x+width-142,y+5,60,34),"发送",15,true))lake.Submit(who,cmd);
-        if(Click(new Rect(x+width-77,y+5,71,34),"加入/找我",13))lake.JoinViewer(who);
-    }
-    public void Draw(ref string who,ref string cmd,bool end){
-        narrow=Screen.width<Screen.height;
-        scale=Max(.1f,narrow?Min(Screen.width/488f,Screen.height/800f):Min(Screen.width/1260f,Screen.height/698f));
-        w=Screen.width/scale;h=Screen.height/scale;
-        var old=GUI.matrix;
-        GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1));
-        try{
-            if(!lake.Closing||end)Inputs(ref who,ref cmd,end);
-            bool controls=!lake.hidePanel&&!lake.Closing;
-            float cx=w*.5f,menuWidth=narrow?224:258;
-            float boardHeight=narrow?364:462;
-            menu=foldMenu
-                ?new Rect(w-menuWidth-10,(narrow?h-60:h-77)-40,menuWidth,40)
-                :new Rect(w-menuWidth-10,narrow?h-60-boardHeight:(h-boardHeight)/2,menuWidth,boardHeight);
-            crew=new Rect(10,narrow?h-270:h-287,narrow?Min(244,w-menuWidth-28):249,210);
-            if(controls){
-                const string gameTitle="一竿爆护";
-                Text(new Rect(10,6,narrow?189:270,48),gameTitle,narrow?31:42,new Color(.02f,.12f,.22f,.85f),lake.brush);
-                Text(new Rect(9,4,narrow?189:270,48),gameTitle,narrow?31:42,ivory,lake.brush);
-                if(Click(new Rect(w-222,12,124,34),lake.Touring?"停止连播":"礼物连播  0"))lake.Tour();
-            }
-            if(!end&&Click(new Rect(w-91,12,81,34),lake.hidePanel?"显示 H":"隐藏 H"))lake.hidePanel=!lake.hidePanel;
-            float top=narrow&&!end?56:10;
-            int left=CeilToInt(Max(0,lake.duration-lake.Clock));
-            Rect score=new Rect(cx-165,top,330,48);Box(score);
-            Text(score,"主播渔获  "+lake.seats[0].caught+" / "+lake.goal+"     "+(left/60).ToString("00")+" : "+(left%60).ToString("00"),20,ivory);
-            Fill(new Rect(score.x,score.yMax-4,score.width*Clamp01(lake.seats[0].progress),3),gold);
-            if(!end){
-                Names(controls);
-                var tide=new Rect(cx-165,top+49,330,25);
-                Box(tide);Fit(tide,lake.Tide,14,mint);
-            }
-            if(controls){
-                Gifts(who);Crew(who);Chat(ref who,ref cmd);
-                if(lake.Shields>0){
-                    var shield=new Rect(menu.xMax-122,menu.y-30,122,26);
-                    Box(shield);Text(shield,"魔法镜  ×"+lake.Shields,14,mint);
+
+        float w, h, scale;
+        // 默认左下角榜单与右下角礼物面板双双收起！
+        bool narrow, foldMenu = true, foldCrew = true;
+        bool showLeaderboard;
+        int lbTypeTab;   // 0 = 渔获榜, 1 = 积分榜
+        int lbPeriodTab; // 0 = 周榜,   1 = 月榜
+        Rect menu, crew;
+
+        public LakeHud(LakeDirector l)
+        {
+            lake = l;
+            tags = new Rect[l.seats.Length];
+            label = new GUIStyle(GUI.skin.label)
+            {
+                alignment = TextAnchor.MiddleCenter,
+                font = l.font,
+                richText = false,
+                padding = new RectOffset(),
+                clipping = TextClipping.Clip,
+                wordWrap = false
+            };
+
+            fieldBg = new Texture2D(1, 16, TextureFormat.RGBA32, false)
+            {
+                wrapMode = TextureWrapMode.Clamp,
+                hideFlags = HideFlags.HideAndDontSave
+            };
+            for (int i = 0; i < 16; i++)
+                fieldBg.SetPixel(0, i, Color.Lerp(new Color(.02f, .05f, .10f, .52f), new Color(.04f, .10f, .18f, .52f), i / 15f));
+            fieldBg.Apply(false, true);
+
+            // Soft radial golden spotlight texture for Leaderboard & MVP Settlement headers
+            spotlightTex = new Texture2D(64, 64, TextureFormat.RGBA32, false)
+            {
+                wrapMode = TextureWrapMode.Clamp,
+                hideFlags = HideFlags.HideAndDontSave
+            };
+            for (int py = 0; py < 64; py++)
+            {
+                for (int px = 0; px < 64; px++)
+                {
+                    float dx = (px - 31.5f) / 31.5f;
+                    float dy = (py - 48f) / 48f;
+                    float dist = Sqrt(dx * dx + dy * dy);
+                    float a = Pow(Clamp01(1f - dist), 2.2f) * 0.42f;
+                    spotlightTex.SetPixel(px, py, new Color(1f, .80f, .32f, a));
                 }
             }
-            if(!end&&lake.Status!=""){
-                Rect toast=new Rect(cx-183,top+76,366,29);Box(toast);Fit(toast,lake.Status,16,ivory);
+            spotlightTex.Apply(false, true);
+
+            field = new GUIStyle(GUI.skin.textField)
+            {
+                font = l.font,
+                alignment = TextAnchor.MiddleLeft,
+                fontSize = 15,
+                padding = new RectOffset(9, 9, 2, 2)
+            };
+            field.normal.background = field.focused.background = field.hover.background = field.active.background = fieldBg;
+            field.normal.textColor = ivory;
+            field.focused.textColor = Color.white;
+            field.hover.textColor = ivory;
+
+            texTimerPill = LoadUI("timer_pill");
+            texMainFrame = LoadUI("bar_main_frame");
+            texMainBezel = LoadUI("bar_main_bezel");
+            texMainFillBlue = LoadUI("bar_main_fill_blue");
+            texSubTrack = LoadUI("bar_sub_track");
+            texSubFillGreen = LoadUI("bar_sub_fill_green");
+            texSubFillGold = LoadUI("bar_sub_fill_gold");
+
+            texPanelCard = LoadUI("panel_card");
+            texBtnGold = LoadUI("btn_gold");
+            texBtnCoral = LoadUI("btn_coral");
+            texBtnTeal = LoadUI("btn_teal");
+
+            texTagBoss = LoadUI("tag_host_boss");
+            texTagTop1 = LoadUI("tag_top1");
+            texTagViewer = LoadUI("tag_viewer");
+
+            texMedal1 = LoadUI("medal_1");
+            texMedal2 = LoadUI("medal_2");
+            texMedal3 = LoadUI("medal_3");
+
+            texGiftToast = LoadUI("gift_toast_frame");
+            texVictoryBanner = LoadUI("victory_banner");
+            texMvpTrophy = LoadUI("mvp_trophy");
+            texCrest1 = LoadUI("crest_top1");
+            texCrest2 = LoadUI("crest_top2");
+            texCrest3 = LoadUI("crest_top3");
+
+            for (int i = 0; i < 9; i++)
+                texAvatars[i] = LoadUI("avatar_" + i);
+        }
+
+        static Texture2D LoadUI(string key) => Resources.Load<Texture2D>("QingLanUI/" + key);
+
+        Texture2D AvatarTex(int idx) => texAvatars[((idx % 9) + 9) % 9];
+
+        public void Dispose()
+        {
+            if (fieldBg) Object.Destroy(fieldBg);
+            if (spotlightTex) Object.Destroy(spotlightTex);
+        }
+
+        static void Fill(Rect r, Color c)
+        {
+            var prev = GUI.color;
+            GUI.color = c;
+            GUI.DrawTexture(r, Texture2D.whiteTexture);
+            GUI.color = prev;
+        }
+
+        static void DrawTex(Rect r, Texture2D tex, Color tint, ScaleMode mode = ScaleMode.StretchToFill)
+        {
+            if (!tex) return;
+            var prev = GUI.color;
+            GUI.color = tint;
+            GUI.DrawTexture(r, tex, mode, true);
+            GUI.color = prev;
+        }
+
+        static void Draw3SliceH(Rect r, Texture2D tex, int capLeftPx, int capRightPx, Color tint)
+        {
+            if (!tex)
+            {
+                Fill(r, tint);
+                return;
             }
-            if(end){
-                var panelRect=new Rect(cx-173,h*.5f-138,346,276);Frame(panelRect);
-                Text(new Rect(panelRect.x,panelRect.y+13,346,50),lake.Status,28,ivory);
-                Text(new Rect(panelRect.x,panelRect.y+64,346,28),"钓友渔获榜   /   "+lake.Fleet.Count+" 人",16,gold);
-                Standings(new Rect(panelRect.x+36,panelRect.y+97,274,100));
-                if(Click(new Rect(cx-81,panelRect.y+214,162,43),"再来一局",18,true))lake.RestartRound();
+            var prev = GUI.color;
+            GUI.color = tint;
+
+            float tw = tex.width, th = tex.height;
+            float u1 = Clamp01(capLeftPx / tw);
+            float u2 = Clamp01(1f - capRightPx / tw);
+
+            float ptL = r.height * (capLeftPx / th);
+            float ptR = r.height * (capRightPx / th);
+            float sum = ptL + ptR;
+            if (sum > r.width && sum > 0.01f)
+            {
+                float k = r.width / sum;
+                ptL *= k;
+                ptR *= k;
             }
-        } finally { GUI.matrix=old; }
+            float midW = Max(0f, r.width - ptL - ptR);
+
+            if (ptL > 0.1f)
+                GUI.DrawTextureWithTexCoords(new Rect(r.x, r.y, ptL, r.height), tex, new Rect(0f, 0f, u1, 1f), true);
+            if (midW > 0.1f)
+                GUI.DrawTextureWithTexCoords(new Rect(r.x + ptL, r.y, midW, r.height), tex, new Rect(u1, 0f, Max(0.001f, u2 - u1), 1f), true);
+            if (ptR > 0.1f)
+                GUI.DrawTextureWithTexCoords(new Rect(r.xMax - ptR, r.y, ptR, r.height), tex, new Rect(u2, 0f, 1f - u2, 1f), true);
+
+            GUI.color = prev;
+        }
+
+        static void Draw3SliceH(Rect r, Texture2D tex, int capLeftPx, int capRightPx)
+            => Draw3SliceH(r, tex, capLeftPx, capRightPx, Color.white);
+
+        static void Draw9Slice(Rect r, Texture2D tex, int pxBorder, float ptBorder, Color tint)
+        {
+            if (!tex)
+            {
+                Fill(r, tint);
+                return;
+            }
+            var prev = GUI.color;
+            GUI.color = tint;
+
+            float tw = tex.width, th = tex.height;
+            float u1 = Clamp01(pxBorder / tw), u2 = 1f - u1;
+            float v1 = Clamp01(pxBorder / th), v2 = 1f - v1;
+
+            float bw = Min(ptBorder, r.width * 0.48f);
+            float bh = Min(ptBorder, r.height * 0.48f);
+            float mw = Max(0f, r.width - bw * 2f);
+            float mh = Max(0f, r.height - bh * 2f);
+
+            float x0 = r.x, x1 = r.x + bw, x2 = r.xMax - bw;
+            float y0 = r.y, y1 = r.y + bh, y2 = r.yMax - bh;
+
+            GUI.DrawTextureWithTexCoords(new Rect(x0, y0, bw, bh), tex, new Rect(0f, v2, u1, 1f - v2), true);
+            if (mw > 0.1f) GUI.DrawTextureWithTexCoords(new Rect(x1, y0, mw, bh), tex, new Rect(u1, v2, u2 - u1, 1f - v2), true);
+            GUI.DrawTextureWithTexCoords(new Rect(x2, y0, bw, bh), tex, new Rect(u2, v2, 1f - u2, 1f - v2), true);
+
+            if (mh > 0.1f)
+            {
+                GUI.DrawTextureWithTexCoords(new Rect(x0, y1, bw, mh), tex, new Rect(0f, v1, u1, v2 - v1), true);
+                if (mw > 0.1f) GUI.DrawTextureWithTexCoords(new Rect(x1, y1, mw, mh), tex, new Rect(u1, v1, u2 - u1, v2 - v1), true);
+                GUI.DrawTextureWithTexCoords(new Rect(x2, y1, bw, mh), tex, new Rect(u2, v1, 1f - u2, v2 - v1), true);
+            }
+
+            GUI.DrawTextureWithTexCoords(new Rect(x0, y2, bw, bh), tex, new Rect(0f, 0f, u1, v1), true);
+            if (mw > 0.1f) GUI.DrawTextureWithTexCoords(new Rect(x1, y2, mw, bh), tex, new Rect(u1, 0f, u2 - u1, v1), true);
+            GUI.DrawTextureWithTexCoords(new Rect(x2, y2, bw, bh), tex, new Rect(u2, 0f, 1f - u2, v1), true);
+
+            GUI.color = prev;
+        }
+
+        void CardFrame(Rect r, float cornerPt = 14f, float alpha = PanelGlassAlpha)
+        {
+            Draw9Slice(r, texPanelCard, 55, cornerPt, new Color(1f, 1f, 1f, alpha));
+        }
+
+        void OutText(Rect r, string txt, int sz, Color c, Font face = null, TextAnchor align = TextAnchor.MiddleCenter, bool bold = true, float outline = 1f)
+        {
+            label.font = face ? face : lake.font;
+            label.fontSize = sz;
+            label.alignment = align;
+            label.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
+
+            var sc = shadowCol;
+            sc.a *= c.a;
+            label.normal.textColor = sc;
+            GUI.Label(new Rect(r.x - outline, r.y, r.width, r.height), txt, label);
+            GUI.Label(new Rect(r.x + outline, r.y, r.width, r.height), txt, label);
+            GUI.Label(new Rect(r.x, r.y - outline, r.width, r.height), txt, label);
+            GUI.Label(new Rect(r.x, r.y + outline * 1.35f, r.width, r.height), txt, label);
+
+            label.normal.textColor = c;
+            GUI.Label(r, txt, label);
+        }
+
+        void OutFit(Rect r, string txt, int sz, Color c, TextAnchor align = TextAnchor.MiddleCenter, bool bold = true, float outline = 1f)
+        {
+            label.font = lake.font;
+            label.fontSize = sz;
+            label.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
+            float width = label.CalcSize(new GUIContent(txt)).x;
+            if (width > r.width && width > 1f)
+                sz = Max(10, FloorToInt(sz * r.width / width));
+            OutText(r, txt, sz, c, null, align, bold, outline);
+        }
+
+        float MeasureWidth(string txt, int sz, bool bold = true)
+        {
+            label.font = lake.font;
+            label.fontSize = sz;
+            label.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
+            return label.CalcSize(new GUIContent(txt)).x;
+        }
+
+        bool PillClick(Rect r, string txt, int sz, Texture2D btnTex, Color textCol, int capPx = 48, float alpha = 1f)
+        {
+            bool hot = r.Contains(Event.current.mousePosition);
+            float b = hot ? 1.08f : 1f;
+            Color tint = new Color(b, b, b, hot ? Min(1f, alpha + 0.16f) : alpha);
+            Draw3SliceH(r, btnTex ? btnTex : texBtnTeal, capPx, capPx, tint);
+            if (!string.IsNullOrEmpty(txt))
+                OutFit(new Rect(r.x + 3f, r.y, r.width - 6f, r.height), txt, sz, textCol);
+            if (!GUI.Button(r, GUIContent.none, GUIStyle.none)) return false;
+            GUI.FocusControl(null);
+            return true;
+        }
+
+        void Inputs(ref string who, ref string cmd, bool end)
+        {
+            var e = Event.current;
+            if (e.type != EventType.KeyDown) return;
+            bool typing = GUI.GetNameOfFocusedControl() == "nickname" || GUI.GetNameOfFocusedControl() == "chat";
+            if (typing)
+            {
+                if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter)
+                {
+                    lake.Submit(who, cmd);
+                    GUI.FocusControl(null);
+                    e.Use();
+                }
+                else if (e.keyCode == KeyCode.Escape)
+                {
+                    GUI.FocusControl(null);
+                    e.Use();
+                }
+                return;
+            }
+            if (e.keyCode == KeyCode.Escape && showLeaderboard) { showLeaderboard = false; e.Use(); return; }
+            if (e.keyCode == KeyCode.H) { lake.hidePanel = !lake.hidePanel; e.Use(); return; }
+            if (end || showLeaderboard) return;
+            if (e.keyCode == KeyCode.Space) { lake.Steady(); e.Use(); return; }
+            int i = (int)e.keyCode - (int)KeyCode.Alpha0;
+            if (i < 0 || i > LakeDirector.ActiveGiftCount) i = (int)e.keyCode - (int)KeyCode.Keypad0;
+            if (i == 0) lake.Tour();
+            else if (i >= 1 && i <= LakeDirector.ActiveGiftCount) lake.PlayGift(LakeDirector.GiftAt(i - 1), who);
+            else if (e.keyCode == KeyCode.L) lake.PlayGift(0, who);
+            else return;
+            e.Use();
+        }
+
+        void Icon(Rect r, int cell, float pulse, float alpha = 1f)
+        {
+            var saved = GUI.matrix;
+            var prevCol = GUI.color;
+            GUI.color = new Color(1f, 1f, 1f, alpha);
+            float phase = lake.Clock * 2.6f + cell * .88f;
+            float angle = cell < 0 ? 0f : Sin(phase) * 6f + 360f * SmoothStep(0f, 1f, pulse);
+            float size = 1f + .035f * Sin(phase) + .16f * Sin(PI * pulse);
+            var p = r.center;
+            GUI.matrix = saved
+                * Matrix4x4.TRS(new Vector3(p.x, p.y, 0f), Quaternion.Euler(0f, 0f, angle), new Vector3(size, size, 1f))
+                * Matrix4x4.Translate(new Vector3(-p.x, -p.y, 0f));
+            if (cell < 0)
+            {
+                if (lake.likeIcon) GUI.DrawTexture(r, lake.likeIcon, ScaleMode.ScaleToFit, true);
+            }
+            else
+            {
+                float u = (cell % 4) * .25f, v = (1 - cell / 4) * .5f;
+                GUI.DrawTextureWithTexCoords(r, lake.icons, new Rect(u + .002f, v + .004f, .246f, .492f), true);
+            }
+            GUI.color = prevCol;
+            GUI.matrix = saved;
+        }
+
+        // ------------------------------------------------------------------
+        // Top HUD + Item 4: Upper-Sky Player Attraction Copy
+        // ------------------------------------------------------------------
+        void DrawTopBars(float cx, bool controls, bool end, string who)
+        {
+            if (controls)
+            {
+                const string gameTitle = "一竿爆护";
+                OutText(new Rect(10f, 4f, narrow ? 132f : 210f, 40f), gameTitle, narrow ? 27 : 38, ivory, lake.brush, TextAnchor.MiddleLeft, false, 1.5f);
+
+                if (PillClick(new Rect(w - 150f, 9f, 46f, 28f), "榜单", 12, texBtnGold, Color.white))
+                    showLeaderboard = true;
+                if (PillClick(new Rect(w - 101f, 9f, 46f, 28f), lake.Touring ? "停播" : "演示", 12, lake.Touring ? texBtnCoral : texBtnTeal, ivory))
+                    lake.Tour();
+            }
+            if (!end)
+            {
+                var hideBtn = new Rect(w - 52f, 9f, 44f, 28f);
+                if (PillClick(hideBtn, lake.hidePanel ? "界面" : "清屏", 12, lake.hidePanel ? texBtnGold : texBtnTeal, Color.white))
+                    lake.hidePanel = !lake.hidePanel;
+            }
+
+            int left = CeilToInt(Max(0f, lake.duration - lake.Clock));
+            bool urgent = !end && left <= 45;
+            float timerPulse = urgent ? (1f + 0.045f * Sin(lake.Clock * 9f)) : 1f;
+            float tw = 108f * timerPulse, th = 32f * timerPulse;
+            var timerRect = new Rect(cx - tw * .5f, 7f - (th - 32f) * .5f, tw, th);
+            Draw3SliceH(timerRect, texTimerPill, 52, 52, urgent ? new Color(1f, .78f, .78f, 1f) : Color.white);
+            string timeStr = (left / 60).ToString("00") + " : " + (left % 60).ToString("00");
+            OutText(timerRect, timeStr, urgent ? 19 : 18, urgent ? coral : Color.white);
+
+            // Upper Main Rounded Progress Bar (Sky-Blue Diagonal Stripes /////)
+            float mainW = narrow ? Min(w - 36f, 412f) : 456f;
+            float mainH = 38f;
+            var mainBar = new Rect(cx - mainW * .5f, 43f, mainW, mainH);
+
+            int caught = lake.seats[0].caught;
+            int goal = Max(1, lake.goal);
+            float mainPct = Clamp01(caught / (float)goal);
+
+            Draw3SliceH(mainBar, texMainFrame, 68, 68);
+            float padX = mainH * 0.145f, padY = mainH * 0.155f;
+            var inner = new Rect(mainBar.x + padX, mainBar.y + padY, mainBar.width - padX * 2f, mainBar.height - padY * 2f);
+            float fillW = inner.width * mainPct;
+            if (fillW > 1.5f)
+            {
+                GUI.BeginGroup(new Rect(inner.x, inner.y, fillW, inner.height));
+                Draw3SliceH(new Rect(0f, 0f, inner.width, inner.height), texMainFillBlue, 55, 55);
+                if (mainPct < 0.985f)
+                    Fill(new Rect(Max(0f, fillW - 2.5f), 1f, 2.5f, inner.height - 2f), new Color(.85f, .98f, 1f, .85f));
+                GUI.EndGroup();
+            }
+            Draw3SliceH(mainBar, texMainBezel, 68, 68);
+            OutText(mainBar, caught + " / " + goal, 19, Color.white);
+
+            // Lower Slimmer Secondary Rounded Progress Bar (Emerald-Green / Climax-Gold)
+            float subW = mainW * 0.81f;
+            float subH = 15f;
+            var subBar = new Rect(cx - subW * .5f, mainBar.yMax + 3f, subW, subH);
+            Draw3SliceH(subBar, texSubTrack, 32, 32);
+
+            float rodPct = Clamp01(lake.seats[0].progress);
+            float subFillW = (subBar.width - 3f) * rodPct;
+            if (subFillW > 1.5f)
+            {
+                bool climax = rodPct >= 0.75f;
+                bool cursed = lake.CurseStacks > 0;
+                Texture2D subTex = climax && !cursed ? texSubFillGold : texSubFillGreen;
+                Color subTint = cursed ? new Color(.92f, .42f, .96f, 1f) : Color.white;
+
+                GUI.BeginGroup(new Rect(subBar.x + 1.5f, subBar.y + 1.5f, subFillW, subBar.height - 3f));
+                Draw3SliceH(new Rect(0f, 0f, subBar.width - 3f, subBar.height - 3f), subTex, 30, 30, subTint);
+                GUI.EndGroup();
+            }
+
+            // Item 4: Upper-Sky Faction Conflict & Player Attraction Copy ("让主播爆护？ VS 让主播空军？ / 目标：1000条鱼 / 落座抢鱼！")
+            if (!end && controls && !lake.InFlight)
+            {
+                float ay = subBar.yMax + 5f;
+                float vsSpan = 38f;
+                float sideW = 154f;
+
+                OutText(new Rect(cx - vsSpan * .5f - sideW, ay, sideW, 24f), "让主播爆护？", 17, mint, null, TextAnchor.MiddleRight, true, 1.5f);
+                int vsSz = RoundToInt(21f + 1.5f * Sin(lake.Clock * 5.2f));
+                OutText(new Rect(cx - vsSpan * .5f, ay - 1f, vsSpan, 25f), "VS", vsSz, gold, null, TextAnchor.MiddleCenter, true, 1.8f);
+                OutText(new Rect(cx + vsSpan * .5f, ay, sideW, 24f), "让主播空军？", 17, coral, null, TextAnchor.MiddleLeft, true, 1.5f);
+
+                OutText(new Rect(cx - 140f, ay + 23f, 280f, 20f), "目标：" + lake.goal + "条鱼", 15, ivory, null, TextAnchor.MiddleCenter, true, 1.4f);
+
+                Color ctaCol = Color.Lerp(gold, Color.white, 0.25f + 0.25f * Sin(lake.Clock * 6f));
+                var ctaRect = new Rect(cx - 110f, ay + 43f, 220f, 22f);
+                OutText(ctaRect, "落座抢鱼！", 16, ctaCol, null, TextAnchor.MiddleCenter, true, 1.5f);
+                if (GUI.Button(ctaRect, GUIContent.none, GUIStyle.none))
+                {
+                    GUI.FocusControl(null);
+                    lake.JoinViewer(who);
+                }
+            }
+
+            if (!end && !string.IsNullOrEmpty(lake.Status))
+            {
+                float ty = (!lake.InFlight && controls) ? (subBar.yMax + 68f) : (subBar.yMax + 6f);
+                float sw = Clamp(MeasureWidth(lake.Status, 14) + 36f, 150f, mainW - 12f);
+                var toast = new Rect(cx - sw * .5f, ty, sw, 26f);
+                Draw3SliceH(toast, texBtnTeal, 48, 48, new Color(1f, 1f, 1f, .95f));
+                OutFit(new Rect(toast.x + 10f, toast.y, toast.width - 20f, toast.height), lake.Status, 14, gold);
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // Item 1: Compact Left-Sliding 3-Element Gift Popup (头像 + 名字 + 礼物数量)
+        // ------------------------------------------------------------------
+        void DrawGiftPopups()
+        {
+            var list = lake.giftToasts;
+            if (list == null || list.Count == 0) return;
+
+            float now = Time.unscaledTime;
+            float baseY = narrow ? 174f : 118f;
+            const float bw = 198f, bh = 52f;
+
+            int drawn = 0;
+            for (int i = 0; i < list.Count; i++)
+            {
+                var gt = list[i];
+                float sinceUpdate = now - gt.updateTime;
+                if (sinceUpdate > 2.55f) continue;
+
+                float sinceStart = now - gt.startTime;
+                float slideIn = SmoothStep(0f, 1f, Clamp01(sinceStart / 0.22f));
+                float fadeOut = SmoothStep(0f, 1f, Clamp01((2.55f - sinceUpdate) / 0.35f));
+                float alpha = fadeOut;
+
+                float rx = Lerp(-bw - 12f, 6f, slideIn) - (1f - fadeOut) * 36f;
+                float ry = baseY + drawn * 54f;
+                drawn++;
+
+                var banner = new Rect(rx, ry, bw, bh);
+                DrawTex(banner, texGiftToast, new Color(1f, 1f, 1f, alpha));
+
+                // 1. Circular Player Avatar in Left Golden Socket (normalized socket center 0.1888, 0.50)
+                Texture2D av = AvatarTex(gt.avatarId);
+                if (av)
+                {
+                    float avSize = 35f;
+                    float avCx = rx + bw * 0.1888f;
+                    float avCy = ry + bh * 0.50f;
+                    DrawTex(new Rect(avCx - avSize * .5f, avCy - avSize * .5f, avSize, avSize), av, new Color(1f, 1f, 1f, alpha));
+                }
+
+                // 2. Sender Name (top line inside banner)
+                Color nameCol = new Color(ivory.r, ivory.g, ivory.b, alpha);
+                OutFit(new Rect(rx + 61f, ry + 7f, 68f, 18f), gt.sender, 13, nameCol, TextAnchor.MiddleLeft);
+
+                // 3. Gift Title + Gift Icon + Punch-Scaled Quantity (×N)
+                Color sendCol = new Color(gold.r, gold.g, gold.b, alpha);
+                OutFit(new Rect(rx + 61f, ry + 25f, 66f, 18f), "送 " + gt.giftTitle, 11, sendCol, TextAnchor.MiddleLeft);
+
+                float comboAge = Clamp01(sinceUpdate / 0.30f);
+                Icon(new Rect(rx + 126f, ry + 9f, 33f, 33f), gt.iconCell, 1f - comboAge, alpha);
+
+                int qtySz = RoundToInt(Lerp(21f, 16f, SmoothStep(0f, 1f, comboAge)));
+                Color qtyCol = new Color(1f, .86f, .28f, alpha);
+                OutText(new Rect(rx + 156f, ry + 10f, 39f, 32f), "×" + gt.count, qtySz, qtyCol, null, TextAnchor.MiddleLeft, true, 1.4f);
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // Item 5: Rarity-Colored Fish Name Rising from Feet & Fading Out
+        // ------------------------------------------------------------------
+        void DrawFishPopups()
+        {
+            if (lake.fx == null || lake.fx.fishPopups.Count == 0) return;
+
+            var popups = lake.fx.fishPopups;
+            float now = Time.time;
+            popupBuffer.Clear();
+
+            for (int i = popups.Count - 1; i >= 0; i--)
+            {
+                var fp = popups[i];
+                float age = now - fp.spawnTime;
+                if (age < 0f || age >= fp.duration) continue;
+
+                float u = Clamp01(age / Max(0.1f, fp.duration));
+                Vector3 footWorld = (fp.actor != null && fp.actor.gameObject.activeSelf && fp.actor.rig != null)
+                    ? fp.actor.rig.position
+                    : fp.worldFoot;
+
+                Vector3 sp = lake.main.WorldToScreenPoint(footWorld);
+                if (sp.z <= 0f) continue;
+
+                float sx = sp.x / scale;
+                float footSy = h - sp.y / scale - 4f;
+                float riseSpan = fp.isHost ? 86f : 50f;
+                float rise = riseSpan * (1f - Pow(1f - u, 1.6f));
+                float sy = footSy - rise;
+
+                // Keep vertically stacked popups on the same actor cleanly separated (newest near feet, older pushed higher)
+                float minGap = fp.isHost ? 20f : 14f;
+                for (int j = 0; j < popupBuffer.Count; j++)
+                {
+                    if (popupBuffer[j].actor == fp.actor && Abs(popupBuffer[j].sy - sy) < minGap)
+                        sy = popupBuffer[j].sy - minGap;
+                }
+
+                float alpha = u < 0.56f ? 1f : SmoothStep(1f, 0f, (u - 0.56f) / 0.44f);
+                float bounce = u < 0.14f
+                    ? Lerp(0.72f, fp.rarity >= 4 ? 1.26f : 1.14f, u / 0.14f)
+                    : (u < 0.28f ? Lerp(fp.rarity >= 4 ? 1.26f : 1.14f, 1f, (u - 0.14f) / 0.14f) : 1f);
+
+                int baseSz = fp.isHost ? (fp.rarity >= 5 ? 20 : fp.rarity >= 4 ? 18 : 17) : 13;
+                int sz = Max(11, RoundToInt(baseSz * bounce));
+
+                popupBuffer.Add(new PopupDrawItem
+                {
+                    actor = fp.actor,
+                    sx = sx,
+                    sy = sy,
+                    u = u,
+                    alpha = alpha,
+                    fontSize = sz,
+                    text = fp.text,
+                    color = new Color(fp.color.r, fp.color.g, fp.color.b, alpha)
+                });
+            }
+
+            for (int i = popupBuffer.Count - 1; i >= 0; i--)
+            {
+                var d = popupBuffer[i];
+                var r = new Rect(Clamp(d.sx - 90f, 4f, w - 184f), d.sy - 13f, 180f, 26f);
+                OutText(r, d.text, d.fontSize, d.color, null, TextAnchor.MiddleCenter, true, d.fontSize >= 17 ? 1.5f : 1.1f);
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // Item 3 (New): Smaller, Lighter, Semi-Transparent Floating Character Nameplates
+        // ------------------------------------------------------------------
+        void Names(bool controls, string currentViewer)
+        {
+            int n = 0;
+            string myId = (currentViewer ?? "").Trim();
+            var l0 = lake.Fleet.Leader(0);
+            var l1 = lake.Fleet.Leader(1);
+            var l2 = lake.Fleet.Leader(2);
+            bool shownHijackPrompt = false;
+            float minY = (controls && !lake.InFlight) ? (narrow ? 174f : 164f) : 106f;
+            Color glassTint = new Color(1f, 1f, 1f, TagGlassAlpha);
+
+            for (int i = 0; i < lake.seats.Length; i++)
+            {
+                var a = lake.seats[i];
+                if (!a.gameObject.activeSelf || (i > 0 && lake.InFlight)) continue;
+                var p = lake.main.WorldToScreenPoint(a.LabelPosition);
+                if (p.z <= 0f) continue;
+
+                bool host = i == 0;
+                bool isMe = !host && myId.Length > 0 && a.nickname == myId;
+                bool focus = !host && a.nickname == lake.Fleet.FocusId && lake.Clock < lake.Fleet.FocusUntil;
+                int rank = host || a.caught <= 0 ? -1
+                    : (l0 != null && l0.id == a.nickname ? 0
+                    : (l1 != null && l1.id == a.nickname ? 1
+                    : (l2 != null && l2.id == a.nickname ? 2 : -1)));
+
+                bool highlight = host || rank == 0 || isMe || focus;
+                bool compact = !highlight && lake.Fleet.Count > 8;
+
+                string displayTxt;
+                float height, leftPad, rightPad;
+
+                if (host)
+                {
+                    displayTxt = a.nickname;
+                    height = 19f;
+                    leftPad = 21f;
+                    rightPad = 8f;
+                }
+                else if (compact)
+                {
+                    displayTxt = a.nickname + " " + a.caught;
+                    height = 13f;
+                    leftPad = 5f;
+                    rightPad = 5f;
+                }
+                else if (rank == 0 || isMe || focus)
+                {
+                    displayTxt = a.nickname + " " + a.caught;
+                    height = 17f;
+                    leftPad = 16f;
+                    rightPad = 7f;
+                }
+                else
+                {
+                    displayTxt = a.nickname + " " + a.caught;
+                    height = 16f;
+                    leftPad = (rank == 1 || rank == 2) ? 15f : 7f;
+                    rightPad = 7f;
+                }
+
+                int fontSz = host ? 11 : (compact ? 8 : 10);
+                float txtW = MeasureWidth(displayTxt, fontSz);
+                float maxW = narrow ? 114f : 148f;
+                float width = Clamp(txtW + leftPad + rightPad + 3f, host ? 58f : (compact ? 40f : 52f), maxW);
+
+                float sx = p.x / scale, sy = h - p.y / scale;
+                Rect tag = new Rect(Clamp(sx - width * .5f, 4f, w - width - 4f), Clamp(sy - height - 4f, minY, h - height - 10f), width, height);
+
+                for (int pass = 0; pass <= n + 2; pass++)
+                {
+                    float prior = tag.y;
+                    if (controls && tag.Overlaps(menu)) tag.y = menu.y - height - 3f;
+                    if (controls && tag.Overlaps(crew)) tag.y = crew.y - height - 3f;
+                    for (int j = 0; j < n; j++)
+                        if (tag.Overlaps(tags[j])) tag.y = tags[j].y - height - 2f;
+                    if (tag.y == prior) break;
+                }
+                if (tag.y < minY) tag.y = minY;
+                tags[n++] = tag;
+
+                if (sy - tag.yMax > 12f)
+                {
+                    Color lc = host || rank == 0 ? gold : mint;
+                    Fill(new Rect(Clamp(sx, tag.x + 6f, tag.xMax - 6f), tag.yMax, 1f, sy - tag.yMax - 2f), new Color(lc.r, lc.g, lc.b, .35f));
+                }
+
+                if (host)
+                {
+                    Draw3SliceH(tag, texTagBoss, 110, 46, glassTint);
+                    OutFit(new Rect(tag.x + leftPad, tag.y, tag.width - leftPad - rightPad, tag.height), displayTxt, fontSz, ivory, TextAnchor.MiddleCenter, true, 0.8f);
+                }
+                else if (rank == 0 || isMe || focus)
+                {
+                    Draw3SliceH(tag, texTagTop1, 74, 38, glassTint);
+                    OutFit(new Rect(tag.x + leftPad, tag.y, tag.width - leftPad - rightPad, tag.height - 1f), displayTxt, fontSz, rank == 0 ? gold : mint, TextAnchor.MiddleCenter, true, 0.8f);
+                }
+                else
+                {
+                    Draw3SliceH(tag, texTagViewer, 42, 42, glassTint);
+                    if (!compact && (rank == 1 || rank == 2))
+                    {
+                        Texture2D med = rank == 1 ? texMedal2 : texMedal3;
+                        if (med) DrawTex(new Rect(tag.x + 2f, tag.center.y - 6.5f, 13f, 13f), med, glassTint, ScaleMode.ScaleToFit);
+                    }
+                    OutFit(new Rect(tag.x + leftPad, tag.y, tag.width - leftPad - rightPad, tag.height - 1f), displayTxt, fontSz, Color.white, TextAnchor.MiddleCenter, true, 0.8f);
+                }
+
+                if (!host)
+                {
+                    float barX = tag.x + (rank == 0 || isMe || focus ? 14f : 7f);
+                    float barMaxW = Max(10f, tag.xMax - 7f - barX);
+                    float vp = Clamp01(a.progress);
+                    if (vp > 0.02f)
+                        Fill(new Rect(barX, tag.yMax - 2.5f, barMaxW * vp, 1.5f), vp >= .7f ? gold : mint);
+
+                    if (!compact && vp >= .70f && (isMe || !shownHijackPrompt))
+                    {
+                        shownHijackPrompt = true;
+                        float pulse = 1f + 0.04f * Sin(lake.Clock * 10f);
+                        float pw = 66f * pulse, ph = 15f * pulse;
+                        var callout = new Rect(tag.center.x - pw * .5f, Max(minY - 14f, tag.y - ph - 1.5f), pw, ph);
+                        Draw3SliceH(callout, texBtnGold, 48, 48, new Color(1f, 1f, 1f, .86f));
+                        OutFit(callout, isMe ? "快提竿!" : "发「提竿」", 9, Color.white, TextAnchor.MiddleCenter, true, 0.8f);
+                    }
+                }
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // Item 2 & 4 (New): Compact, Semi-Transparent Panels (Both Collapsed by Default, 6 Gifts Only, No Group-Brush!)
+        // ------------------------------------------------------------------
+        void Standings(Rect r)
+        {
+            float rowH = r.height / 3f;
+            for (int j = 0; j < 3; j++)
+            {
+                var v = lake.Fleet.Leader(j);
+                if (v == null) break;
+                float y = r.y + j * rowH;
+                if (j == 0 && v.caught > 0)
+                    Fill(new Rect(r.x + 1f, y + 1f, r.width - 2f, rowH - 1f), new Color(1f, .82f, .30f, .08f));
+
+                Texture2D med = j == 0 ? texMedal1 : (j == 1 ? texMedal2 : texMedal3);
+                if (med)
+                    GUI.DrawTexture(new Rect(r.x + 1f, y + (rowH - 15f) * .5f, 15f, 15f), med, ScaleMode.ScaleToFit, true);
+
+                Texture2D av = AvatarTex(v.avatar);
+                if (av)
+                    GUI.DrawTexture(new Rect(r.x + 18f, y + (rowH - 15f) * .5f, 15f, 15f), av, ScaleMode.ScaleToFit, true);
+
+                OutFit(new Rect(r.x + 35f, y, r.width - 76f, rowH), v.id, 11, j == 0 ? gold : ivory, TextAnchor.MiddleLeft, true, 0.8f);
+                OutText(new Rect(r.xMax - 40f, y, 39f, rowH), v.caught + "条", 11, j == 0 ? gold : mint, null, TextAnchor.MiddleRight, true, 0.8f);
+            }
+        }
+
+        void Crew(string who)
+        {
+            var fleet = lake.Fleet;
+            if (foldCrew)
+            {
+                CardFrame(crew, 10f, PanelGlassAlpha);
+                if (texMedal1)
+                    GUI.DrawTexture(new Rect(crew.x + 6f, crew.y + 5f, 18f, 18f), texMedal1, ScaleMode.ScaleToFit, true);
+                if (PillClick(new Rect(crew.x + 26f, crew.y + 4f, 44f, 20f), "总榜", 11, texBtnTeal, ivory, 48, BtnGlassAlpha))
+                    showLeaderboard = true;
+                if (PillClick(new Rect(crew.xMax - 48f, crew.y + 4f, 42f, 20f), "展开", 11, texBtnGold, Color.white, 48, 0.78f)
+                    || GUI.Button(crew, GUIContent.none, GUIStyle.none))
+                {
+                    GUI.FocusControl(null);
+                    foldCrew = false;
+                }
+                return;
+            }
+
+            CardFrame(crew, 13f, PanelGlassAlpha);
+            float x = crew.x + 7f, y = crew.y + 5f, b = crew.width - 14f;
+
+            if (texMedal1)
+                GUI.DrawTexture(new Rect(x, y + 2f, 16f, 16f), texMedal1, ScaleMode.ScaleToFit, true);
+            OutFit(new Rect(x + 18f, y, b - 92f, 20f), "抢鱼榜·" + fleet.Count, 12, gold, TextAnchor.MiddleLeft, true, 0.9f);
+            if (PillClick(new Rect(x + b - 72f, y + 1f, 34f, 18f), "总榜", 10, texBtnGold, Color.white, 48, 0.76f))
+                showLeaderboard = true;
+            if (PillClick(new Rect(x + b - 35f, y + 1f, 35f, 18f), "收起", 10, texBtnTeal, ivory, 48, BtnGlassAlpha))
+                foldCrew = true;
+
+            Standings(new Rect(x, y + 21f, b, 54f));
+
+            y += 77f;
+            if (PillClick(new Rect(x, y, 20f, 20f), "<", 11, texBtnTeal, ivory, 48, BtnGlassAlpha))
+                fleet.Show(fleet.Page - 1, lake.Clock);
+            string pageLabel = fleet.Pages > 1 ? (fleet.Page + 1) + "/" + fleet.Pages : "船队";
+            OutFit(new Rect(x + 21f, y, b - 116f, 20f), pageLabel, 10, ivory);
+            if (PillClick(new Rect(x + b - 94f, y, 20f, 20f), ">", 11, texBtnTeal, ivory, 48, BtnGlassAlpha))
+                fleet.Show(fleet.Page + 1, lake.Clock);
+            if (PillClick(new Rect(x + b - 72f, y, 34f, 20f), "轮播", 10, fleet.Auto ? texBtnGold : texBtnTeal, Color.white, 48, BtnGlassAlpha))
+                fleet.Toggle(lake.Clock);
+            if (PillClick(new Rect(x + b - 36f, y, 36f, 20f), "+50", 10, texBtnTeal, mint, 48, BtnGlassAlpha))
+            {
+                fleet.Populate(lake.Clock);
+                lake.Hint("50艘钓船杀入鱼塘！", 1.4f);
+            }
+
+            y += 23f;
+            var likeRect = new Rect(x, y, b * .47f - 2f, 26f);
+            if (PillClick(likeRect, "", 11, texBtnCoral, Color.white, 48, 0.74f))
+                lake.PlayGift(0, who);
+            Icon(new Rect(likeRect.x + 4f, likeRect.y + 3f, 20f, 20f), -1, lake.LastGift == 0 ? Clamp01((lake.Clock - lake.GiftTime) / .38f) : 0f, 0.92f);
+            OutFit(new Rect(likeRect.x + 24f, likeRect.y, likeRect.width - 28f, likeRect.height), "点赞", 11, Color.white);
+
+            var viewer = fleet.Find(who.Trim());
+            var reelRect = new Rect(x + b * .47f + 2f, y, b * .53f - 2f, 26f);
+            bool ready = viewer != null && viewer.progress >= .7f;
+            string reelLabel = viewer == null ? "提竿抢鱼" : ready ? "快提竿!" : "提竿 " + FloorToInt(100f * viewer.progress) + "%";
+            if (PillClick(reelRect, reelLabel, 11, ready ? texBtnGold : texBtnTeal, Color.white, 48, ready ? 0.86f : BtnGlassAlpha))
+                lake.Submit(who, "提竿");
+            if (viewer != null && !ready && viewer.progress > 0.02f)
+            {
+                float pw = (reelRect.width - 14f) * Clamp01(viewer.progress);
+                Fill(new Rect(reelRect.x + 7f, reelRect.yMax - 3.5f, pw, 2f), mint);
+            }
+        }
+
+        void Gifts(string who)
+        {
+            if (foldMenu)
+            {
+                CardFrame(menu, 10f, PanelGlassAlpha);
+                OutFit(new Rect(menu.x + 10f, menu.y + 4f, menu.width - 58f, 20f), "整蛊礼物", 12, gold, TextAnchor.MiddleLeft);
+                if (PillClick(new Rect(menu.xMax - 46f, menu.y + 4f, 40f, 20f), "展开", 11, texBtnGold, Color.white, 48, 0.78f)
+                    || GUI.Button(menu, GUIContent.none, GUIStyle.none))
+                {
+                    GUI.FocusControl(null);
+                    foldMenu = false;
+                }
+                return;
+            }
+
+            CardFrame(menu, 13f, PanelGlassAlpha);
+            float x = menu.x + 7f, y = menu.y + 5f, b = menu.width - 14f;
+
+            OutFit(new Rect(x + 2f, y, b - 42f, 20f), "整蛊礼物", 12, gold, TextAnchor.MiddleLeft);
+            if (PillClick(new Rect(x + b - 36f, y + 1f, 36f, 18f), "收起", 10, texBtnTeal, ivory, 48, BtnGlassAlpha))
+                foldMenu = true;
+
+            y += 22f;
+            float row = (menu.yMax - y - 6f) / LakeDirector.ActiveGiftCount;
+            float icon = Min(26f, row - 2f);
+            float age = lake.Clock - lake.GiftTime;
+
+            for (int i = 0; i < LakeDirector.ActiveGiftCount; i++)
+            {
+                int id = LakeDirector.GiftAt(i);
+                var r = new Rect(x, y + i * row, b, row);
+                bool active = lake.LastGift == id && age < LakeDirector.Window;
+                bool aid = id == 2 || id == 4 || id == LakeDirector.Mirror;
+                var tint = aid ? mint : coral;
+
+                if (i % 2 == 1)
+                    Fill(new Rect(x + 2f, r.y + 1f, b - 4f, row - 2f), new Color(1f, 1f, 1f, .025f));
+                if (active || r.Contains(Event.current.mousePosition))
+                    Fill(new Rect(x + 2f, r.y + 1f, b - 4f, row - 2f), new Color(tint.r, tint.g, tint.b, active ? .18f : .09f));
+
+                Icon(new Rect(x + 2f, r.center.y - icon * .5f, icon, icon), i, active ? Clamp01(age / .56f) : 0f, 0.94f);
+                float tx = x + icon + 5f;
+                OutFit(new Rect(tx, r.y, 56f, row), lake.Gift(id).title, 12, ivory, TextAnchor.MiddleLeft, true, 0.85f);
+                OutFit(new Rect(tx + 55f, r.y, r.xMax - tx - 57f, row), lake.Effect(id), 10, tint, TextAnchor.MiddleRight, true, 0.85f);
+
+                if (active)
+                    Fill(new Rect(x + 3f, r.yMax - 1.5f, (b - 6f) * (1f - age / LakeDirector.Window), 1.5f), gold);
+                if (GUI.Button(r, GUIContent.none, GUIStyle.none))
+                {
+                    GUI.FocusControl(null);
+                    lake.PlayGift(id, who);
+                }
+            }
+        }
+
+        void Chat(ref string who, ref string cmd)
+        {
+            float width = Min(w - 16f, 440f);
+            float x = (w - width) * .5f, y = h - 39f;
+            CardFrame(new Rect(x, y, width, 33f), 10f, 0.48f);
+
+            float idWidth = width * .26f;
+            OutText(new Rect(x + 6f, y, 30f, 33f), "昵称", 11, gold);
+            GUI.SetNextControlName("nickname");
+            who = GUI.TextField(new Rect(x + 36f, y + 4f, idWidth, 25f), who, 32, field);
+
+            GUI.SetNextControlName("chat");
+            cmd = GUI.TextField(new Rect(x + 41f + idWidth, y + 4f, width - idWidth - 146f, 25f), cmd, 36, field);
+
+            if (PillClick(new Rect(x + width - 101f, y + 4f, 48f, 25f), "发送", 12, texBtnGold, Color.white, 48, 0.80f))
+                lake.Submit(who, cmd);
+            if (PillClick(new Rect(x + width - 50f, y + 4f, 45f, 25f), "上船", 11, texBtnTeal, mint, 48, BtnGlassAlpha))
+                lake.JoinViewer(who);
+        }
+
+        // ------------------------------------------------------------------
+        // Item 2: Dual-Dimension (渔获榜 / 积分榜) × Dual-Period (周榜 / 月榜) Leaderboard Modal
+        // ------------------------------------------------------------------
+        void DrawPodiumCrest(Rect r, Texture2D crestTex, Vector2 socketNorm, float socketDiamRatio, LakeFleet.RankEntry entry, bool byPoints, int rank)
+        {
+            DrawTex(r, crestTex, Color.white);
+            Texture2D av = AvatarTex(entry.avatar);
+            if (av)
+            {
+                float d = r.width * socketDiamRatio;
+                float ax = r.x + r.width * socketNorm.x - d * .5f;
+                float ay = r.y + r.height * socketNorm.y - d * .5f;
+                GUI.DrawTexture(new Rect(ax, ay, d, d), av, ScaleMode.ScaleToFit, true);
+            }
+
+            string scoreStr = byPoints ? LakeFleet.FormatScore(entry.value) : (entry.value + "条");
+            Color scoreCol = rank == 1 ? gold : (rank == 2 ? mint : new Color(1f, .76f, .52f));
+            float plaqueY = r.y + r.height * (rank == 1 ? 0.77f : 0.73f);
+            OutFit(new Rect(r.x + 10f, plaqueY, r.width - 20f, 18f), entry.id, rank == 1 ? 13 : 12, Color.white);
+            OutFit(new Rect(r.x + 4f, r.yMax - 2f, r.width - 8f, 17f), scoreStr, rank == 1 ? 14 : 13, scoreCol);
+            OutFit(new Rect(r.x + 4f, r.yMax + 13f, r.width - 8f, 15f), entry.winStreak + "连胜", 11, lime);
+        }
+
+        void DrawLeaderboardModal(float cx)
+        {
+            // Full-screen prestige dark backdrop + golden spotlight
+            Fill(new Rect(0f, 0f, w, h), new Color(.012f, .024f, .055f, .92f));
+            if (spotlightTex)
+                GUI.DrawTexture(new Rect(cx - 230f, -20f, 460f, 280f), spotlightTex, ScaleMode.StretchToFill, true);
+
+            float boardW = Min(w - 20f, 448f);
+            float topY = Max(6f, (h - 672f) * .5f);
+
+            // Header Crown Banner
+            var hdr = new Rect(cx - 116f, topY, 232f, 88f);
+            DrawTex(hdr, texVictoryBanner, Color.white);
+            OutText(new Rect(hdr.x + 28f, hdr.y + 32f, hdr.width - 56f, 32f), "荣耀排行榜", 19, gold, null, TextAnchor.MiddleCenter, true, 1.5f);
+
+            // Two Big Primary Tabs: 渔获榜 | 积分榜
+            float y = hdr.yMax + 3f;
+            if (PillClick(new Rect(cx - 126f, y, 120f, 32f), "渔获榜", 15, lbTypeTab == 0 ? texBtnGold : texBtnTeal, Color.white))
+                lbTypeTab = 0;
+            if (PillClick(new Rect(cx + 6f, y, 120f, 32f), "积分榜", 15, lbTypeTab == 1 ? texBtnGold : texBtnTeal, Color.white))
+                lbTypeTab = 1;
+
+            // Two Smaller Sub-Tabs underneath: 周榜 | 月榜
+            y += 36f;
+            if (PillClick(new Rect(cx - 86f, y, 80f, 24f), "周榜", 13, lbPeriodTab == 0 ? texBtnGold : texBtnTeal, lbPeriodTab == 0 ? Color.white : ivory))
+                lbPeriodTab = 0;
+            if (PillClick(new Rect(cx + 6f, y, 80f, 24f), "月榜", 13, lbPeriodTab == 1 ? texBtnGold : texBtnTeal, lbPeriodTab == 1 ? Color.white : ivory))
+                lbPeriodTab = 1;
+
+            bool byPoints = lbTypeTab == 1;
+            bool monthly = lbPeriodTab == 1;
+            var entries = lake.Fleet.GetLeaderboard(byPoints, monthly, 10);
+
+            // Top 3 Winged Podium (Silver #2 Left, Gold Crown #1 Center Elevated, Bronze #3 Right)
+            y += 28f;
+            if (entries.Count >= 2)
+                DrawPodiumCrest(new Rect(cx - 176f, y + 18f, 106f, 92f), texCrest2, new Vector2(0.498f, 0.439f), 0.38f, entries[1], byPoints, 2);
+            if (entries.Count >= 1)
+                DrawPodiumCrest(new Rect(cx - 64f, y, 128f, 112f), texCrest1, new Vector2(0.500f, 0.510f), 0.35f, entries[0], byPoints, 1);
+            if (entries.Count >= 3)
+                DrawPodiumCrest(new Rect(cx + 70f, y + 18f, 106f, 92f), texCrest3, new Vector2(0.502f, 0.436f), 0.37f, entries[2], byPoints, 3);
+
+            // Ranks 4 - 10 Table
+            y += 146f;
+            float tableH = Clamp(h - y - 66f, 185f, 266f);
+            var tableRect = new Rect(cx - boardW * .5f, y, boardW, tableH);
+            CardFrame(tableRect, 18f);
+
+            float tx = tableRect.x + 14f, tw = tableRect.width - 28f;
+            float hy = tableRect.y + 8f;
+            OutText(new Rect(tx, hy, 42f, 22f), "排名", 12, gold);
+            OutText(new Rect(tx + 48f, hy, tw - 196f, 22f), "玩家信息", 12, gold, null, TextAnchor.MiddleLeft);
+            OutText(new Rect(tx + tw - 146f, hy, 82f, 22f), byPoints ? "总积分" : "总渔获", 12, gold, null, TextAnchor.MiddleRight);
+            OutText(new Rect(tx + tw - 58f, hy, 56f, 22f), "连胜", 12, gold, null, TextAnchor.MiddleRight);
+            Fill(new Rect(tx, hy + 23f, tw, 1f), new Color(1f, .82f, .40f, .28f));
+
+            int listCount = Max(1, Min(7, entries.Count - 3));
+            float rowH = (tableRect.height - 40f) / 7f;
+            for (int idx = 3; idx < entries.Count && idx < 10; idx++)
+            {
+                var e = entries[idx];
+                int rowIdx = idx - 3;
+                float ry = hy + 25f + rowIdx * rowH;
+                if (rowIdx % 2 == 1)
+                    Fill(new Rect(tx, ry, tw, rowH - 1f), new Color(1f, 1f, 1f, .035f));
+
+                // Rank badge
+                Draw3SliceH(new Rect(tx + 5f, ry + (rowH - 20f) * .5f, 30f, 20f), texBtnTeal, 48, 48);
+                OutText(new Rect(tx + 5f, ry, 30f, rowH), (idx + 1).ToString(), 12, ivory);
+
+                // Circular avatar + nickname
+                Texture2D av = AvatarTex(e.avatar);
+                float avSz = Min(22f, rowH - 4f);
+                if (av)
+                    GUI.DrawTexture(new Rect(tx + 46f, ry + (rowH - avSz) * .5f, avSz, avSz), av, ScaleMode.ScaleToFit, true);
+                OutFit(new Rect(tx + 46f + avSz + 6f, ry, tw - 204f, rowH), e.id, 13, Color.white, TextAnchor.MiddleLeft);
+
+                // Value + Win streak
+                string valTxt = byPoints ? LakeFleet.FormatScore(e.value) : (e.value + "条");
+                OutText(new Rect(tx + tw - 146f, ry, 82f, rowH), valTxt, 13, gold, null, TextAnchor.MiddleRight);
+                OutText(new Rect(tx + tw - 58f, ry, 56f, rowH), e.winStreak + "连胜", 12, lime, null, TextAnchor.MiddleRight);
+            }
+            if (listCount <= 0)
+                OutText(new Rect(tx, hy + 40f, tw, 30f), "虚位以待", 14, ivory);
+
+            // Return button + settlement rule caption
+            float btnY = tableRect.yMax + 8f;
+            if (PillClick(new Rect(cx - 66f, btnY, 132f, 34f), "← 返回", 15, texBtnTeal, Color.white))
+                showLeaderboard = false;
+            OutText(new Rect(cx - 180f, btnY + 35f, 360f, 18f),
+                monthly ? "每月最后一天24点结算并清空月榜" : "每周日24点结算并清空周榜", 11, new Color(.78f, .86f, .95f, .8f));
+        }
+
+        // ------------------------------------------------------------------
+        // Item 3: 5-Element Settlement Screen (名次、名称、积分、连胜、周排行) + MVP Trophy
+        // ------------------------------------------------------------------
+        void DrawSideTopCard(Rect r, LakeFleet.RankEntry e, int rank)
+        {
+            CardFrame(r, 14f);
+            Texture2D av = AvatarTex(e.avatar);
+            if (av)
+                GUI.DrawTexture(new Rect(r.center.x - 21f, r.y + 8f, 42f, 42f), av, ScaleMode.ScaleToFit, true);
+
+            OutFit(new Rect(r.x + 6f, r.y + 52f, r.width - 12f, 17f), e.id, 12, Color.white);
+            OutText(new Rect(r.x + 6f, r.y + 68f, r.width - 12f, 15f), "TOP " + rank, 11, rank == 2 ? mint : new Color(1f, .76f, .52f));
+            OutFit(new Rect(r.x + 6f, r.y + 83f, r.width - 12f, 18f), LakeFleet.FormatScore(e.value), 14, gold);
+            OutFit(new Rect(r.x + 4f, r.y + 100f, r.width - 8f, 15f), "周排行: " + e.weeklyRank, 11, ivory);
+            string st = "连胜" + e.winStreak + (e.streakGain > 0 ? "(+" + e.streakGain + ")" : "");
+            OutFit(new Rect(r.x + 4f, r.y + 114f, r.width - 8f, 15f), st, 11, lime);
+        }
+
+        void DrawSettlementModal(float cx)
+        {
+            Fill(new Rect(0f, 0f, w, h), new Color(.012f, .022f, .050f, .92f));
+            if (spotlightTex)
+                GUI.DrawTexture(new Rect(cx - 240f, -10f, 480f, 340f), spotlightTex, ScaleMode.StretchToFill, true);
+
+            bool hostWon = lake.seats[0].caught >= lake.goal;
+            float boardW = Min(w - 20f, 448f);
+            float topY = Max(8f, (h - 664f) * .5f);
+
+            // 1. Victory Crown Banner
+            var hdr = new Rect(cx - 126f, topY, 252f, 96f);
+            DrawTex(hdr, texVictoryBanner, Color.white);
+            string winTitle = hostWon ? (lake.seats[0].nickname + "爆护 胜利") : "抢鱼船队 胜利";
+            OutFit(new Rect(hdr.x + 28f, hdr.y + 35f, hdr.width - 56f, 36f), winTitle, 20, gold, TextAnchor.MiddleCenter, true, 1.6f);
+
+            var list = lake.Fleet.GetRoundSettlement(6);
+
+            // 2. Center MVP Golden Trophy + Flanking TOP 2 / TOP 3 Prestige Cards
+            float stageY = hdr.yMax + 2f;
+            OutText(new Rect(cx - 60f, stageY, 120f, 22f), "MVP", 21, gold, null, TextAnchor.MiddleCenter, true, 1.6f);
+
+            if (list.Count >= 2)
+                DrawSideTopCard(new Rect(cx - 180f, stageY + 34f, 102f, 134f), list[1], 2);
+            if (list.Count >= 3)
+                DrawSideTopCard(new Rect(cx + 78f, stageY + 34f, 102f, 134f), list[2], 3);
+
+            var cupRect = new Rect(cx - 62f, stageY + 18f, 124f, 138f);
+            DrawTex(cupRect, texMvpTrophy, Color.white);
+            if (list.Count >= 1)
+            {
+                var mvp = list[0];
+                Texture2D av = AvatarTex(mvp.avatar);
+                if (av)
+                {
+                    float d = 30f;
+                    float ax = cupRect.x + cupRect.width * 0.50f - d * .5f;
+                    float ay = cupRect.y + cupRect.height * 0.349f - d * .5f;
+                    GUI.DrawTexture(new Rect(ax, ay, d, d), av, ScaleMode.ScaleToFit, true);
+                }
+                // Pedestal plaque label ("TOP 1") + clean dark-backdrop MVP stats right beneath trophy base
+                OutText(new Rect(cx - 44f, cupRect.y + cupRect.height * 0.78f, 88f, 18f), "TOP 1", 11, Color.white);
+                float infoY = cupRect.yMax + 1f;
+                OutFit(new Rect(cx - 68f, infoY, 136f, 17f), mvp.id, 14, Color.white);
+                OutFit(new Rect(cx - 68f, infoY + 16f, 136f, 18f), LakeFleet.FormatScore(mvp.value), 15, gold);
+                string st = "周榜#" + mvp.weeklyRank + " · 连胜" + mvp.winStreak + (mvp.streakGain > 0 ? "(+" + mvp.streakGain + ")" : "");
+                OutFit(new Rect(cx - 74f, infoY + 33f, 148f, 16f), st, 11, lime);
+            }
+
+            // 3. Explicit 5-Element Settlement Table: 名次 | 名称 | 积分 | 连胜 | 周排行
+            float tableY = stageY + 212f;
+            float tableH = Clamp(h - tableY - 56f, 148f, 206f);
+            var tableRect = new Rect(cx - boardW * .5f, tableY, boardW, tableH);
+            CardFrame(tableRect, 18f);
+
+            float tx = tableRect.x + 12f, tw = tableRect.width - 24f;
+            float hy = tableRect.y + 7f;
+
+            float cRankW = 42f;
+            float cScoreW = 72f;
+            float cStreakW = 74f;
+            float cWeekW = 64f;
+            float cNameW = Max(80f, tw - cRankW - cScoreW - cStreakW - cWeekW);
+
+            OutText(new Rect(tx, hy, cRankW, 22f), "名次", 12, gold);
+            OutText(new Rect(tx + cRankW, hy, cNameW, 22f), "名称", 12, gold, null, TextAnchor.MiddleLeft);
+            OutText(new Rect(tx + cRankW + cNameW, hy, cScoreW, 22f), "积分", 12, gold, null, TextAnchor.MiddleRight);
+            OutText(new Rect(tx + cRankW + cNameW + cScoreW, hy, cStreakW, 22f), "连胜", 12, gold, null, TextAnchor.MiddleCenter);
+            OutText(new Rect(tx + tw - cWeekW, hy, cWeekW, 22f), "周排行", 12, gold, null, TextAnchor.MiddleRight);
+            Fill(new Rect(tx, hy + 23f, tw, 1f), new Color(1f, .82f, .40f, .28f));
+
+            int rows = Min(5, list.Count);
+            float rowH = (tableRect.height - 38f) / 5f;
+            for (int i = 0; i < rows; i++)
+            {
+                var e = list[i];
+                float ry = hy + 25f + i * rowH;
+                if (i == 0)
+                    Fill(new Rect(tx, ry, tw, rowH - 1f), new Color(1f, .82f, .30f, .10f));
+                else if (i % 2 == 1)
+                    Fill(new Rect(tx, ry, tw, rowH - 1f), new Color(1f, 1f, 1f, .03f));
+
+                // 1) 名次
+                if (i < 3)
+                {
+                    Texture2D med = i == 0 ? texMedal1 : (i == 1 ? texMedal2 : texMedal3);
+                    if (med)
+                        GUI.DrawTexture(new Rect(tx + 10f, ry + (rowH - 20f) * .5f, 20f, 20f), med, ScaleMode.ScaleToFit, true);
+                }
+                else
+                {
+                    OutText(new Rect(tx, ry, cRankW, rowH), (i + 1).ToString(), 13, ivory);
+                }
+
+                // 2) 名称 (+ 头像)
+                Texture2D av = AvatarTex(e.avatar);
+                float avSz = Min(20f, rowH - 4f);
+                if (av)
+                    GUI.DrawTexture(new Rect(tx + cRankW, ry + (rowH - avSz) * .5f, avSz, avSz), av, ScaleMode.ScaleToFit, true);
+                OutFit(new Rect(tx + cRankW + avSz + 5f, ry, cNameW - avSz - 7f, rowH), e.id, 13, i == 0 ? gold : Color.white, TextAnchor.MiddleLeft);
+
+                // 3) 积分
+                OutText(new Rect(tx + cRankW + cNameW, ry, cScoreW, rowH), LakeFleet.FormatScore(e.value), 13, gold, null, TextAnchor.MiddleRight);
+
+                // 4) 连胜
+                string stTxt = e.winStreak + "连胜" + (e.streakGain > 0 ? "(+" + e.streakGain + ")" : "");
+                OutFit(new Rect(tx + cRankW + cNameW + cScoreW + 2f, ry, cStreakW - 4f, rowH), stTxt, 12, lime);
+
+                // 5) 周排行
+                OutText(new Rect(tx + tw - cWeekW, ry, cWeekW, rowH), "第" + e.weeklyRank + "名", 12, mint, null, TextAnchor.MiddleRight);
+            }
+
+            // 4. Bottom Action Buttons: 再来一局 | 排行榜
+            float btnY = tableRect.yMax + 10f;
+            if (PillClick(new Rect(cx - 140f, btnY, 132f, 38f), "再来一局", 16, texBtnGold, Color.white))
+            {
+                showLeaderboard = false;
+                lake.RestartRound();
+            }
+            if (PillClick(new Rect(cx + 8f, btnY, 132f, 38f), "排行榜", 16, texBtnTeal, ivory))
+                showLeaderboard = true;
+        }
+
+        // ------------------------------------------------------------------
+        // Main Draw Entry
+        // ------------------------------------------------------------------
+        public void Draw(ref string who, ref string cmd, bool end)
+        {
+            narrow = Screen.width < Screen.height;
+            scale = Max(.1f, narrow ? Min(Screen.width / 488f, Screen.height / 800f) : Min(Screen.width / 1260f, Screen.height / 698f));
+            w = Screen.width / scale;
+            h = Screen.height / scale;
+            var old = GUI.matrix;
+            GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
+            try
+            {
+                if (!lake.Closing || end) Inputs(ref who, ref cmd, end);
+
+                if (showLeaderboard)
+                {
+                    DrawLeaderboardModal(w * .5f);
+                    return;
+                }
+
+                if (end)
+                {
+                    DrawSettlementModal(w * .5f);
+                    return;
+                }
+
+                bool controls = !lake.hidePanel && !lake.Closing;
+                float cx = w * .5f;
+                float bottomY = h - 44f;
+                float menuWidth = narrow ? 168f : 186f;
+                float crewWidth = narrow ? 174f : 188f;
+                float boardHeight = narrow ? 198f : 216f;
+                const float crewHeight = 134f;
+                const float foldWLeft = 124f;
+                const float foldWRight = 114f;
+                const float foldH = 28f;
+
+                menu = foldMenu
+                    ? new Rect(w - foldWRight - 8f, bottomY - foldH, foldWRight, foldH)
+                    : new Rect(w - menuWidth - 8f, narrow ? bottomY - boardHeight : (h - boardHeight) * .5f, menuWidth, boardHeight);
+
+                crew = foldCrew
+                    ? new Rect(8f, bottomY - foldH, foldWLeft, foldH)
+                    : new Rect(8f, bottomY - crewHeight, crewWidth, crewHeight);
+
+                Names(controls, who);
+                DrawFishPopups();
+                DrawTopBars(cx, controls, false, who);
+                DrawGiftPopups();
+
+                if (controls)
+                {
+                    Gifts(who);
+                    Crew(who);
+                    Chat(ref who, ref cmd);
+                }
+            }
+            finally
+            {
+                GUI.matrix = old;
+            }
+        }
     }
- }
 }

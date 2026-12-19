@@ -7,77 +7,116 @@ namespace QingLan
     public partial class LakeDirector
     {
         public const int Mirror = 8;
+        public const int ActiveGiftCount = 6;
+        public const float MirrorShieldSeconds = 10f;
+        public const float FixedDonutSeconds = 10f;
+        public const float BatteryDrainSeconds = 7.2f;
+        public const float BombSpaceSeconds = 6.8f;
+
         public LakeGift mirror = new LakeGift
         {
             title = "魔法镜",
-            caption = "镜湖护盾",
-            seconds = 5.4f,
+            caption = "10秒护盾",
+            seconds = 10f,
             color = new Color(.76f, .62f, 1f)
         };
 
+        // 固定精简为 6 种核心礼物（0:仙女棒, 1:能力药丸, 2:魔法镜, 3:甜甜圈, 4:能量电池, 5:爱的爆炸）
         public LakeGift Gift(int id) => id == Mirror ? mirror : gifts[id];
         public static int GiftAt(int cell) => cell == 2 ? Mirror : cell < 2 ? cell + 1 : cell;
-        public int GroupSize { get; private set; } = 1;
-        public int Shields => guard;
+        public int GroupSize => 1;
+        public bool ShieldActive => mirrorEnd > t;
+        public float ShieldRemaining => Mathf.Max(0f, mirrorEnd - t);
+        public int Shields => ShieldActive ? Mathf.CeilToInt(ShieldRemaining) : 0;
         public int LastGift { get; private set; }
         public int Combo { get; private set; }
         public float GiftTime { get; private set; }
         public string Sender { get; private set; }
         public const float Window = 3.2f;
 
-        float drain;
-        int reflect;
-        struct Control { public int id, tier, stacks; public float seconds; }
-        readonly Queue<Control> controls = new Queue<Control>();
+        float drain, mirrorEnd, goldAuraEnd;
+
+        public struct GiftToast
+        {
+            public string sender;
+            public int avatarId;
+            public int giftId;
+            public string giftTitle;
+            public int iconCell;
+            public int count;
+            public float startTime;
+            public float updateTime;
+        }
+
+        public readonly List<GiftToast> giftToasts = new List<GiftToast>(4);
         struct Chain { public int count; public float end; }
-        struct Hit { public int amount; public int tier; public float at; }
+        struct Hit { public float at; }
         readonly Dictionary<(string, int), Chain> chains = new Dictionary<(string, int), Chain>();
         readonly Queue<Hit> hits = new Queue<Hit>();
 
-        public void SelectGroup(int n) { if (n == 1 || n == 5 || n == 10) GroupSize = n; }
+        public static int CellForGift(int id)
+        {
+            if (id <= 0) return -1;
+            for (int c = 0; c < ActiveGiftCount; c++)
+                if (GiftAt(c) == id) return c;
+            return 0;
+        }
+
+        void PushGiftToast(string who, int id, string title, int totalCount)
+        {
+            float now = Time.unscaledTime;
+            for (int i = giftToasts.Count - 1; i >= 0; i--)
+                if (now - giftToasts[i].updateTime > 2.6f)
+                    giftToasts.RemoveAt(i);
+
+            for (int i = 0; i < giftToasts.Count; i++)
+            {
+                var gt = giftToasts[i];
+                if (gt.sender == who && gt.giftId == id)
+                {
+                    gt.count = totalCount;
+                    gt.updateTime = now;
+                    giftToasts[i] = gt;
+                    return;
+                }
+            }
+
+            if (giftToasts.Count >= 3)
+                giftToasts.RemoveAt(0);
+
+            giftToasts.Add(new GiftToast
+            {
+                sender = who,
+                avatarId = LakeFleet.AvatarFor(who),
+                giftId = id,
+                giftTitle = id == 0 ? "点赞" : title,
+                iconCell = CellForGift(id),
+                count = totalCount,
+                startTime = now,
+                updateTime = now
+            });
+        }
 
         void ResetGifts()
         {
-            chains.Clear(); hits.Clear(); LastGift = -1; GiftTime = -10; Combo = 0;
-            drain = reflect = 0; controls.Clear(); ClearShows(); Sender = "";
+            chains.Clear(); hits.Clear(); giftToasts.Clear();
+            LastGift = -1; GiftTime = -10f; Combo = 0;
+            drain = mirrorEnd = goldAuraEnd = 0f;
+            ClearShows(); Sender = "";
         }
 
-        static int Tier(int n) => n >= 10 ? 3 : n >= 5 ? 2 : n > 0 ? 1 : 0;
-        static int Units(int count) => count + (count >= 10 ? 3 : count >= 5 ? 1 : 0);
-        // 神秘空投单刷也产鱼跳向玩家（×1: +1，×5: +3，×10: +6）
-        static int Drop(int count) => count >= 10 ? 6 : count >= 5 ? 3 : count >= 1 ? 1 : 0;
-
-        float ControlDuration(int id, int quantity)
+        public string Effect(int id)
         {
-            int tier = Tier(quantity);
-            if (id == 3) // 甜甜圈：大幅延长演出时间，越送越久！
-                return tier == 3 ? 13.5f : tier == 2 ? 8.5f : 4.2f * Mathf.Max(1, quantity);
-            if (id == 4) // 能量电池：充足超频加速时长，电池劈完后全员持续雷电加速！
-                return Mathf.Max(4.5f, gifts[4].seconds) * Units(quantity);
-            if (id == 6) // 神秘空投：单刷也有充足强力抽水演出时长！
-                return tier == 3 ? 10.2f : tier == 2 ? 7.2f : 4.4f * Mathf.Max(1, quantity);
-            if (id == 7) // 超能喷射：把玩家高高顶起持续悬空更久！
-                return tier == 3 ? 11.4f : tier == 2 ? 7.8f : 4.2f * Mathf.Max(1, quantity);
-            return Mathf.Max(.1f, Gift(id).seconds) * Units(quantity);
-        }
-
-        float DonutTime(int n) => ControlDuration(3, n);
-
-        public string Effect(int id, int quantity)
-        {
-            int n = Units(quantity);
-            string time = (id == 3 || id == 4 || id == 6 || id == 7) ? ControlDuration(id, quantity).ToString("0.#") + "秒" : "";
             switch (id)
             {
-                case 0: return "收线 +" + Mathf.RoundToInt(likeBoost * 100) + "%";
-                case 1: return "空收 " + n + "竿";
-                case 2: return n + "竿×" + bigFish + (quantity == 10 ? " +50" : "");
-                case 3: return "陀螺 " + time;
-                case 4: return "超频" + time + (quantity == 10 ? " +40" : "");
-                case 5: return "炸鱼 -" + lostFish * n;
-                case 6: return "抽水" + time + " +" + Drop(quantity) * Mathf.Max(1, bonus);
-                case 7: return "喷飞" + time + (quantity == 10 ? " 清零" : "");
-                default: return "护盾 " + n + (quantity == 10 ? " 反弹" : " 层");
+                case 0: return "助力拉线";
+                case 1: return "霉运变黑变小";
+                case 2: return "金光变大飞鱼";
+                case Mirror: return "护盾10秒";
+                case 3: return "丢河转10秒";
+                case 4: return "抽水狂飞鱼";
+                case 5: return "炸鱼飞太空";
+                default: return "";
             }
         }
 
@@ -87,207 +126,167 @@ namespace QingLan
             int split = s.LastIndexOfAny(new[] { 'x', 'X', '×', '*', ' ' });
             if (split > 0 && int.TryParse(s.Substring(split + 1), out int count))
             {
-                n = count; s = s.Substring(0, split).TrimEnd();
+                n = Mathf.Clamp(count, 1, 10);
+                s = s.Substring(0, split).TrimEnd();
             }
             if (s == "红仙女棒") s = gifts[1].title;
-            for (int i = 0; i <= Mirror; i++)
+            for (int c = 0; c < ActiveGiftCount; c++)
             {
-                if (s != Gift(i).title) continue;
-                PlayGift(i, who, n); return true;
+                int gid = GiftAt(c);
+                if (s != Gift(gid).title) continue;
+                for (int k = 0; k < n; k++) PlayGift(gid, who);
+                return true;
             }
             return false;
         }
 
-        public void PlayGift(int id) => PlayGift(id, nickname, GroupSize);
-        public void PlayGift(int id, string who, int quantity)
+        public void PlayGift(int id) => PlayGift(id, nickname);
+        public void PlayGift(int id, string who, int quantity = 1)
         {
             playingTour = false;
-            SendGift(who, id, id == 0 ? 1 : quantity);
+            SendGift(who, id);
         }
 
-        void SendGift(string who, int id, int quantity)
+        void SendGift(string who, int id)
         {
-            if (Closing || !fx || id < 0 || id > Mirror) return;
-            if (quantity < 1 || quantity > 10) { Hint("每次模拟可送 1 到 10 件"); return; }
+            if (Closing || !fx) return;
+            bool valid = id == 0 || id == 1 || id == 2 || id == 3 || id == 4 || id == 5 || id == Mirror;
+            if (!valid) return;
+
             who = string.IsNullOrWhiteSpace(who) ? "访客" : who.Trim();
             var key = (who, id);
             chains.TryGetValue(key, out var chain);
-            int previous = id == 0 || chain.end <= t ? 0 : chain.count;
-            while (quantity > 0)
-            {
-                int take = Math.Min(quantity, 10 - previous);
-                int total = previous + take;
-                if (id != 0) chains[key] = new Chain { count = total % 10, end = t + Window };
-                LastGift = id; Sender = who; Combo = total; GiftTime = t;
-                Activate(id, previous, total);
-                quantity -= take; previous = 0;
-            }
+            int total = (id == 0 || chain.end <= t) ? 1 : (chain.count + 1);
+            if (id != 0)
+                chains[key] = new Chain { count = total, end = t + Window };
+
+            LastGift = id; Sender = who; Combo = total; GiftTime = t;
+            Activate(id, total);
         }
 
-        void StartControl(Control c)
-        {
-            if (c.id == 3)
-            {
-                bool wasSpinning = spin > t;
-                donutStacks = (wasSpinning ? donutStacks : 0) + Mathf.Max(1, c.stacks);
-                spin = Mathf.Max(t, spin) + c.seconds;
-                BeginDonut(c.tier);
-            }
-            else if (c.id == 6)
-            {
-                drain = Mathf.Max(t, drain) + c.seconds;
-                StartShow(6, c.tier, drain - t);
-            }
-            else
-            {
-                bool wasJetting = jet > t;
-                if (!wasJetting) jetStart = t;
-                jet = Mathf.Max(t, jet) + c.seconds;
-                jetSpan = jet - jetStart;
-                StartShow(7, c.tier, jet - t);
-            }
-        }
-
-        bool Busy(int id) => (id != 3 && spin > t) || (id != 6 && drain > t) || (id != 7 && jet > t);
-
-        void Activate(int id, int previous, int total)
+        void Activate(int id, int comboCount)
         {
             var g = Gift(id);
-            int tier = Tier(total), gain = Units(total) - Units(previous);
-            int deltaCount = Mathf.Max(1, total - previous);
-            bool final = total == 10;
-            Hint(Sender + "  " + g.title + (id == 0 ? "" : " ×" + total) + "  " + Effect(id, total));
+            Fleet?.AddPoints(Sender, id == 0 ? 80 : 680);
+            if (id != 0)
+                PushGiftToast(Sender, id, g.title, comboCount);
 
-            if (guard > 0 && (id == 1 || id == 3 || id == 5 || id == 6 || id == 7))
+            // 魔法镜 10 秒保护期间拦截一切整蛊礼物（仙女棒、甜甜圈、爱的爆炸）
+            if (ShieldActive && (id == 1 || id == 3 || id == 5))
             {
-                int blocked = Math.Min(guard, gain);
-                guard -= blocked; gain -= blocked;
-                bool bounce = reflect > 0;
-                reflect = Math.Min(guard, Math.Max(0, reflect - blocked));
-                Hint("3D 魔法镜护盾抵消 " + blocked + " 层 · 剩 " + guard + " 层");
+                Hint("魔法镜护盾抵挡整蛊！", 1.2f);
                 fx.TriggerWardFlash(1.6f);
-                fx.Cast(Mirror, mirror, bounce ? 3 : 1);
-                StartShow(Mirror, bounce ? 3 : 1, 4.2f, bounce ? Sender : null);
-                if (bounce)
-                {
-                    Vector3 targetPos = host.rig.position + new Vector3(2, 3.8f, 5);
-                    foreach (var seat in seats)
-                        if (seat != host && seat.gameObject.activeSelf && seat.nickname == Sender)
-                            targetPos = seat.rig.position + Vector3.up * 1.1f;
-                    fx.PlayMirrorCounter(host.transform.position, targetPos, true);
-                }
-                if (bounce && id == 7 && shows[Mirror] != null)
-                {
-                    shows[Mirror].rocket = true;
-                }
-                if (gain == 0) return;
-            }
-
-            var sound = id == Mirror && !g.sound ? gifts[0].sound : g.sound;
-            if (sound && volume > 0) audioOut.PlayOneShot(sound, volume);
-
-            if (id == 3 || id == 6 || id == 7)
-            {
-                if (id == 6)
-                {
-                    int awardDelta = Mathf.Max(1, bonus) * Mathf.Max(1, Drop(total) - Drop(previous));
-                    Fleet.Award(awardDelta);
-                    Vector3 vortexCenter = new Vector3(Vertical ? -.5f : 1.5f, 0.1f, 7f);
-                    // 干涸泥地上的鱼跳向钓友时不带拖尾 (enableTrail: false)！
-                    fx.SpawnFishJumpToFleet(Mathf.Clamp(awardDelta, 1, 3), vortexCenter, false);
-                }
-                if (id == 7 && final) host.progress = 0;
-
-                float addSec = previous == 0
-                    ? ControlDuration(id, total)
-                    : Mathf.Max(1.6f, ControlDuration(id, total) - ControlDuration(id, previous));
-                int addStacks = tier == 3 ? 5 : tier == 2 ? 3 : deltaCount;
-                var c = new Control { id = id, tier = tier, stacks = addStacks, seconds = addSec };
-
-                if ((id == 7 && spin > t) || (id == 3 && jet > t)) donutFlight = true;
-                if (Busy(id)) controls.Enqueue(c); else StartControl(c);
-                if (id == 7 && shows[7] != null && strong > 0) shows[7].meteor = true;
+                Vector3 targetPos = host.rig.position + new Vector3(2f, 3.8f, 5f);
+                foreach (var seat in seats)
+                    if (seat != host && seat.gameObject.activeSelf && seat.nickname == Sender)
+                        targetPos = seat.rig.position + Vector3.up * 1.1f;
+                fx.PlayMirrorCounter(host.transform.position, targetPos, true);
                 return;
             }
 
-            fx.Cast(id, g, tier);
-            if (id != 0) StartShow(id, tier, Length(id, tier));
+            var sound = id == Mirror && !g.sound ? gifts[0].sound : g.sound;
+            if (sound && volume > 0f) audioOut.PlayOneShot(sound, volume);
 
             switch (id)
             {
-                case 0:
+                case 0: // 点赞助力
+                    fx.Cast(0, g, 1);
                     host.progress = Mathf.Clamp01(host.progress + likeBoost);
                     break;
-                case 1:
-                    shoe += gain;
+
+                case 1: // 仙女棒：霉运缠身，越送越黑并且人越变越小！
+                    fx.Cast(1, g, 1);
+                    strong = 0;
+                    pillStacks = 0;
+                    goldAuraEnd = 0f;
+                    shoe = Mathf.Min(8, shoe + 1);
                     break;
-                case 2:
-                    if (shows[7] != null) shows[7].meteor = true;
-                    strong += gain;
-                    pillStacks += (tier == 3 ? 4 : tier == 2 ? 2 : Mathf.Max(1, deltaCount));
-                    fx.SpawnFishJumpToActor(host, tier == 3 ? 5 : tier == 2 ? 3 : 1, null, true, PillFishScaleBoost);
-                    if (final) host.caught += 50;
+
+                case 2: // 能力药丸：净化霉运，人变大 + 浑身耀眼金光 + 湖鱼飞扑入怀！
+                    fx.Cast(2, g, 2);
+                    shoe = 0;
+                    strong++;
+                    pillStacks = Mathf.Min(5, pillStacks + 1);
+                    goldAuraEnd = Mathf.Max(goldAuraEnd, t + 9f);
+                    StartShow(2, 2, 5.2f);
+                    fx.SpawnFishJumpToActor(host, 7, null, true, PillFishScaleBoost);
+                    host.caught += 15;
                     break;
-                case 4:
-                    float unitSec = Mathf.Max(4.5f, g.seconds);
-                    fast = Mathf.Max(fast, t) + unitSec * gain;
-                    fastTier = Mathf.Max(fastTier, tier);
-                    if (final)
+
+                case Mirror: // 魔法镜：保护玩家 10 秒！
+                    mirrorEnd = t + MirrorShieldSeconds;
+                    fx.Cast(Mirror, mirror, 2);
+                    StartShow(Mirror, 2, MirrorShieldSeconds);
+                    break;
+
+                case 3: // 甜甜圈：直接把主播丢进河里去高速狂转固定 10 秒（绝不叠加延长时间！）
+                    if (spin <= t)
                     {
-                        host.caught += 40;
-                        fx.SpawnFishJumpToActor(host, 5);
+                        donutStacks = 1;
+                        donutStart = t;
+                        spin = t + FixedDonutSeconds;
+                        donutEnd = spin;
+                        BeginDonut(3);
+                    }
+                    else
+                    {
+                        // 已在河里旋转时不叠加延长秒数，仅激起水花加速旋转冲击
+                        donutStacks = Mathf.Min(6, donutStacks + 1);
+                        fx.PlayDonutBurst(host.rig.position, true);
                     }
                     break;
-                case 5:
-                    float bombDelay = Mathf.Max(3.2f, g.seconds) * .24f;
-                    hits.Enqueue(new Hit { amount = gain, tier = tier, at = t + bombDelay });
+
+                case 4: // 能量电池：高压电直接抽干湖水 + 大量鲜鱼源源不断飞向主播！
+                    fx.Cast(4, g, 2);
+                    fast = Mathf.Max(fast, t) + BatteryDrainSeconds;
+                    drain = t + BatteryDrainSeconds;
+                    StartShow(6, 2, BatteryDrainSeconds);
+                    Vector3 lakeCenter = new Vector3(Vertical ? -0.5f : 1.5f, 0.12f, 7.2f);
+                    fx.SpawnFishJumpToActor(host, 10, lakeCenter, true, 1.15f);
+                    host.caught += 35;
                     break;
-                case Mirror:
-                    guard += gain;
-                    if (final) reflect += gain;
+
+                case 5: // 爱的爆炸：炸飞鱼群扣鱼 + 直接把主播炸飞到外太空星空背景！
+                    fx.Cast(5, g, 3);
+                    hits.Enqueue(new Hit { at = t + 0.62f });
                     break;
             }
         }
 
         void ResolveGifts()
         {
-            if (controls.Count > 0 && t >= jet && t >= spin && t >= drain)
-                StartControl(controls.Dequeue());
-
             int n = hits.Count;
             while (n-- > 0)
             {
                 var hit = hits.Dequeue();
                 if (t < hit.at) { hits.Enqueue(hit); continue; }
+                if (ShieldActive) continue;
 
-                host.caught = Mathf.Max(0, host.caught - lostFish * hit.amount);
+                // 1. 炸鱼：扣除渔获并将身后地面鱼堆沿高抛物线全部炸飞出屏！
+                int deduct = Mathf.Max(20, lostFish);
+                host.caught = Mathf.Max(0, host.caught - deduct);
+                host.progress = 0f;
+                shock = Mathf.Max(shock, 1.35f);
+                fx.PlayBombDetonation(host.transform.position, 1.25f, true);
+                fx.SpawnBombFishEruption(22);
 
-                bangTier = Mathf.Clamp(hit.tier, 1, 3);
-                bangStart = t;
-                bangSpan = bangTier == 2 ? 3.85f : (bangTier == 3 ? 2.65f : 1.95f);
-                bang = t + bangSpan;
-                lastBombBounceIdx = 0;
-                shock = Mathf.Max(shock, 1.05f + 0.18f * bangTier);
-
-                if (bangTier >= 3)
-                    host.TriggerCharredSoot(7.8f);
-
-                // 从主播身后地面的鱼堆里沿慢速高抛物线喷泉式把鱼全部炸飞出屏幕外！
-                int fishBlastCount = 14 + 5 * bangTier;
-                fx.SpawnBombFishEruption(fishBlastCount);
-
-                Hint(bangTier >= 3
-                    ? ("十连核爆！老周被炸得焦黑冒烟 · 鱼飞出屏！剩 " + host.caught + " 条")
-                    : (bangTier == 2
-                        ? ("五连弹跳轰炸！老周连摔三下抖出满地道具 · 剩 " + host.caught + " 条")
-                        : ("轰隆！老周被炸飞上天 · 鱼抛物线飞出屏！剩 " + host.caught + " 条")), 2.3f);
+                // 2. 飞到外太空背景：若处于甜甜圈河转中先中断河转，把主播一路炸上深空星海（苍龙鲸鲨漫游背景）！
+                if (spin > t)
+                {
+                    spin = 0f;
+                    StopDonut();
+                }
+                jetStart = t;
+                jetSpan = BombSpaceSeconds;
+                jet = t + BombSpaceSeconds;
+                StartShow(7, 3, BombSpaceSeconds);
             }
         }
 
         public void Impact(int id, Vector3 point, Color c, int tier)
         {
-            shock = Mathf.Max(shock, id >= 5 && id < Mirror ? 1.05f : .48f);
-            fx.Splash(point, c, (id >= 5 ? 115 : 54) + tier * 22);
+            shock = Mathf.Max(shock, id == 5 ? 1.15f : .48f);
+            fx.Splash(point, c, (id == 5 ? 120 : 54) + tier * 20);
         }
     }
 }
