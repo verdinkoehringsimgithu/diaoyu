@@ -1,9 +1,3 @@
-// Translated from Godot4_Earth_Water_Wind_Spells/fx/shared/water_band.gdshader
-// Designed for an uncapped unit cylinder mesh (radius = 1, y in [-0.5, 0.5]).
-// Supports 3 shapes via parameters:
-//   1) Water Crown (splash burst flinging droplets: _Flare > 0, _Fingers > 0)
-//   2) Expanding Tidal Wave (_RadiusFrom -> _RadiusTo, _Waves > 0)
-//   3) Swirling Water Ribbon (_Arc < 1, _Spin != 0)
 Shader "QingLan/GD_WaterBand"
 {
     Properties
@@ -94,56 +88,27 @@ Shader "QingLan/GD_WaterBand"
 
             half4 frag(v2f i) : SV_Target
             {
-                float u = i.params.x;
                 float v = i.params.y;
-                float tall = i.params.z;
-                float around = i.params.w;
                 float t = i.tAndFront.x;
-
-                float y = v * tall;
-                bool isRibbon = _Arc < 0.999;
-                float k = frac(u - _Time.y * _Spin) / max(_Arc, 0.001);
-                float taper = isRibbon ? (smoothstep(0.0, 0.25, k) * (1.0 - smoothstep(0.7, 1.0, k)) * step(k, 1.0)) : 1.0;
-                float bump = 0.5 + 0.5 * sin(u * GD_TAU * _Waves + _Time.y * 3.0);
-                float top = tall * (_Fingers > 0.0 ? 0.62 : 1.0) * lerp(0.86, 1.0, bump);
-
-                float fCnt = max(_Fingers, 1.0);
-                float fu = frac(u * fCnt);
-                float h = fx_hash(float2(floor(u * fCnt), 3.0));
-                float side = (fu - 0.5) * around / fCnt;
-                float reach = tall * 0.3 * lerp(0.45, 1.0, h) * step(0.5, _Fingers);
-                float edge = top + reach * pow(max(1.0 - abs(side) / 0.09, 0.0), 1.5);
-                float dropDenom = 0.05 * step(0.35, h) * step(0.5, _Fingers) + 0.0001;
-                float drop = length(float2(side, y - (top + reach + 0.05 + 0.1 * t))) / dropDenom;
-
-                float lo = isRibbon ? (tall * 0.5 * (1.0 - taper)) : 0.0;
-                float hi = isRibbon ? (tall * 0.5 * (1.0 + taper)) : edge;
-                float d = (hi - y) / max(hi - lo, 0.0001);
-                float aa = clamp(fwidth(d) * 1.5, 0.002, 0.3);
-                float shape = smoothstep(0.0, aa, d) * smoothstep(0.0, aa, 1.0 - d) * step(0.0001, taper);
-
-                float ang = (u - _Time.y * _Spin) * GD_TAU;
-                float streak = step(0.72, fx_noise(float2(cos(ang), sin(ang)) * around * 0.35 + float2(0.0, y * 9.0 / max(tall, 0.05) - _Time.y * 2.0)));
-
-                float3 col = lerp(lerp(_Body.rgb, _Rim.rgb, 0.3), _Body.rgb, smoothstep(0.85, 0.6, d));
-                col = lerp(col, _Shallow.rgb, max(streak * 0.6, smoothstep(0.45, 0.3, d)));
-                col = lerp(col, _Core.rgb, step(d, _Crest) * step(0.0001, _Crest));
-
-                float lineMask = isRibbon ? max(smoothstep(0.1, 0.0, d), smoothstep(0.9, 1.0, d)) : smoothstep(0.035, 0.0, d);
-                col = lerp(col, _Rim.rgb, lineMask);
-
-                float3 viewDir = normalize(_WorldSpaceCameraPos - i.worldPos);
-                if (dot(normalize(i.worldNormal), viewDir) < 0.0)
-                {
-                    col = lerp(col, _Rim.rgb, 0.45);
-                }
-
-                float drops = (1.0 - step(1.0, drop)) * (1.0 - shape);
-                col = lerp(col, lerp(_Core.rgb, _Rim.rgb, smoothstep(0.6, 0.8, drop)), drops);
-
-                float window = (_FadeIn > 0.0 ? smoothstep(0.0, _FadeIn, t) : 1.0) * (1.0 - smoothstep(_FadeFrom, 1.0, t));
-                float alpha = max(shape, drops) * _Opacity * window;
-                return half4(col, saturate(alpha));
+                // Periodic coordinates keep the seam closed as the sheet breaks up.
+                float angle = i.params.x * GD_TAU;
+                float2 radial = float2(cos(angle),sin(angle));
+                float swell = fx_noise(radial*_Fingers*.57 + t*.55);
+                float2 flow = radial*(13+v*1.7) + float2(v*2-t*3,v*4-t*2);
+                float fold = fx_noise(flow);
+                float bubbles = fx_noise(flow*3.7);
+                float edge = .16+.55*swell+.21*fold+.08*bubbles;
+                float d = edge-v;
+                float aa = clamp(fwidth(d),.015,.14);
+                float mask = smoothstep(-aa,aa,d) * smoothstep(0,.11,v);
+                float holes = smoothstep(.18,.42,fold+.3*bubbles-.28*t-.14*v);
+                float foam = 1-smoothstep(0,.085+aa,abs(d));
+                float sheen = smoothstep(.5,.93,fold+.22*bubbles);
+                float3 water = lerp(_Rim.rgb,_Body.rgb,fold);
+                water = lerp(water,_Shallow.rgb,sheen);
+                water = lerp(water,_Core.rgb,saturate(foam+.55*smoothstep(.72,.95,bubbles)));
+                float opacity = (.26+.33*sheen+.68*foam)*holes*mask;
+                return half4(water,opacity*_Opacity*(1-smoothstep(.44,1,t)));
             }
             ENDCG
         }

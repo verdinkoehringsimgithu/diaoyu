@@ -750,8 +750,7 @@ namespace QingLan
             if (vfx == null) return;
             if (boatCrash)
             {
-                vfx.SpawnWinterFrostNova(new Vector3(pos.x, 0.06f, pos.z), 3.2f, 0.92f);
-                vfx.EmitStarExplosion(pos + Vector3.up * 0.9f, new Color(1f, 0.65f, 0.88f), 2.3f);
+                Splash(new Vector3(pos.x, .045f, pos.z), Color.white, 80);
             }
             else
             {
@@ -765,8 +764,7 @@ namespace QingLan
             if (vfx == null) return;
             if (floodWave)
             {
-                vfx.EmitS17Tornado(new Vector3(pos.x, 0.12f, pos.z), false, 3.8f, 1.2f);
-                vfx.SpawnWinterFrostNova(new Vector3(pos.x, 0.06f, pos.z), 4.8f, 0.92f);
+                Splash(new Vector3(pos.x, .045f, pos.z), Color.white, 155);
             }
             else
             {
@@ -788,8 +786,7 @@ namespace QingLan
             else
             {
                 // 单刷 / 五连：高压水柱喷涌顶起玩家！
-                vfx.SpawnWinterFrostNova(new Vector3(padPos.x, 0.08f, padPos.z), 3.2f + 0.6f * level, 0.92f);
-                vfx.EmitS17Tornado(padPos, false, 2.8f + 0.4f * level, 1.15f);
+                Splash(new Vector3(padPos.x, .045f, padPos.z), Color.white, 80 + 16 * level);
             }
         }
 
@@ -1159,7 +1156,7 @@ namespace QingLan
         // ------------------------------------------------------------------
         public void JetFoam(Vector3 pos, bool blue)
         {
-            if (vfx != null) vfx.EmitJetSpray(pos, blue);
+            if (vfx != null) { vfx.EmitJetSpray(pos, blue); return; }
             Speck(pos, new Vector3(Random.Range(-1.05f, 1.05f), Random.Range(4.8f, 8.6f), Random.Range(-1.05f, 1.05f)),
                 blue ? Color.cyan : Color.white, .20f, .58f);
         }
@@ -1177,12 +1174,11 @@ namespace QingLan
             else if (onWater)
             {
                 Shader.SetGlobalVector("_QLWave", new Vector4(p.x, p.z, Time.time, Clamp01(count / 40f)));
-                Shader.SetGlobalColor("_QLColor", c);
+                Shader.SetGlobalColor("_QLColor", new Color(.055f, .10f, .12f));
                 if (vfx != null)
                 {
                     vfx.EmitWaterSplash(p, c, count, lake ? lake.volume : 0.5f);
-                    if (count >= 120)
-                        vfx.SpawnWinterFrostNova(new Vector3(p.x, 0.06f, p.z), 4.4f, 0.88f);
+                    return;
                 }
             }
             else if (vfx != null)
@@ -1211,6 +1207,7 @@ namespace QingLan
             {
                 int intensity = idx == 1 ? (host ? 38 : 18) : (host ? 16 : 10);
                 vfx.EmitWaterSplash(p, new Color(.72f, .98f, .96f, .92f), intensity, 0f);
+                return;
             }
 
             int count = idx == 1 ? (host ? 24 : 10) : (host ? 10 : 5);

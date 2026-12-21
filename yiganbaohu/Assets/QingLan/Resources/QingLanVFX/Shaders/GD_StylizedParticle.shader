@@ -14,7 +14,7 @@ Shader "QingLan/GD_StylizedParticle"
     {
         _MainTex ("Sprite / Flipbook Texture", 2D) = "white" {}
         _NoiseTex ("Noise Texture", 2D) = "gray" {}
-        [Enum(TextureFlipbook,0,SoftDot,1,FourPointStar,2,CrossFlare,3,Streak,4,Ring,5,NoisyPuff,6,Twinkle,7)] _Shape ("Shape", Float) = 0
+        [Enum(QingLan.LakeParticleShape)] _Shape ("Shape", Float) = 0
         [Enum(UnityEngine.Rendering.BlendMode)] _DstBlend ("Dest Blend (1=Add, 10=Alpha)", Float) = 1
         [HDR] _Tint ("Tint Color", Color) = (1, 1, 1, 1)
         [HDR] _SecondaryTint ("Secondary / Edge Color", Color) = (1, 0.75, 0.35, 1)

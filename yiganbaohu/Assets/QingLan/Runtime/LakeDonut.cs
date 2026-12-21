@@ -180,7 +180,6 @@ namespace QingLan
                 if (hit && delta.sqrMagnitude < 10.5f && (b.at == 0 || t - b.at > 1.25f))
                 {
                     b.at = t;
-                    fx.Splash(p.position, Color.cyan, 64);
                     fx.PlayDonutBurst(p.position, true);
                     PlaySfx(SfxKind.DonutBoatBump);
                     SpawnBoatCrashDebris(p.position);
@@ -300,7 +299,6 @@ namespace QingLan
                 {
                     nextSpray = t + 0.08f;
                     var water = new Vector3(centre.x, 0.05f, centre.z);
-                    fx.Water(water, false, 1);
                     fx.Splash(water, new Color(.38f, .90f, 1f), 24);
                 }
             }

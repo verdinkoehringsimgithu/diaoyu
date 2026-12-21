@@ -1296,7 +1296,6 @@ namespace QingLan
                             if (fx != null)
                             {
                                 fx.Water(waterSpot, host, 1);
-                                if (host) fx.Splash(waterSpot, new Color(.42f, .88f, 1f), 20);
                             }
                             currentAnimState = "";
                             PlayAnim("Spin_Strike", 0.08f);

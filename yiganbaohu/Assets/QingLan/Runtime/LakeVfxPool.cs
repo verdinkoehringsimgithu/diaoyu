@@ -11,6 +11,19 @@ using OddJelly.WinterLight;
 
 namespace QingLan
 {
+    // GD_StylizedParticle._Shape stores these values in materials.
+    public enum LakeParticleShape
+    {
+        TextureFlipbook = 0,
+        SoftDot = 1,
+        FourPointStar = 2,
+        CrossFlare = 3,
+        Streak = 4,
+        Ring = 5,
+        NoisyPuff = 6,
+        Twinkle = 7
+    }
+
     /// <summary>
     /// High-craft pooled VFX manager combining:
     /// 1) 15 multi-emitter Built-in spell prefabs (OddJelly 7 Light Schools)
@@ -68,8 +81,8 @@ namespace QingLan
 
         // Godot procedural emitters (Custom Vertex Streams: UV.xy, AgePercent.z, StableRandomX.w)
         ParticleSystem ripplePs;
-        ParticleSystem splashSheetPs;
-        ParticleSystem foamPs;
+        ParticleSystem sprayPs;
+        ParticleSystem jetPs;
         ParticleSystem starSparkPs;
 
         // New Bold Character & Slapstick Procedural Emitters
@@ -88,7 +101,6 @@ namespace QingLan
         ParticleSystem electricRingPs;
         ParticleSystem explosionFlipPs;
         ParticleSystem starExplosionPs;
-        ParticleSystem wavyWaterPs;
         ParticleSystem bigHitFlipPs;
         ParticleSystem fireRingFlipPs;
         ParticleSystem impactWhiteFlipPs;
@@ -418,27 +430,17 @@ namespace QingLan
 
         void BuildProceduralEmitters()
         {
-            // 1. Sunlit jade-white water ripple rings
-            var matRipple = new Material(shRippleSplash) { name = "GD_Mat_SunlitRipple" };
-            matRipple.SetFloat("_Mode", 0f);
-            matRipple.SetFloat("_Ticks", 6f);
-            matRipple.SetFloat("_Thickness", 0.14f);
-            matRipple.SetFloat("_Pop", 0.24f);
-            matRipple.SetColor("_Shallow", new Color(0.35f, 0.86f, 0.86f, 0f));
-            ripplePs = CreateProceduralEmitter("PS_SunlitRipples", matRipple, 384, 0f, ParticleSystemRenderMode.HorizontalBillboard, 0);
+            var wake = new Material(shRippleSplash) { name = "Lake_SurfaceWake" };
+            wake.SetFloat("_Mode", 0f);
+            ripplePs = CreateProceduralEmitter("PS_SurfaceWake", wake, 128, 0f, ParticleSystemRenderMode.HorizontalBillboard, 0);
+            var drops = new Material(shRippleSplash) { name = "Lake_Spray" };
+            drops.SetFloat("_Mode", 1f);
+            sprayPs = CreateProceduralEmitter("PS_LakeSpray", drops, 384, 1f,
+                ParticleSystemRenderMode.Stretch, 0, 1f, .68f, false, 1.12f, .014f);
 
-            // 2. Upright water splash burst
-            var matSplash = new Material(shRippleSplash) { name = "GD_Mat_SunlitSplash" };
-            matSplash.SetFloat("_Mode", 1f);
-            matSplash.SetFloat("_Fingers", 9f);
-            matSplash.SetColor("_Core", new Color(1f, 1f, 1f, 0.90f));
-            splashSheetPs = CreateProceduralEmitter("PS_SunlitSplashSheet", matSplash, 140, 0f, ParticleSystemRenderMode.Billboard, 0, 0.65f, 1.25f);
-
-            // 3. Popping 7-bubble water foam
-            var matFoam = new Material(shFoamPuff) { name = "GD_Mat_SunlitFoam" };
-            matFoam.SetFloat("_Mode", 0f);
-            matFoam.SetFloat("_Opacity", 0.68f);
-            foamPs = CreateProceduralEmitter("PS_SunlitFoam", matFoam, 360, 0.12f, ParticleSystemRenderMode.Billboard, MicroVfxLayer, 0.55f, 1.15f);
+            // Keep sustained jets from exhausting the fishing spray budget.
+            jetPs = CreateProceduralEmitter("PS_JetSpray", drops, 360, 1f,
+                ParticleSystemRenderMode.Stretch, 0, 1f, .55f, true, 1.2f, .015f);
 
             // 4. Crisp 4-point star sparkles
             var matStar = new Material(shStylizedParticle) { name = "GD_Mat_FourPointStar" };
@@ -516,7 +518,6 @@ namespace QingLan
             electricRingPs  = CreateFlipbookEmitter("PS_ElectricRing_6x5", LoadTex("electric_ring_6x5"), 6, 5, true, 1.85f, 160, 0f, 0, 0.8f, 1.35f);
             explosionFlipPs = CreateFlipbookEmitter("PS_Explosion_6x5", LoadTex("explosion_6x5"), 6, 5, false, 1.25f, 64, -0.04f, 0, 0.8f, 1.35f);
             starExplosionPs = CreateFlipbookEmitter("PS_StarExplosion_6x5", LoadTex("star_explosion_6x5"), 6, 5, true, 1.65f, 96, 0f, 0, 0.75f, 1.35f);
-            wavyWaterPs     = CreateFlipbookEmitter("PS_WavyWater_6x5", LoadTex("wavy_blue_6x5"), 6, 5, true, 1.45f, 96, 0.08f, 0, 0.75f, 1.3f);
             bigHitFlipPs      = CreateFlipbookEmitter("PS_BigHit_6x5", LoadTex("big_hit_6x5"), 6, 5, true, 1.55f, 72, 0f, 0, 0.78f, 1.28f);
             fireRingFlipPs    = CreateFlipbookEmitter("PS_FireRing_6x5", LoadTex("fire_ring_6x5"), 6, 5, true, 1.65f, 72, 0f, 0, 0.82f, 1.32f);
             impactWhiteFlipPs = CreateFlipbookEmitter("PS_ImpactWhite_6x4", LoadTex("impact_white_6x4"), 6, 4, true, 1.60f, 72, 0f, 0, 0.82f, 1.25f);
@@ -543,6 +544,7 @@ namespace QingLan
                 go.AddComponent<MeshFilter>().sharedMesh = openCylinderMesh;
                 var mr = go.AddComponent<MeshRenderer>();
                 mr.sharedMaterial = waterBandSharedMat;
+                mr.localBounds = new Bounds(Vector3.up * .6f, new Vector3(6f, 1.6f, 6f));
                 mr.shadowCastingMode = ShadowCastingMode.Off;
                 mr.receiveShadows = false;
                 go.SetActive(false);
@@ -1282,7 +1284,7 @@ namespace QingLan
         public void EmitJetSpray(Vector3 pos, bool blue)
         {
             Color foamCol = blue ? new Color(0.55f, 0.96f, 1f, 0.92f) : new Color(0.98f, 1f, 1f, 0.90f);
-            if (foamPs)
+            if (jetPs)
             {
                 for (int i = 0; i < 2; i++)
                 {
@@ -1291,14 +1293,12 @@ namespace QingLan
                         position = pos + Random.insideUnitSphere * 0.22f,
                         velocity = new Vector3(Random.Range(-1.1f, 1.1f), Random.Range(4.2f, 8.2f), Random.Range(-1.1f, 1.1f)),
                         startColor = foamCol,
-                        startSize = Random.Range(0.35f, 0.72f),
+                        startSize = Random.Range(0.065f, 0.16f),
                         startLifetime = Random.Range(0.42f, 0.72f)
                     };
-                    foamPs.Emit(ep, 1);
+                    jetPs.Emit(ep, 1);
                 }
             }
-            if (wavyWaterPs && Time.frameCount % 3 == 0)
-                EmitOne(wavyWaterPs, pos + Vector3.up * 0.3f, Random.Range(1.25f, 1.95f), 0.42f, foamCol);
             if (Time.frameCount % 5 == 0)
                 EmitRipple(pos, foamCol, 1.85f, 0.6f);
         }
@@ -1309,46 +1309,48 @@ namespace QingLan
             bool isBig = intensity >= 52;
             bool isMedium = intensity >= 18;
 
-            float ringSize = isBig ? 3.8f : isMedium ? 2.15f : (intensity <= 10 ? 0.95f : 1.42f);
-            EmitRipple(waterPos, tint, ringSize, isBig ? 1.12f : 0.82f);
+            float scale = isBig ? Mathf.Clamp(intensity / 80f, 1f, 1.45f) : isMedium ? .55f : .31f;
+            Color water = Color.Lerp(new Color(.76f, .92f, .95f), tint, .09f);
+            EmitRipple(waterPos, water, 4.4f * scale, isBig ? 1.35f : .86f);
             if (isMedium)
-                EmitRipple(waterPos, Color.white, ringSize * 0.62f, 0.52f);
+                SpawnWaterCrown(waterPos, .18f * scale, 1.14f * scale, .74f * scale,
+                    .52f, 7f, isBig ? .55f : .36f, water);
 
-            int foamCount = isBig ? 12 : isMedium ? 6 : 2;
-            for (int i = 0; i < foamCount; i++)
+            // End each ballistic flight as the drop returns to the lake.
+            int count = isBig ? 32 : isMedium ? 12 : 6;
+            float phase = Random.value * 6.283185f;
+            float speed = Mathf.Sqrt(scale);
+            float gravity = Mathf.Max(.1f, -Physics.gravity.y);
+            for (int i = 0; i < count; ++i)
             {
-                Vector2 rnd = Random.insideUnitCircle * (isBig ? 0.95f : 0.35f);
-                var ep = new ParticleSystem.EmitParams
-                {
-                    position = waterPos + new Vector3(rnd.x, 0.06f, rnd.y),
-                    velocity = new Vector3(rnd.x * 1.55f, Random.Range(0.45f, isBig ? 1.85f : 1.05f), rnd.y * 1.55f),
-                    startSize = Random.Range(0.28f, isBig ? 0.72f : 0.45f),
-                    startLifetime = Random.Range(0.42f, 0.78f),
-                    startColor = new Color(1f, 1f, 1f, 0.86f)
-                };
-                foamPs.Emit(ep, 1);
+                float angle = phase + i * 2.39996f;
+                Vector3 dir = new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle));
+                float up = Random.Range(1.3f, 4.1f) * speed;
+                sprayPs.Emit(new ParticleSystem.EmitParams {
+                    position = waterPos + dir * (.19f * scale),
+                    velocity = dir * (Random.Range(.8f, 2.85f) * speed) + Vector3.up * up,
+                    startLifetime = 2f * up / gravity,
+                    startSize = Random.Range(.036f, .105f) * speed,
+                    startColor = water
+                }, 1);
             }
+            if (isMedium) PlayWaterSfx(isBig, volume);
+        }
 
-            if (isMedium)
-            {
-                EmitOne(splashSheetPs, waterPos + Vector3.up * 0.24f, isBig ? 2.55f : 1.38f, isBig ? 0.48f : 0.36f,
-                    new Color(1f, 1f, 1f, 0.88f));
-
-                if (wavyWaterPs)
-                    EmitOne(wavyWaterPs, waterPos + Vector3.up * 0.32f, isBig ? 2.8f : 1.5f, 0.46f, Color.Lerp(Color.white, tint, 0.4f));
-
-                SpawnWaterCrown(
-                    waterPos,
-                    isBig ? 0.32f : 0.16f,
-                    isBig ? 1.65f : 0.68f,
-                    isBig ? 1.35f : 0.64f,
-                    isBig ? 0.62f : 0.46f,
-                    isBig ? 10f : 8f,
-                    isBig ? 0.56f : 0.42f,
-                    tint);
-
-                PlayWaterSfx(isBig, volume);
-            }
+        void ApplyWaterBand(WaterBandSlot wb, float age)
+        {
+            wb.mr.GetPropertyBlock(mpb);
+            mpb.SetFloat("_ManualAge", age);
+            mpb.SetFloat("_RadiusFrom", wb.rFrom);
+            mpb.SetFloat("_RadiusTo", wb.rTo);
+            mpb.SetFloat("_Height", wb.height);
+            mpb.SetFloat("_Flare", wb.flare);
+            mpb.SetFloat("_Fingers", wb.fingers);
+            mpb.SetColor("_Core", wb.core);
+            mpb.SetColor("_Body", wb.body);
+            mpb.SetColor("_Rim", wb.rim);
+            mpb.SetColor("_Shallow", wb.shallow);
+            wb.mr.SetPropertyBlock(mpb);
         }
 
         public void SpawnWaterCrown(Vector3 pos, float rFrom, float rTo, float height, float flare, float fingers, float duration, Color tint)
@@ -1374,6 +1376,8 @@ namespace QingLan
             slot.tr.position = new Vector3(pos.x, 0.03f, pos.z);
             slot.tr.rotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
             slot.tr.localScale = Vector3.one;
+            // Reset stale material properties before the first rendered frame.
+            ApplyWaterBand(slot, 0f);
             if (!slot.go.activeSelf) slot.go.SetActive(true);
         }
 
@@ -1488,10 +1492,10 @@ namespace QingLan
         {
             foreach (var ps in new[]
             {
-                ripplePs, splashSheetPs, foamPs, starSparkPs,
+                ripplePs, sprayPs, jetPs, starSparkPs,
                 curseBlackFlamePs, curseRedFlamePs, gloomCloudPs, gloomRainPs, auraStreakPs, shockRingPs,
                 heartPopPs, plumpHeartPs, coinFlashPs, shootingStarPs, electricRingPs,
-                explosionFlipPs, starExplosionPs, wavyWaterPs,
+                explosionFlipPs, starExplosionPs,
                 bigHitFlipPs, fireRingFlipPs, impactWhiteFlipPs,
                 s17FireballPs, s17GroundEruptionPs, s17RocketBarragePs,
                 s17TornadoPs, s17TornadoPurplePs, s17OrbitOrbsPs
@@ -1550,18 +1554,7 @@ namespace QingLan
                     wb.go.SetActive(false);
                     continue;
                 }
-                wb.mr.GetPropertyBlock(mpb);
-                mpb.SetFloat("_ManualAge", age);
-                mpb.SetFloat("_RadiusFrom", wb.rFrom);
-                mpb.SetFloat("_RadiusTo", wb.rTo);
-                mpb.SetFloat("_Height", wb.height);
-                mpb.SetFloat("_Flare", wb.flare);
-                mpb.SetFloat("_Fingers", wb.fingers);
-                mpb.SetColor("_Core", wb.core);
-                mpb.SetColor("_Body", wb.body);
-                mpb.SetColor("_Rim", wb.rim);
-                mpb.SetColor("_Shallow", wb.shallow);
-                wb.mr.SetPropertyBlock(mpb);
+                ApplyWaterBand(wb, age);
             }
         }
     }

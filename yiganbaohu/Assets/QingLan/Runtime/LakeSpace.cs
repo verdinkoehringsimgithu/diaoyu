@@ -261,7 +261,6 @@ namespace QingLan
             if (u > .81f && !a.fired)
             {
                 a.fired = true;
-                fx.Splash(p, IceColor, 155);
                 fx.PlayAirdropImpact(p, true);
                 shock = .92f;
             }

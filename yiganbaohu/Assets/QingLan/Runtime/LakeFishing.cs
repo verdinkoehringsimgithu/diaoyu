@@ -92,7 +92,6 @@ namespace QingLan
                 KickCamera(.28f);
                 fx.Splash(host.waterSpot, new Color(.65f, .98f, 1f), 32);
                 PlaySfx(SfxKind.BiteAlarm);
-                fx.Water(host.waterSpot, false, 2);
                 return;
             }
 
