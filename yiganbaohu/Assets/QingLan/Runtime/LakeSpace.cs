@@ -49,11 +49,11 @@ namespace QingLan
             "Flounder", "TropFishA", "GreenFrog", "Octopus"
         };
 
-        // 十连太空喷射时在深空背景慢速灵动游弋的巨鲸、鲨鱼、海豚、魔鬼鱼与潮汐海龙
+        // 十连太空喷射的深空背景只保留鲸、鱼和鲨类，不再出现与礼物设定无关的海龙。
         static readonly string[] CosmicBackgroundBeasts =
         {
             "BabyWhale", "MantaRay", "PolyShark", "Hammerhead",
-            "Dolphin", "TideDragon", "ReefShark", "CrownKoi"
+            "Dolphin", "ReefShark", "CrownKoi"
         };
 
         Transform cachedDragonHead;
@@ -278,12 +278,11 @@ namespace QingLan
         {
             fx.PlayRocketLaunch(host.transform.position, a.level);
 
-            // 0: 52 节蜿蜒苍龙（×1/×5 在高空盘旋环绕，×10 在深空背景慢速灵动游弋，绝不再垫在玩家脚底下！）
-            var dragonTr = a.Add(Prop(a.root, gifts[7].model, 1f));
-            CacheDragonSegments(dragonTr);
-
             if (a.level <= 2)
             {
+                // 单刷/五连保留高空盘旋龙演出；十连爱的爆炸改用无龙的深空鱼群背景。
+                var dragonTr = a.Add(Prop(a.root, gifts[7].model, 1f));
+                CacheDragonSegments(dragonTr);
                 // 1..N: 单刷/五连喷射时从天而降的各种 3D 鱼雨（整体增大 +32%，且每条鱼大小各异！）
                 int rainCount = a.level == 2 ? 18 : 13;
                 for (int i = 0; i < rainCount; i++)
@@ -294,7 +293,7 @@ namespace QingLan
             }
             else
             {
-                // 1..8: 十连飞入外太空时，在深空背景里慢速灵动游弋的鲸鱼、鲨鱼、海豚、魔鬼鱼与海龙！
+                // 十连飞入外太空时，在深空背景里慢速游弋的鲸鱼、鲨鱼、海豚、魔鬼鱼与锦鲤。
                 for (int i = 0; i < CosmicBackgroundBeasts.Length; i++)
                 {
                     float sc = i == 0 ? 1.85f : (i <= 3 ? 1.48f : 1.28f);
@@ -386,7 +385,7 @@ namespace QingLan
             }
             else
             {
-                // === 组刷 10 超能喷射（Item 14）：飞到外太空 + 苍龙、蓝鲸、大白鲨、双髻鲨、海豚、魔鬼鱼在背景慢速灵动游弋！ ===
+                // === 组刷 10 超能喷射（Item 14）：飞入深空，主播失重漂浮，背景鱼群缓慢游弋。 ===
                 skyLift = plateau * 58f;
                 orbit = plateau;
                 Shader.SetGlobalFloat("_QLSpace", orbit);
@@ -406,23 +405,18 @@ namespace QingLan
                         fx.JetFoam(host.rig.position - Vector3.up * (0.15f + k * 0.42f), k % 2 == 0);
                 }
 
-                // 52 节苍龙在主角身后的深空星空背景里缓慢蜿蜒游弋！
-                var spaceDragon = a.parts[0];
                 bool showCosmic = u > 0.16f && u < 0.86f;
-                spaceDragon.gameObject.SetActive(showCosmic);
                 Vector3 bgAnchor = V(Vertical ? -0.5f : 0f, host.rig.position.y + 1.8f, host.transform.position.z + 15.5f);
-                if (showCosmic)
-                    AnimateArticulatedDragon(spaceDragon, true, bgAnchor, 0.68f * fade);
 
-                // 蓝鲸、魔鬼鱼、大白鲨、锤头鲨、海豚、潮汐海龙在深空背景 (z = +10..+23m) 沿柔和 S 曲线慢速灵动巡游！
+                // 鲸、魔鬼鱼、鲨类、海豚与锦鲤在深空背景 (z = +10..+23m) 沿柔和 S 曲线巡游。
                 int beastEnd = a.parts.Count - 3;
-                for (int i = 1; i < beastEnd; i++)
+                for (int i = 0; i < beastEnd; i++)
                 {
                     var cr = a.parts[i];
                     cr.gameObject.SetActive(showCosmic);
                     if (!showCosmic) continue;
 
-                    int k = i - 1;
+                    int k = i;
                     Vector3 posNow = EvaluateCosmicBeastSwimPos(bgAnchor, k, t);
                     Vector3 posNext = EvaluateCosmicBeastSwimPos(bgAnchor, k, t + 0.08f);
                     cr.position = posNow;

@@ -19,10 +19,29 @@ Shader "QingLan/Mountain" {
    struct v2f {float4 pos:SV_POSITION;float3 ray:TEXCOORD0;};
    sampler2D _MainTex;
    float _QLSpace;
-   float hash21(float2 v){return frac(sin(dot(v,float2(41.3,289.1)))*43758.5453);}
+   float hash21(float2 v){v=frac(v*float2(.1031,.1030));v+=dot(v,v.yx+33.33);return frac((v.x+v.y)*v.x);}
+   float hash31(float3 v){v=frac(v*.1031);v+=dot(v,v.zyx+31.32);return frac((v.x+v.y)*v.z);}
    float cloud(float2 p){
     float2 g=floor(p),u=frac(p);u=u*u*(3-2*u);
     return lerp(lerp(hash21(g),hash21(g+float2(1,0)),u.x),lerp(hash21(g+float2(0,1)),hash21(g+1),u.x),u.y);
+   }
+   float noise3(float3 p){
+    float3 g=floor(p),u=frac(p);u=u*u*(3-2*u);
+    float a=hash31(g),b=hash31(g+float3(1,0,0));
+    float c=hash31(g+float3(0,1,0)),d=hash31(g+float3(1,1,0));
+    float e=hash31(g+float3(0,0,1)),f=hash31(g+float3(1,0,1));
+    float h=hash31(g+float3(0,1,1)),j=hash31(g+float3(1,1,1));
+    return lerp(lerp(lerp(a,b,u.x),lerp(c,d,u.x),u.y),lerp(lerp(e,f,u.x),lerp(h,j,u.x),u.y),u.z);
+   }
+   float starLayer(float2 p,float scale,float sparse,float time){
+    float2 g=floor(p*scale),f=frac(p*scale);
+    float seed=hash21(g+float2(19.7,53.1));
+    float2 jitter=float2(hash21(g+7.3),hash21(g+31.8))*.72+.14;
+    float radius=length(f-jitter);
+    float size=lerp(.012,.034,hash21(g+13.9));
+    float disk=1-smoothstep(size*.34,size,radius);
+    float twinkle=.76+.24*sin(time*(1.3+4.2*seed)+seed*6.2831);
+    return disk*step(sparse,seed)*twinkle*(.55+.65*seed);
    }
    float _Mist,_Brightness,_Shift;
    v2f vert(appdata_base v){
@@ -45,27 +64,42 @@ Shader "QingLan/Mountain" {
     c=lerp(c,float3(.66,.85,.94),_Mist*saturate(1-abs(d.y)*18));
     if(_QLSpace>0){
      float2 q=d+float2(0,lerp(.258,.089,a));
-     float fogBank=cloud(q*6+t*.14)+.5*cloud(q*13)+.22*cloud(q*42+t*.2);
-     float3 vapor=lerp(float3(.095,.36,.75),float3(1,1,.99),smoothstep(.56,1.36,fogBank-q.y));
-     c=lerp(c,vapor,smoothstep(.02,.42,_QLSpace));
-     float2 grid=q*51,cell=floor(grid);
-     float2 jitter=float2(hash21(cell+6.7),hash21(cell-9.8))*.65+.175;
-     float star=saturate(1-length(frac(grid)-jitter)*6)*step(.78,hash21(cell));
-     float3 space=float3(.009,.012,.055)+float3(.16,.07,.29)*pow(saturate(fogBank-abs(q.y+q.x*.55)),3)+star*2;
+     float n0=cloud(q*3.2+float2(t*.006,-t*.003));
+     float n1=cloud(q*7.4-float2(t*.009,t*.005));
+     float n2=cloud(q*18.0+float2(t*.014,-t*.011));
+     float nebNoise=n0*.56+n1*.30+n2*.14;
+     float band=exp(-pow((q.y+q.x*.24+.035)*3.1,2));
+     float nebDensity=smoothstep(.38,.70,nebNoise)*band;
+     float3 nebTint=lerp(float3(.11,.025,.25),float3(.025,.15,.34),saturate(n1*.8+n2*.35-.22));
+     float star=starLayer(q,48,.972,t)+starLayer(q+float2(.37,.16),101,.989,t)*.82;
+     float3 space=float3(.003,.006,.019)+nebTint*nebDensity*.72+float3(.19,.23,.50)*star;
      float2 earth=(q-float2(.21,-.76))/.59;
      float radius=length(earth);
-     space+=float3(.15,.47,1)*exp(-abs(radius-1)*38);
      if(radius<1){
        float3 N=float3(earth,sqrt(saturate(1-radius*radius)));
-       float2 map=float2(atan2(N.x,N.z)+.012*t,asin(clamp(N.y,-1,1)));
-       float terrain=cloud(map*5)+.36*cloud(map*19)+.14*cloud(map*58);
-       float clouds=cloud(map*18+t*.02)+.52*cloud(map*56);
-       float3 globe=lerp(float3(.013,.16,.62),float3(.18,.53,.31),smoothstep(.72,.79,terrain));
-       globe=lerp(globe,float3(.97,.99,1),smoothstep(.76,1.15,clouds));
-       space=globe*(.05+saturate(dot(N,float3(-.55,.46,.17))))+float3(.13,.62,1)*pow(radius,14);
+       float ca=cos(t*.012),sa=sin(t*.012);
+       float3 P=float3(N.x*ca+N.z*sa,N.y,-N.x*sa+N.z*ca);
+       float continental=noise3(P*4.2+17.3)*.72+noise3(P*8.7-5.1)*.28;
+       float land=smoothstep(.505,.565,continental);
+       float detail=noise3(P*28.0+3.2);
+       float3 ocean=lerp(float3(.006,.035,.13),float3(.015,.24,.43),smoothstep(.39,.69,continental));
+       float3 ground=lerp(float3(.055,.19,.095),float3(.39,.30,.17),smoothstep(.48,.78,detail));
+       ground=lerp(ground,float3(.72,.70,.57),smoothstep(.77,.91,detail)*.43);
+       float3 sunDir=normalize(float3(-.51,.38,.77));
+       float daylight=smoothstep(-.19,.30,dot(N,sunDir));
+       float3 globe=lerp(ocean,ground,land);
+       float cloudField=noise3(P*11.0+float3(2.1,4.7,t*.012));
+       float clouds=smoothstep(.635,.755,cloudField);
+       globe=lerp(globe,float3(.73,.84,.94),clouds*.86);
+       globe=globe*(.045+.955*daylight);
+       float spec=pow(saturate(dot(reflect(-sunDir,N),float3(0,0,1))),28)*(.20+.80*(1-land));
+       globe+=float3(.42,.69,1)*spec*.38;
+       float limb=pow(saturate(1-N.z),3.2);
+       globe+=float3(.025,.30,.94)*limb*(.30+.70*daylight);
+       space=globe;
      }
-     float moonR=length(q-float2(.196,.245));
-     if(moonR<.049)space=float3(.95,.89,.75)*(.6+.4*cloud(q*122));
+     float limbGlow=exp(-abs(radius-1)*46);
+     space+=float3(.025,.28,.98)*limbGlow*.45;
      c=lerp(c,space,smoothstep(.56,.93,_QLSpace));
     }
     return half4(c*_Brightness,1);
