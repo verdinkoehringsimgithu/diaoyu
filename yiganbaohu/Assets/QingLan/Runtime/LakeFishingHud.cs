@@ -9,8 +9,10 @@ namespace QingLan
         void FishingOverlay(bool controls)
         {
             float cx = w * .5f;
-            if (controls && PillClick(new Rect(w - 141, narrow ? 110 : 46, 132, 32),
-                lake.Manual ? "V  切回自动" : "V  第一视角", 15, texBtnTeal, ivory))
+            Rect viewButton = narrow ? new Rect(w - 113f, 113f, 106f, 28f)
+                                     : new Rect(w - 141f, 46f, 132f, 32f);
+            if (controls && PillClick(viewButton,
+                lake.Manual ? "V  切回自动" : "V  第一视角", narrow ? 14 : 15, texBtnTeal, ivory))
                 lake.FishingKey(KeyCode.V);
             if (!lake.AnglerView) return;
             if (lake.prizes.Count > 0) { ShowPrize(cx); return; }
