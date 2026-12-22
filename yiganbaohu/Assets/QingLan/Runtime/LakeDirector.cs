@@ -221,7 +221,7 @@ namespace QingLan
 
         public void Steady()
         {
-            if (Closing || steady) return;
+            if (Closing || FrogActive || steady) return;
             if (t < jet || t < drain || t < spin || t < bang) return;
             if (host.progress < .75f) return;
             steady = true;
@@ -273,7 +273,6 @@ namespace QingLan
             playingTour = finished = roundSettled = false;
             t = fast = spin = bang = bangStart = bangSpan = jet = jetStart = jetSpan = donutSpinAngle = shock = camVerticalFollow = 0;
             strong = shoe = pillStacks = donutStacks = bangTier = 0;
-            hostPancakeY = 1f;
             ResetGifts();
             ResetAudioRoundState();
             seats[0].ClearCharredSoot();
@@ -359,8 +358,8 @@ namespace QingLan
 
             float mirrorShowFade = ShieldActive ? Mathf.Clamp01(ShieldRemaining / 0.6f) : 0f;
             bool hasGoldAura = strong > 0 || t < goldAuraEnd;
-            host.SetVisualBuffState(shoe, hasGoldAura);
-            fx.StepBuffAuras(shoe, hasGoldAura ? Mathf.Max(1, strong) : 0, pillStacks, ShieldActive ? 2 : 0, mirrorShowFade, fx.Fast, false);
+            host.SetVisualBuffState(0, hasGoldAura);
+            fx.StepBuffAuras(t < rainUntil, hasGoldAura ? Mathf.Max(1, strong) : 0, pillStacks, ShieldActive ? 2 : 0, mirrorShowFade, fx.Fast, FrogActive);
 
             // 推进甜甜圈河中旋转积分
             StepDonutSpin(dt);
@@ -378,7 +377,7 @@ namespace QingLan
             {
                 var a = seats[i]; if (!a.gameObject.activeSelf) continue;
                 bool h = i == 0;
-                if (h && t >= jet && t >= spin && t >= drain && t >= bang)
+                if (h && !Interrupted)
                 {
                     StepFishing(advance, dt);
                     if (a.progress >= 1 && a.Age >= LakeActor.Cycle)

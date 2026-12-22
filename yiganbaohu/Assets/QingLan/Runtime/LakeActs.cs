@@ -5,219 +5,43 @@ namespace QingLan
 {
     public partial class LakeDirector
     {
-        // 使用新整理导入的精细 3D 癞蛤蟆、绿青蛙、红眼树蛙、帝王蝎、水耗子、小鳄鱼、大龙虾（彻底淘汰旧版带绿圆底盘的胶囊宠物！）
-        static readonly string[] PrankLatchSpecies = { "GreenFrog", "TreeFrog", "Scorpion", "Lobster", "WaterRat", "Crocodile" };
-        static readonly string[] ToadKingMinions = { "GreenFrog", "TreeFrog", "Scorpion", "WaterRat", "Crocodile", "Lobster" };
         static readonly string[] PowerTrophySpecies = { "CrownKoi", "TideDragon", "Sailfish", "Salmon", "Tuna", "Goldfish", "RainbowTrout", "Lobster" };
         // 魔法镜周围环绕 KayKit 3D 骑士魔法盾、符文重盾、护法金星与魔法提灯（彻底去掉甜甜圈！）
         static readonly string[] MirrorWardRelics = { "MagicShield", "GoldStar", "RuneShield", "MagicLantern", "MagicShield" };
         static readonly string[] BlastDebrisProps = { "HeavyAnvil", "FishBarrel", "LobsterTrap", "CrushedCan", "OldBottle", "MetalBucket", "WoodMallet", "WarHammer", "Anchor" };
 
-        /// <summary>
-        /// 组刷 10 仙女棒：实时计算主播被头顶巨型癞蛤蟆反复踩成薄饼 (Y -> 0.04) 再弹回变高的 5 轮循环曲线
-        /// </summary>
-        float EvaluateHostPancakeY()
-        {
-            var a = shows[1];
-            if (a == null || a.level < 3 || spin > t || jet > t || t < bang)
-                return 1f;
-
-            float u = a.Phase(t);
-            EvaluateToadPancakeCycle(u, out float squashY, out _, out _);
-            return squashY;
-        }
-
-        static void EvaluateToadPancakeCycle(float u, out float squashY, out float toadHopWorld, out int completedStomps)
-        {
-            squashY = 1f;
-            toadHopWorld = 0f;
-            completedStomps = 0;
-
-            if (u < 0.08f)
-            {
-                // 巨型癞蛤蟆从高空俯冲落向头顶
-                float d = Clamp01(u / 0.08f);
-                toadHopWorld = (1f - d * d) * 8.5f;
-                squashY = 1f;
-                return;
-            }
-            if (u > 0.92f)
-            {
-                // 演出收尾：癞蛤蟆高高跳走，老周恢复原状
-                float outU = Clamp01((u - 0.92f) / 0.08f);
-                toadHopWorld = outU * outU * 9.0f;
-                squashY = Lerp(1.08f, 1f, outU);
-                completedStomps = 5;
-                return;
-            }
-
-            // 中段 5 次完整“压扁成饼 -> 弹起变高 -> 再压扁成饼”循环！
-            const int totalCycles = 5;
-            float cyc = ((u - 0.08f) / 0.84f) * totalCycles;
-            int idx = Clamp(FloorToInt(cyc), 0, totalCycles - 1);
-            float c = cyc - idx;
-
-            if (c < 0.16f)
-            {
-                // 轰然下砸瞬间：从 1.0 急速压扁至 0.038 薄饼！
-                float s = c / 0.16f;
-                squashY = Lerp(1.05f, 0.038f, s * s);
-                toadHopWorld = 0f;
-                completedStomps = idx + 1;
-            }
-            else if (c < 0.48f)
-            {
-                // 压成薄饼贴地阶段：巨型大蛤蟆稳稳蹲在扁成一张饼的老周头上颠肚皮！
-                float hold = (c - 0.16f) / 0.32f;
-                squashY = 0.038f + 0.015f * Sin(hold * PI * 2f);
-                toadHopWorld = 0f;
-                completedStomps = idx + 1;
-            }
-            else if (c < 0.78f)
-            {
-                // 大蛤蟆高高起跳，老周像弹簧一样猛然拔高回弹至 1.20x！
-                float up = (c - 0.48f) / 0.30f;
-                squashY = Lerp(0.038f, 1.20f, SmoothStep(0f, 1f, up));
-                toadHopWorld = Sin(up * PI * 0.5f) * 2.15f;
-                completedStomps = idx + 1;
-            }
-            else
-            {
-                // 大蛤蟆在空中蓄力再次俯冲下压！
-                float down = (c - 0.78f) / 0.22f;
-                squashY = Lerp(1.20f, 1.05f, down);
-                toadHopWorld = (1f - down * down) * 2.15f;
-                completedStomps = idx + 1;
-            }
-        }
-
         void BuildSpell(Act a)
         {
-            if (a.level == 1) return;
-
-            if (a.level == 2)
-            {
-                // 组刷 ×5 仙女棒：绝不释放黑烟黑爆遮挡主播，让爬在帽子、双手、胸口的 3D 青蛙、树蛙、黑帝蝎、大龙虾与水耗子清晰抢眼！
-                for (int i = 0; i < PrankLatchSpecies.Length; i++)
-                {
-                    float sc = i == 0 ? 0.88f : (i <= 3 ? 0.78f : 0.90f);
-                    a.Add(CreatureProp(a.root, PrankLatchSpecies[i], sc));
-                }
-            }
-            else
-            {
-                fx.PlayFrogHexBurst(host.rig.position, a.level);
-                // 组刷 ×10 仙女棒：巨型 3D 癞皮蛤蟆王 (EverythingLibrary Toad) 在头顶反复把老周压扁成饼！
-                a.Add(CreatureProp(a.root, "Frog", 2.35f));
-                for (int i = 0; i < ToadKingMinions.Length; i++)
-                    a.Add(CreatureProp(a.root, ToadKingMinions[i], 0.84f));
-            }
+            a.Add(CreatureProp(a.root, "GreenFrog", 1f));
         }
 
         void Spell(Act a, float u, float fade)
         {
-            if (a.level == 1)
+            if (hiddenHost == null)
             {
-                return;
-            }
-
-            RevealHost();
-            Vector3 footPos = host.rig.position;
-
-            if (a.level == 2)
-            {
-                float flyIn = Clamp01(u / 0.16f);
-                float flingOut = Clamp01((u - 0.86f) / 0.14f);
-
-                for (int i = 0; i < a.parts.Count; i++)
+                hiddenHost = host.rig.GetComponentsInChildren<Renderer>(true);
+                for (int i = 0; i < hiddenHost.Length; i++)
                 {
-                    var cr = a.parts[i];
-                    Vector3 lakeOrigin = host.waterSpot + V(Cos(i * 1.15f) * 2.0f, 0.06f, Sin(i * 1.15f) * 1.6f);
-
-                    Vector3 targetPos;
-                    Quaternion targetRot;
-                    if (i == 0)
-                    {
-                        // 绿青蛙趴在疯狂摇头的老周帽子顶上
-                        targetPos = host.HeadTopWorldPos + Vector3.up * 0.06f;
-                        targetRot = host.HeadBone.rotation * Quaternion.Euler(0f, 180f + 18f * Sin(t * 16f), 0f);
-                    }
-                    else if (i == 1)
-                    {
-                        // 红眼树蛙扒在挥舞的左手腕上
-                        targetPos = host.LeftHandBone.position + Vector3.up * 0.06f;
-                        targetRot = host.LeftHandBone.rotation * Quaternion.Euler(20f * Sin(t * 22f), 90f, 0f);
-                    }
-                    else if (i == 2)
-                    {
-                        // 铁钳黑帝蝎夹在疯狂甩动的右手上
-                        targetPos = host.RightHandBone.position + Vector3.up * 0.06f;
-                        targetRot = host.RightHandBone.rotation * Quaternion.Euler(-24f * Cos(t * 21f), -90f, 0f);
-                    }
-                    else if (i == 3)
-                    {
-                        // 霸王大龙虾挂在胸前衣服上晃荡
-                        targetPos = host.ChestBone.position + host.rig.forward * 0.24f;
-                        targetRot = host.rig.rotation * Quaternion.Euler(-55f + 16f * Sin(t * 18f), 90f, 0f);
-                    }
-                    else
-                    {
-                        // 水耗子与小鳄鱼绕着主播双脚窜跳追咬！
-                        float orbitA = t * 5.0f + i * PI;
-                        float hop = Abs(Sin(t * 12f + i * 1.7f));
-                        targetPos = footPos + V(Cos(orbitA) * 0.85f, 0.12f + 0.55f * hop, Sin(orbitA) * 0.85f);
-                        targetRot = Quaternion.Euler(14f * hop, -orbitA * Rad2Deg, 0f);
-                    }
-
-                    if (u < 0.16f)
-                    {
-                        cr.position = Vector3.Lerp(lakeOrigin, targetPos, flyIn) + Vector3.up * (2.2f * Sin(PI * flyIn));
-                        cr.rotation = Quaternion.Slerp(Quaternion.Euler(0, i * 60f, 0), targetRot, flyIn);
-                    }
-                    else if (u > 0.86f)
-                    {
-                        cr.position = Vector3.Lerp(targetPos, lakeOrigin, flingOut) + Vector3.up * (2.0f * Sin(PI * flingOut));
-                        cr.Rotate(520f * Time.deltaTime, 380f * Time.deltaTime, 340f * Time.deltaTime);
-                    }
-                    else
-                    {
-                        cr.SetPositionAndRotation(targetPos, targetRot);
-                    }
+                    var part = hiddenHost[i];
+                    if (part.forceRenderingOff) hiddenHost[i] = null;
+                    else part.forceRenderingOff = true;
                 }
-                return;
+                fx.PlayFrogHexBurst(host.transform.position, 2);
+                PlaySfx(SfxKind.FrogSwarm);
             }
 
-            // 组刷 ×10 仙女棒：头顶巨型大癞蛤蟆反复下压，把老周压缩到近乎 0 变成薄饼再弹高重复 5 次！
-            EvaluateToadPancakeCycle(u, out float curSquashY, out float toadHopWorld, out int completedStomps);
-            hostPancakeY = curSquashY;
-
-            var king = a.parts[0];
-            Vector3 headRestOn = host.HeadTopWorldPos + Vector3.up * 0.08f;
-            king.position = headRestOn + Vector3.up * toadHopWorld;
-
-            // 蛤蟆落地压扁老周时自身也鼓肚子微扁，极具物理弹性整蛊感
-            float toadBellyWide = curSquashY < 0.15f ? 1.16f : 0.96f;
-            float toadBase = (Vertical ? 2.65f : 2.15f) * fade;
-            king.localScale = V(toadBase * toadBellyWide, toadBase / Sqrt(toadBellyWide), toadBase * toadBellyWide);
-            king.rotation = Quaternion.Euler(8f * Sin(t * 9f), 180f + 16f * Sin(t * 4.5f), 6f * Cos(t * 10f));
-
-            if (completedStomps > RoundToInt(a.beat))
+            var frog = a.parts[0];
+            float hop = Max(0f, Sin(u * PI * 8f));
+            float stretch = 1f + .12f * hop - .12f * (1f - fade);
+            float size = 1.68f * (.72f + .28f * fade);
+            frog.localScale = V(size / Sqrt(stretch), size * stretch, size / Sqrt(stretch));
+            // GreenFrog is centred on its mesh, with a half-height of 0.259.
+            frog.position = host.transform.position + Vector3.up * (.259f * size * stretch + .19f * hop);
+            frog.rotation = Quaternion.Euler(0f, 38f + 9f * Sin(u * PI * 4f), 0f);
+            if (!a.fired && a.end - t < .14f)
             {
-                a.beat = completedStomps;
-                shock = Max(shock, 0.85f);
-                PlaySfx(SfxKind.ToadStomp);
-                fx.PlayFrogHexBurst(footPos, 3);
-            }
-
-            for (int i = 1; i < a.parts.Count; i++)
-            {
-                var minion = a.parts[i];
-                float ang = t * 3.4f + i * (PI * 2f / Max(1, a.parts.Count - 1));
-                float rad = 1.25f + 0.35f * Sin(t * 4.2f + i);
-                float mHop = Abs(Sin(t * 10.5f + i * 1.3f));
-                minion.position = footPos + V(Cos(ang) * rad, 0.12f + 0.95f * mHop, Sin(ang) * rad + 0.25f);
-                minion.rotation = Quaternion.Euler(18f * Sin(t * 11f + i), -ang * Rad2Deg + 90f, 12f * Cos(t * 9f + i));
-                minion.localScale = Vector3.one * (0.76f * fade);
+                a.fired = true;
+                fx.PlayFrogHexBurst(host.transform.position, 2);
             }
         }
 

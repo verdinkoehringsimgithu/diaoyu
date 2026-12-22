@@ -28,7 +28,6 @@ namespace QingLan
         bool stowed;
         Renderer[] hiddenHost;
         float orbit, skyLift;
-        float hostPancakeY = 1f;
         public bool InFlight => orbit > .2f;
         const int Gold = 0xffb133, Pink = 0xff3382, Ice = 0x51dffd, Dark = 0x221732, White = 0xfff7db, Green = 0x58dc45, Red = 0xf33430;
 
@@ -132,7 +131,7 @@ namespace QingLan
             var a = shows[id]; if (a == null) return;
             if (a.root) { a.root.gameObject.SetActive(false); Destroy(a.root.gameObject); }
             shows[id] = null;
-            if (id == 1) { RevealHost(); hostPancakeY = 1f; }
+            if (id == 1) RevealHost();
             if (id == 6) Shader.SetGlobalFloat("_QLDrain", 0);
             if (id == 7) { donutFlight = false; orbit = skyLift = 0; Shader.SetGlobalFloat("_QLSpace", 0); }
         }
@@ -141,7 +140,7 @@ namespace QingLan
         {
             if (hiddenHost != null)
             {
-                foreach (var r in hiddenHost) if (r) r.enabled = true;
+                foreach (var r in hiddenHost) if (r) r.forceRenderingOff = false;
                 hiddenHost = null;
             }
         }
@@ -149,7 +148,7 @@ namespace QingLan
         void ClearShows()
         {
             for (int i = 0; i < shows.Length; i++) EndShow(i);
-            donutFlight = false; stowed = false; hostPancakeY = 1f; RestoreLake();
+            donutFlight = false; stowed = false; RestoreLake();
             if (seats != null && seats.Length > 0 && host && host.rig) host.Stow(false);
         }
 
@@ -158,7 +157,7 @@ namespace QingLan
             for (int i = 0; i < shows.Length; i++) if (shows[i] != null && t >= shows[i].end) EndShow(i);
             if (spin > t || jet > t || t < bang) RevealHost();
 
-            bool stow = spin > t || jet > t || t < bang || (shows[1] != null && shows[1].level >= 2);
+            bool stow = spin > t || jet > t || t < bang || FrogActive;
             if (stow != stowed) { host.Stow(stow); stowed = stow; }
 
             for (int i = 0; i < shows.Length; i++)

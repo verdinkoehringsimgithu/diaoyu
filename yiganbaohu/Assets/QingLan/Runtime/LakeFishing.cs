@@ -8,7 +8,8 @@ namespace QingLan
         enum Fight { Cast, Bite, Control, Assist }
         Fight fight;
         public bool Manual { get; private set; }
-        bool Interrupted => t < jet || t < spin || t < drain || t < bang;
+        bool FrogActive => shows[1] != null && shows[1].end > t;
+        bool Interrupted => FrogActive || t < jet || t < spin || t < drain || t < bang;
         public bool AnglerView => Manual && !finished && !Interrupted;
         public bool PlayingFish => fight == Fight.Control;
         public bool WaitingStrike => fight == Fight.Bite;
@@ -30,7 +31,7 @@ namespace QingLan
 
         public void FishingKey(KeyCode key)
         {
-            if (Closing || lastKeyFrame == Time.frameCount) return;
+            if (FrogActive || Closing || lastKeyFrame == Time.frameCount) return;
             lastKeyFrame = Time.frameCount;
             if (key == KeyCode.V)
             {

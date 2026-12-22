@@ -221,7 +221,7 @@ namespace QingLan
         LakeDirector lake;
         LakeVfxPool vfx;
         float nextStormBoltTime;
-        int wandBurstCounter;
+
 
         public bool Fast;
         public float zoom;
@@ -653,7 +653,7 @@ namespace QingLan
         {
             if (vfx == null) return;
             // 彻底替换刺眼遮挡模型的黑色大爆炸：改为通透漫画风冲击环与星芒，绝不挡住身上的青蛙蛤蟆！
-            vfx.EmitSlapstickStompBurst(hostFootPos, level >= 3 ? 1.05f : 0.72f);
+            vfx.EmitStars(hostFootPos + Vector3.up * .46f, new Color(.48f, 1f, .65f), 14, 1.65f, .18f, .38f);
         }
 
         public void PlayPowerSurge(Vector3 hostPos, int level)
@@ -1032,23 +1032,21 @@ namespace QingLan
         // ------------------------------------------------------------------
         // Persistent Full-Body Buff / Debuff Particle Auras & Dejection Storm
         // ------------------------------------------------------------------
-        public void StepBuffAuras(int shoeCount, int strongCount, int pillStacks, int guardCount, float mirrorShowFade, bool isFast, bool suppressCurseAura = false)
+        public void StepBuffAuras(bool raining, int strongCount, int pillStacks, int guardCount, float mirrorShowFade, bool isFast, bool frogActive)
         {
             if (vfx == null || lake == null || lake.seats == null || lake.seats.Length == 0) return;
 
             var h = lake.seats[0];
             if (h != null && h.gameObject.activeSelf && h.rig != null)
             {
-                float worldHeight = Max(0.72f, h.HeadTopWorldPos.y - h.rig.position.y);
-
                 // 1. 魔法镜 3D 球形全身护盾（保护玩家 10 秒）
                 bool showShield = guardCount > 0 || mirrorShowFade > 0.01f;
                 vfx.SetMirrorShieldDome(showShield, h.rig.position, h.HeadTopWorldPos, Max(1, guardCount), mirrorShowFade);
 
-                // 2. 仙女棒霉运缠身：随层数叠加黑红霉运粒子（角色同步变黑变小）
+                // 2. 仙女棒与空竿共用头顶雨云，避免叠加
                 bool inDejection = h.lastCatchWasBoot && h.Age < LakeActor.Cycle;
-                if (shoeCount > 0 && !inDejection && !suppressCurseAura)
-                    vfx.EmitCurseBodyAura(h.rig.position, worldHeight, shoeCount);
+                if (raining && !inDejection && !frogActive)
+                    vfx.EmitDejectionStorm(h.HeadTopWorldPos, h.rig.position, 1f, true);
 
                 // 3. 能力药丸：变大 + 全身耀眼金光气焰
                 if (strongCount > 0)
@@ -1075,7 +1073,7 @@ namespace QingLan
             {
                 var seat = lake.seats[i];
                 if (seat != null && seat.gameObject.activeSelf && seat.rig != null &&
-                    seat.lastCatchWasBoot && seat.Age < LakeActor.Cycle)
+                    !(i == 0 && frogActive) && seat.lastCatchWasBoot && seat.Age < LakeActor.Cycle)
                 {
                     vfx.EmitDejectionStorm(seat.HeadTopWorldPos, seat.rig.position, seat.CurrentBodyScale, i == 0);
                 }
@@ -1436,12 +1434,11 @@ namespace QingLan
             }
         }
 
-        static int Limit(int k) { return k == 3 || k == 4 ? 1 : k == 1 ? 18 : k == 7 ? 3 : k == 0 ? 10 : 8; }
+        static int Limit(int k) { return k == 3 || k == 4 ? 1 : k == 7 ? 3 : k == 0 ? 10 : 8; }
 
         Vector3 ImpactPoint(int id)
         {
             var h = lake.seats[0];
-            if (id == 1) return h.rig.position + Vector3.up * 0.06f; // 仙女棒落在脚下地面！
             Vector3 at = Vector3.Lerp(h.rig.position, h.HeadWorldPos, 0.62f);
             float mid = lake.Vertical ? -.95f : 0;
             if (id == 4) return new Vector3(mid, lake.Vertical ? 5.45f : 4.75f, 3.55f);
@@ -1455,15 +1452,7 @@ namespace QingLan
         {
             if (!g.model && k != LakeDirector.Mirror) return;
 
-            if (k == 1 && tier >= 2)
-            {
-                // 组刷仙女棒精简齐射数量并散布在栈桥外侧，避免黑红弹幕遮挡身上的蛤蟆蝎子！
-                int salvoCount = tier == 3 ? 4 : 3;
-                for (int sIdx = 0; sIdx < salvoCount; sIdx++)
-                    EnqueueSingleShot(k, g, tier, sIdx, sIdx * 0.09f, sIdx == 0);
-                return;
-            }
-
+            if (k == 1) return; // Wand rain and transformation have no projectile.
             EnqueueSingleShot(k, g, tier, 0, 0f, true);
         }
 
@@ -1537,15 +1526,7 @@ namespace QingLan
 
             Vector3 skyOff;
             Vector3 landOff = Vector3.zero;
-            if (k == 1)
-            {
-                // 仙女棒：从高空天降，精准落在主播脚下周围木栈桥地面（y 偏移为 0，不再爆在头上！）
-                skyOff = new Vector3(Random.Range(-3.6f, 3.6f), Random.Range(10.5f, 13.5f), Random.Range(-2.0f, 2.4f));
-                landOff = salvoIdx == 0
-                    ? new Vector3(Random.Range(-0.26f, 0.26f), 0f, Random.Range(-0.26f, 0.26f))
-                    : new Vector3(Random.Range(-0.92f, 0.92f), 0f, Random.Range(-0.82f, 0.92f));
-            }
-            else if (k == 5)
+            if (k == 5)
             {
                 skyOff = new Vector3(Random.Range(-2.6f, 2.8f), Random.Range(9.2f, 11.4f), Random.Range(-2.2f, -0.8f));
             }
@@ -1620,12 +1601,7 @@ namespace QingLan
         {
             if (vfx == null) return;
             var h = lake.seats[0];
-            if (s.id == 1 && s.tier == 1 && (wandBurstCounter % 3 == 0))
-            {
-                // 仅在单刷且间隔轮次时偶发咒弹，组刷仙女棒保持视野清爽不遮挡身上的青蛙蛤蟆！
-                vfx.SpawnUnholyBolt(from, to, 0.78f);
-            }
-            else if (s.id == LakeDirector.Mirror)
+            if (s.id == LakeDirector.Mirror)
             {
                 vfx.SpawnArcaneSurge(h.rig.position, 0.72f + 0.14f * s.tier, 0.92f);
                 vfx.TriggerWardImpactFlash(1.4f);
@@ -1637,28 +1613,10 @@ namespace QingLan
             if (vfx == null) return;
             var h = lake.seats[0];
             Color c = s.gift.color;
-            float worldH = Max(1.75f, h.HeadTopWorldPos.y - h.rig.position.y);
-
             switch (s.id)
             {
                 case 0: // 点赞
                     vfx.EmitHeartPopBurst(contact, c, 1.65f + 0.15f * s.tier);
-                    break;
-                case 1: // 仙女棒 · 用多彩漫画风爆炸替换单调黑爆（组刷5绝不遮挡身上的蛤蟆！）
-                    wandBurstCounter++;
-                    if (s.tier == 1 && (wandBurstCounter % 4 == 0))
-                    {
-                        vfx.SpawnUnholyBurst(contact, 0.22f, 0.78f);
-                    }
-                    else
-                    {
-                        Color popCol = (wandBurstCounter % 2 == 0)
-                            ? new Color(1f, 0.36f, 0.72f, 0.95f)
-                            : new Color(0.72f, 0.38f, 1f, 0.95f);
-                        vfx.EmitComicImpactBurst(contact, popCol, s.tier >= 2 ? 0.62f : 0.75f);
-                    }
-                    if (s.tier == 1)
-                        vfx.EmitCurseBodyAura(h.rig.position, worldH, 2f);
                     break;
                 case 2: // 能力药丸
                     vfx.SpawnHolySmite(h.transform.position, 1.25f + 0.22f * s.tier, 0.90f);
@@ -1694,7 +1652,7 @@ namespace QingLan
 
             Vector3 at = chestWorld, light = at, contact = at;
             Vector3 centre = new Vector3(mid, lake.Vertical ? 5.45f : 4.75f, 3.55f);
-            float when = id == 6 ? .527f : id == 5 ? .24f : id == 7 ? .07f : id == 1 ? .36f : id == 0 ? .36f : id == 4 ? .16f : .1f;
+            float when = id == 6 ? .527f : id == 5 ? .24f : id == 7 ? .07f : id == 0 ? .36f : id == 4 ? .16f : .1f;
 
             var m = inst.model;
             if (m != inst.root.transform)
@@ -1726,12 +1684,10 @@ namespace QingLan
                     }
                 }
             }
-            else if (id == 0 || id == 1 || id == 5)
+            else if (id == 0 || id == 5)
             {
                 float v = Clamp01(u / when);
-                // 仙女棒落点严格定在脚上地面！
-                Vector3 baseTarget = (id == 1) ? (footPos + Vector3.up * 0.06f) : chestWorld;
-                contact = baseTarget + s.landOffset;
+                contact = chestWorld + s.landOffset;
                 Vector3 from = contact + s.skyOffset;
 
                 if (!s.castVfxSpawned)
@@ -1740,20 +1696,17 @@ namespace QingLan
                     TriggerCastProjectileVfx(s, from, contact);
                 }
 
-                float arcLift = id == 1 ? 0.55f : (id == 5 ? 2.0f : 1.4f);
+                float arcLift = (id == 5 ? 2.0f : 1.4f);
                 m.gameObject.SetActive(v < 1f);
                 Vector3 prevPos = Arc(from, contact, Max(0f, v - 0.03f), arcLift);
                 light = m.position = Arc(from, contact, v, arcLift);
 
-                Vector3 velDir = (m.position - prevPos);
-                if (id == 1 && velDir.sqrMagnitude > 1e-5f)
-                    m.rotation = Quaternion.LookRotation(Vector3.forward, -velDir.normalized) * Quaternion.Euler(0f, v * 540f, 0f);
-                else if (id == 5)
+                if (id == 5)
                     m.rotation = Quaternion.Euler(v * 420f, v * 360f, 22f * Sin(v * 14f));
                 else
                     m.rotation = Quaternion.Euler(0f, 45f * Sin(v * 6f), 14f * Cos(v * 8f));
 
-                m.localScale *= id == 1 ? .74f : (id == 5 ? .80f : .62f);
+                m.localScale *= (id == 5 ? .80f : .62f);
 
                 var l = inst.lines[0];
                 l.enabled = true;
@@ -1766,11 +1719,6 @@ namespace QingLan
                     {
                         if (id == 0 && Time.frameCount % 2 == 0)
                             vfx.EmitHeartTrail(m.position, c);
-                        else if (id == 1)
-                        {
-                            if (s.tier == 1) vfx.EmitCurseWandTrail(m.position, c);
-                            else if (Time.frameCount % 2 == 0) vfx.EmitStars(m.position, c, 1, 1.2f, 0.16f, 0.28f);
-                        }
                         else if (id == 5)
                             vfx.EmitBombFuseTrail(m.position, c);
                     }
@@ -1778,7 +1726,7 @@ namespace QingLan
                 else
                 {
                     float f = Clamp01((u - when) / (1 - when));
-                    float radius = SmoothStep(0, 1, f * 3.2f) * size * (id == 1 ? 0.72f : hostScale);
+                    float radius = SmoothStep(0, 1, f * 3.2f) * size * hostScale;
                     for (int j = 0; j < l.positionCount; j++)
                     {
                         float a = 2 * PI * j / (l.positionCount - 1f);
@@ -1795,7 +1743,7 @@ namespace QingLan
                         }
                         else
                         {
-                            q = contact + new Vector3(Cos(a + t * 7f) * radius, id == 1 ? a * .14f : f - .35f, Sin(a + t * 7f) * radius);
+                            q = contact + new Vector3(Cos(a + t * 7f) * radius, f - .35f, Sin(a + t * 7f) * radius);
                         }
                         l.SetPosition(j, q);
                     }

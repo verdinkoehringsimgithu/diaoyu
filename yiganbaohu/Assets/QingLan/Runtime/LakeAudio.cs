@@ -403,9 +403,7 @@ namespace QingLan
 
                 case SfxKind.WandHex:
                     if (!AllowSfx(kind, 0.14f)) return;
-                    // 不用旧版 Cue1：用青蛙呱声 + 整蛊破风弹射声
-                    ShotPitched(PickClip(clipsFrogs), 0.92f, Clamp(1.06f - 0.03f * scale, 0.82f, 1.12f), true);
-                    ShotPitched(clipSlingshot, 0.75f, 0.88f, true);
+                    ShotPitched(PickClip(clipsSplashLight), .5f, 1.12f, true);
                     break;
 
                 case SfxKind.FrogSwarm:
@@ -693,7 +691,7 @@ namespace QingLan
                 lastHostCheerAge = cAge;
             }
 
-            // 5. 仙女棒 ×5 群蛙爬身期间偶发蛙鸣点缀
+            // 5. 仙女棒 ×5 变蛙期间偶发蛙鸣点缀
             if (shows[1] != null && shows[1].level == 2 && shows[1].end > t && Random.value < dt * 2.2f)
             {
                 PlaySfx(SfxKind.FrogSwarm);

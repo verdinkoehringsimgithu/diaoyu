@@ -48,6 +48,8 @@ namespace QingLan
         public const float Window = 3.2f;
 
         float drain, mirrorEnd, goldAuraEnd;
+        float rainUntil, rainHit;
+        int pendingRain;
 
         public struct GiftToast
         {
@@ -112,6 +114,7 @@ namespace QingLan
 
         void ResetGifts()
         {
+            rainUntil = rainHit = pendingRain = 0;
             chains.Clear(); hits.Clear(); giftToasts.Clear();
             LastGift = -1; GiftTime = -10f; Combo = 0;
             drain = mirrorEnd = goldAuraEnd = 0f;
@@ -123,7 +126,7 @@ namespace QingLan
             switch (id)
             {
                 case 0: return "助力拉线";
-                case 1: return "霉运变黑变小";
+                case 1: return "雨淋缩小·5连变蛙";
                 case 2: return "金光变大飞鱼";
                 case Mirror: return "挡仙女棒10秒";
                 case 3: return "丢河转10秒";
@@ -205,7 +208,7 @@ namespace QingLan
                 switch (id)
                 {
                     case 0: PlaySfx(SfxKind.LikeTap); break;
-                    case 1: PlaySfx(SfxKind.WandHex, comboCount); break;
+                    case 1: if (!FrogActive && comboCount < 5) PlaySfx(SfxKind.WandHex, comboCount); break;
                     case 2: PlaySfx(SfxKind.PowerPill); PlaySfx(SfxKind.FishFlyWhoosh); break;
                     case Mirror: PlaySfx(SfxKind.MirrorActivate); break;
                     case 3: PlaySfx(SfxKind.DonutTossSplash); break;
@@ -220,26 +223,31 @@ namespace QingLan
             {
                 case 0: // 点赞助力
                     fx.Cast(0, g, 1);
+                    if (FrogActive) break;
                     if (PlayingFish) fishLeft = Mathf.Max(.001f, fishLeft - likeBoost * .5f);
                     else if (!WaitingStrike) host.progress = Mathf.Clamp01(host.progress + likeBoost);
                     break;
 
-                case 1: // 仙女棒：霉运缠身，越送越黑并且人越变越小！
-                    fx.Cast(1, g, 1);
-                    strong = 0;
-                    pillStacks = 0;
-                    goldAuraEnd = 0f;
-                    shoe = Mathf.Min(8, shoe + 1);
+                case 1:
+                    if (FrogActive) break;
                     if (comboCount >= 5)
                     {
-                        int wandTier = comboCount >= 10 ? 3 : 2;
-                        StartShow(1, wandTier, 3.2f);
-                        if (!muteBatchSfx) PlaySfx(wandTier >= 3 ? SfxKind.ToadStomp : SfxKind.FrogSwarm);
+                        pendingRain = 0;
+                        rainUntil = 0f;
+                        ClearPrize();
+                        StartShow(1, 2, 3.2f);
+                        Hint("变成青蛙了！暂停钓鱼 3.2 秒", 3.2f);
+                        break;
                     }
+                    if (pendingRain == 0) rainHit = t + .28f;
+                    pendingRain = Mathf.Min(8, pendingRain + 1);
+                    rainUntil = t + 2.2f;
                     break;
 
                 case 2: // 能力药丸：净化霉运，人变大 + 浑身耀眼金光 + 湖鱼飞扑入怀！
                     fx.Cast(2, g, 2);
+                    pendingRain = 0;
+                    rainUntil = 0f;
                     shoe = 0;
                     strong++;
                     pillStacks = Mathf.Min(5, pillStacks + 1);
@@ -296,6 +304,13 @@ namespace QingLan
 
         void ResolveGifts()
         {
+            if (pendingRain > 0 && t >= rainHit)
+            {
+                strong = pillStacks = 0;
+                goldAuraEnd = 0f;
+                shoe = Mathf.Min(8, shoe + pendingRain);
+                pendingRain = 0;
+            }
             int n = hits.Count;
             while (n-- > 0)
             {
