@@ -31,6 +31,9 @@ namespace QingLan
 
         [Header("镜头")]
         [Range(0, 2)] public float cameraMotion = 1;
+        [Header("第一视角")]
+        [Range(8, 30)] public float firstPersonYawLimit = 20f;
+        [Range(.2f, 4f)] public float mouseYawSensitivity = 1.4f;
         [Header("湖景分层")]
         [Range(0, 2)] public float scenicDepth = 1f;
         [Range(0, 2)] public float cloudSpeed = 1f;
@@ -61,6 +64,7 @@ namespace QingLan
         Vector3[] widePos, wideFloats, wideScale;
         Quaternion[] wideAngle;
         bool lastVertical;
+        float firstPersonYaw;
 
         readonly float[,] mobile =
         {

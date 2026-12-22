@@ -16,8 +16,8 @@ namespace QingLan
         void FrameScenery(Vector3 origin)
         {
             bool eye = AnglerView;
-            // Anchor to the cast, not the instantaneous camera yaw. Rod pulls and
-            // bite impulses should still move the view across the landscape.
+            // Anchor the painted landscape to the cast direction, with bounded
+            // yaw so the first-person camera can turn without exposing pano edges.
             Vector3 cast = host.waterSpot - host.transform.position;
             float heading = eye ? Atan2(cast.x, cast.z) : 0f;
             float aspect = main.aspect;
@@ -25,7 +25,9 @@ namespace QingLan
             float halfFov = eye ? (Vertical ? 41f : 31f) * Deg2Rad
                 : Vertical ? Clamp(Atan(.345f / aspect), 29f * Deg2Rad, 46.5f * Deg2Rad) : fov * .5f * Deg2Rad;
             float halfWidth = Atan(Tan(halfFov) * aspect);
-            float span = Min(Vertical ? 1.27324f : .63662f, (eye ? .418f : .457f) / Max(.1f, halfWidth));
+            float maxPanoYaw = eye ? (Vertical ? 20f : 23f) * Deg2Rad : 0f;
+            float span = Min(Vertical ? 1.27324f : .63662f,
+                (eye ? .414f : .457f) / Max(.1f, halfWidth + maxPanoYaw));
             float height = eye ? (Vertical ? 1.52f : 1.94f) : (Vertical ? 2.22f : 2.58f);
             var cameraPos = main.transform.position;
             var delta = Vector3.ClampMagnitude(cameraPos - origin, 15f);

@@ -18,9 +18,9 @@ float2 DayView(float3 ray, float shift, float reflected)
     // Reflect around the apparent far bank, not the centre of the screen.
     float v = .169 + (pitch+rim)*(1-2*reflected)*scale.y;
     float x = yaw*scale.x + shift + .026*_QLScenicView.w;
-    // Ease the last few degrees of wide / off-axis shots into the painted margins.
-    float excess = max(abs(x)-.414,0.0);
-    x = sign(x)*(min(abs(x),.414)+.085*excess/(.085+excess));
+    // Keep off-axis first-person rays inside the authored panorama. Folding
+    // the edge back into the image mirrors trees and hills into long streaks.
+    x = clamp(x,-.414,.414);
     return float2(.5+x,v);
 }
 

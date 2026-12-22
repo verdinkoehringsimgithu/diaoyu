@@ -35,6 +35,7 @@ namespace QingLan
             if (key == KeyCode.V)
             {
                 Manual = !Manual;
+                firstPersonYaw = 0f;
                 PlaySfx(SfxKind.ViewSwitch);
                 if (!Manual)
                 {
@@ -156,6 +157,9 @@ namespace QingLan
         void StepAnglerView()
         {
             host.eyeCamera = AnglerView ? main : null;
+            if (AnglerView && Input.mousePresent)
+                firstPersonYaw = Clamp(firstPersonYaw + Input.GetAxisRaw("Mouse X") * mouseYawSensitivity,
+                    -firstPersonYawLimit, firstPersonYawLimit);
             host.givingLine = PlayingFish && !Pulling;
             // The fish pulls even when the streamer leaves the key alone.
             float dt = Time.deltaTime;
@@ -186,8 +190,9 @@ namespace QingLan
             Vector3 eye = host.transform.position + (Vector3.up * (2.05f + pump * .12f)
                 + forward * (.26f - .27f * pump) - right * .04f)
                 * host.transform.lossyScale.y * host.CurrentBodyScale;
-            main.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(host.waterSpot - eye + Vector3.up * .42f)
-                * Quaternion.Euler(-4.5f * pump, 3f * host.sidePull * Clamp01(cameraMotion), 0));
+            Quaternion aim = Quaternion.LookRotation(host.waterSpot - eye + Vector3.up * .42f)
+                * Quaternion.Euler(-4.5f * pump, 3f * host.sidePull * Clamp01(cameraMotion), 0);
+            main.transform.SetPositionAndRotation(eye, Quaternion.AngleAxis(firstPersonYaw, Vector3.up) * aim);
             main.fieldOfView = (Vertical ? 82 : 62) - 5f * pull - 8f * strike - 3f * tug;
         }
     }
