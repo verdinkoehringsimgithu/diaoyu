@@ -39,9 +39,9 @@ Shader "QingLan/Lake" {
     float wake=sin(front*16)*exp(-abs(front)*2.5-age)*_QLWave.w;
     n+=wake*delta/(r+.1)*.34;
     float2 dd=n*float2(.048,.16)*_Waves*saturate(44/max(ray.z,1));
-    float2 uv=DayView(float3(ray.x,-ray.y,ray.z),_Shift)+dd;
-    uv.y=max(.17,uv.y-lerp(.075,.056,step(1.0,_ScreenParams.x/_ScreenParams.y)));
-    half3 sky=tex2D(_MainTex,uv).rgb;
+    float2 uv=DayView(ray,_Shift,1)+dd;
+    uv.y=max(.169,uv.y);
+    half3 sky=SpringLandscape(_MainTex,uv);
     float dist=length(ray.xz);
     float shallow=1-smoothstep(3,13,dist);
     float2 v=p*.22+n*.042;

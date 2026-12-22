@@ -8,6 +8,44 @@ namespace QingLan
         Transform shallows;
         readonly Transform[] pads = new Transform[10], birds = new Transform[4];
 
+        static readonly int ScenicView = Shader.PropertyToID("_QLScenicView");
+        static readonly int ScenicMotion = Shader.PropertyToID("_QLScenicMotion");
+        static readonly int ScenicOffset = Shader.PropertyToID("_QLScenicOffset");
+        float cloudTravel;
+
+        void FrameScenery(Vector3 origin)
+        {
+            bool eye = AnglerView;
+            // Anchor to the cast, not the instantaneous camera yaw. Rod pulls and
+            // bite impulses should still move the view across the landscape.
+            Vector3 cast = host.waterSpot - host.transform.position;
+            float heading = eye ? Atan2(cast.x, cast.z) : 0f;
+            float aspect = main.aspect;
+            // Fit the widest resting view. Using the live FOV here would cancel zoom.
+            float halfFov = eye ? (Vertical ? 41f : 31f) * Deg2Rad
+                : Vertical ? Clamp(Atan(.345f / aspect), 29f * Deg2Rad, 46.5f * Deg2Rad) : fov * .5f * Deg2Rad;
+            float halfWidth = Atan(Tan(halfFov) * aspect);
+            float span = Min(Vertical ? 1.27324f : .63662f, (eye ? .418f : .457f) / Max(.1f, halfWidth));
+            float height = eye ? (Vertical ? 1.52f : 1.94f) : (Vertical ? 2.22f : 2.58f);
+            var cameraPos = main.transform.position;
+            var delta = Vector3.ClampMagnitude(cameraPos - origin, 15f);
+            float lateral = delta.x * Cos(heading) - delta.z * Sin(heading);
+            float forward = delta.x * Sin(heading) + delta.z * Cos(heading);
+            cloudTravel = Repeat(cloudTravel + Time.deltaTime * cloudSpeed * .006f, 2f);
+            Shader.SetGlobalVector(ScenicView, new Vector4(heading, span, height, eye ? 1f : 0f));
+            float drift = .0055f * Sin(Time.time * .24f) + .0025f * Sin(Time.time * .39f);
+            Shader.SetGlobalVector(ScenicMotion, new Vector4(cloudTravel, scenicDepth, shoreWind, drift * (eye ? .32f : 1f)));
+            Shader.SetGlobalVector(ScenicOffset, new Vector4(lateral, Clamp(delta.y, -4f, 5f), forward,
+                Clamp(cameraPos.y / 310f, .001f, .055f)));
+        }
+
+        void OnDisable()
+        {
+            Shader.SetGlobalVector(ScenicView, Vector4.zero);
+            Shader.SetGlobalVector(ScenicMotion, Vector4.zero);
+            Shader.SetGlobalVector(ScenicOffset, Vector4.zero);
+        }
+
         void BuildSpring()
         {
             shallows = Node(transform, "浅滩 · 荷塘");

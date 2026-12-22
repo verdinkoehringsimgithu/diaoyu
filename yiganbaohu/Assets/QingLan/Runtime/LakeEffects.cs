@@ -14,7 +14,6 @@ namespace QingLan
             public float visualScale;
             public int trophyRank;
             public int rarity; // 1=绿(普通), 2=蓝(稀有), 3=紫(珍奇), 4=金(传说), 5=红(神话)
-            public bool canPileOnGround;
             public bool isRare;
         }
 
@@ -95,73 +94,61 @@ namespace QingLan
             public bool splashOnWaterLand;
         }
 
-        class GroundPileItem
-        {
-            public GameObject sourcePrefab;
-            public Transform tr;
-            public Vector3 localOffset;
-            public Quaternion localRot;
-            public float baseScale;
-            public int rank;
-            public float spawnedAt;
-            public float flopSeed;
-        }
-
         static readonly GachaSpecies[] GachaTable =
         {
             // 不同鱼种之间拉开鲜明体型跨度（0.94 小巧鱼苗 ~ 2.42 巨无霸鱼王），并配备 5 阶稀有度颜色 (1绿/2蓝/3紫/4金/5红)！
             // Common & Freshwater Fish
-            new GachaSpecies { key = "Perch",         title = "鲫鱼",       weight = 9.2f, visualScale = 1.16f, trophyRank = 1,  rarity = 1, canPileOnGround = true,  isRare = false },
-            new GachaSpecies { key = "__CARP__",      title = "鲤鱼",       weight = 8.8f, visualScale = 1.46f, trophyRank = 4,  rarity = 4, canPileOnGround = true,  isRare = false },
-            new GachaSpecies { key = "__KOI__",       title = "锦鲤",       weight = 7.6f, visualScale = 1.56f, trophyRank = 4,  rarity = 4, canPileOnGround = true,  isRare = false },
-            new GachaSpecies { key = "Goldfish",      title = "富贵金鱼",   weight = 7.4f, visualScale = 1.06f, trophyRank = 4,  rarity = 4, canPileOnGround = true,  isRare = false },
-            new GachaSpecies { key = "Bass",          title = "大口黑鲈",   weight = 7.8f, visualScale = 1.42f, trophyRank = 2,  rarity = 2, canPileOnGround = true,  isRare = false },
-            new GachaSpecies { key = "Perch",         title = "虎纹河鲈",   weight = 6.4f, visualScale = 1.20f, trophyRank = 1,  rarity = 1, canPileOnGround = true,  isRare = false },
-            new GachaSpecies { key = "RainbowTrout",  title = "七彩虹鳟",   weight = 7.2f, visualScale = 1.48f, trophyRank = 2,  rarity = 2, canPileOnGround = true,  isRare = false },
-            new GachaSpecies { key = "Salmon",        title = "帝王三文鱼", weight = 6.6f, visualScale = 1.72f, trophyRank = 3,  rarity = 3, canPileOnGround = true,  isRare = false },
-            new GachaSpecies { key = "Catfish",       title = "斑纹大鲶鱼", weight = 6.6f, visualScale = 1.78f, trophyRank = 2,  rarity = 2, canPileOnGround = true,  isRare = false },
-            new GachaSpecies { key = "Flounder",      title = "歪嘴比目鱼", weight = 6.4f, visualScale = 1.28f, trophyRank = 1,  rarity = 1, canPileOnGround = true,  isRare = false },
-            new GachaSpecies { key = "BlueTang",      title = "蓝吊神仙鱼", weight = 6.0f, visualScale = 1.10f, trophyRank = 2,  rarity = 2, canPileOnGround = true,  isRare = false },
-            new GachaSpecies { key = "TropFishA",     title = "彩纹热带鱼", weight = 6.0f, visualScale = 1.02f, trophyRank = 1,  rarity = 1, canPileOnGround = true,  isRare = false },
-            new GachaSpecies { key = "TropFishB",     title = "高鳍神仙鱼", weight = 5.5f, visualScale = 1.16f, trophyRank = 2,  rarity = 2, canPileOnGround = true,  isRare = false },
-            new GachaSpecies { key = "TropFishC",     title = "金斑神仙鱼", weight = 5.2f, visualScale = 1.04f, trophyRank = 3,  rarity = 3, canPileOnGround = true,  isRare = false },
-            new GachaSpecies { key = "Clownfish",     title = "小丑鱼",     weight = 6.2f, visualScale = 0.94f, trophyRank = 1,  rarity = 1, canPileOnGround = true,  isRare = false },
+            new GachaSpecies { key = "Crucian",       title = "鲫鱼",       weight = 9.2f, visualScale = 1.16f, trophyRank = 1,  rarity = 1, isRare = false },
+            new GachaSpecies { key = "__CARP__",      title = "鲤鱼",       weight = 8.8f, visualScale = 1.46f, trophyRank = 4,  rarity = 4, isRare = false },
+            new GachaSpecies { key = "__KOI__",       title = "锦鲤",       weight = 7.6f, visualScale = 1.56f, trophyRank = 4,  rarity = 4, isRare = false },
+            new GachaSpecies { key = "Goldfish",      title = "富贵金鱼",   weight = 7.4f, visualScale = 1.06f, trophyRank = 4,  rarity = 4, isRare = false },
+            new GachaSpecies { key = "Bass",          title = "大口黑鲈",   weight = 7.8f, visualScale = 1.42f, trophyRank = 2,  rarity = 2, isRare = false },
+            new GachaSpecies { key = "Perch",         title = "虎纹河鲈",   weight = 6.4f, visualScale = 1.20f, trophyRank = 1,  rarity = 1, isRare = false },
+            new GachaSpecies { key = "RainbowTrout",  title = "七彩虹鳟",   weight = 7.2f, visualScale = 1.48f, trophyRank = 2,  rarity = 2, isRare = false },
+            new GachaSpecies { key = "Salmon",        title = "帝王三文鱼", weight = 6.6f, visualScale = 1.72f, trophyRank = 3,  rarity = 3, isRare = false },
+            new GachaSpecies { key = "Catfish",       title = "斑纹大鲶鱼", weight = 6.6f, visualScale = 1.78f, trophyRank = 2,  rarity = 2, isRare = false },
+            new GachaSpecies { key = "Flounder",      title = "歪嘴比目鱼", weight = 6.4f, visualScale = 1.28f, trophyRank = 1,  rarity = 1, isRare = false },
+            new GachaSpecies { key = "BlueTang",      title = "蓝吊神仙鱼", weight = 6.0f, visualScale = 1.10f, trophyRank = 2,  rarity = 2, isRare = false },
+            new GachaSpecies { key = "TropFishA",     title = "彩纹热带鱼", weight = 6.0f, visualScale = 1.02f, trophyRank = 1,  rarity = 1, isRare = false },
+            new GachaSpecies { key = "TropFishB",     title = "高鳍神仙鱼", weight = 5.5f, visualScale = 1.16f, trophyRank = 2,  rarity = 2, isRare = false },
+            new GachaSpecies { key = "TropFishC",     title = "金斑神仙鱼", weight = 5.2f, visualScale = 1.04f, trophyRank = 3,  rarity = 3, isRare = false },
+            new GachaSpecies { key = "Clownfish",     title = "小丑鱼",     weight = 6.2f, visualScale = 0.94f, trophyRank = 1,  rarity = 1, isRare = false },
 
             // Uncommon / Exotic Creatures
-            new GachaSpecies { key = "Tuna",          title = "蓝鳍金枪鱼", weight = 5.4f, visualScale = 1.86f, trophyRank = 5,  rarity = 4, canPileOnGround = true,  isRare = false },
-            new GachaSpecies { key = "Puffer",        title = "气鼓鼓河豚", weight = 5.8f, visualScale = 1.32f, trophyRank = 3,  rarity = 3, canPileOnGround = true,  isRare = false },
-            new GachaSpecies { key = "Lobster",       title = "霸王大龙虾", weight = 5.6f, visualScale = 1.66f, trophyRank = 6,  rarity = 4, canPileOnGround = true,  isRare = true  },
-            new GachaSpecies { key = "SandCrab",      title = "沙洲横行蟹", weight = 5.0f, visualScale = 1.24f, trophyRank = 1,  rarity = 1, canPileOnGround = true,  isRare = false },
-            new GachaSpecies { key = "ChunkyCrab",    title = "铁钳大红蟹", weight = 4.6f, visualScale = 1.36f, trophyRank = 3,  rarity = 3, canPileOnGround = true,  isRare = false },
-            new GachaSpecies { key = "ReefSquid",     title = "珊瑚大乌贼", weight = 4.6f, visualScale = 1.52f, trophyRank = 3,  rarity = 3, canPileOnGround = true,  isRare = false },
-            new GachaSpecies { key = "Octopus",       title = "紫电八爪鱼", weight = 4.4f, visualScale = 1.48f, trophyRank = 5,  rarity = 3, canPileOnGround = true,  isRare = true  },
-            new GachaSpecies { key = "Turtle",        title = "铁甲大海龟", weight = 4.2f, visualScale = 1.68f, trophyRank = 5,  rarity = 4, canPileOnGround = true,  isRare = true  },
-            new GachaSpecies { key = "Lionfish",      title = "毒刺狮子鱼", weight = 4.4f, visualScale = 1.54f, trophyRank = 5,  rarity = 3, canPileOnGround = true,  isRare = true  },
-            new GachaSpecies { key = "GreenFrog",     title = "绿皮大青蛙", weight = 4.5f, visualScale = 1.26f, trophyRank = 2,  rarity = 2, canPileOnGround = true,  isRare = false },
-            new GachaSpecies { key = "TreeFrog",      title = "红眼花树蛙", weight = 4.0f, visualScale = 1.14f, trophyRank = 3,  rarity = 3, canPileOnGround = true,  isRare = true  },
-            new GachaSpecies { key = "Mallard",       title = "绿头大水鸭", weight = 3.8f, visualScale = 1.42f, trophyRank = 2,  rarity = 2, canPileOnGround = false, isRare = false },
-            new GachaSpecies { key = "Otter",         title = "摸鱼小水獭", weight = 3.5f, visualScale = 1.50f, trophyRank = 4,  rarity = 3, canPileOnGround = false, isRare = true  },
-            new GachaSpecies { key = "WaterRat",      title = "偷饵水耗子", weight = 3.2f, visualScale = 1.12f, trophyRank = 2,  rarity = 2, canPileOnGround = false, isRare = false },
+            new GachaSpecies { key = "Tuna",          title = "黄鳍金枪鱼", weight = 5.4f, visualScale = 1.86f, trophyRank = 5,  rarity = 4, isRare = false },
+            new GachaSpecies { key = "Puffer",        title = "气鼓鼓河豚", weight = 5.8f, visualScale = 1.32f, trophyRank = 3,  rarity = 3, isRare = false },
+            new GachaSpecies { key = "Lobster",       title = "霸王大龙虾", weight = 5.6f, visualScale = 1.66f, trophyRank = 6,  rarity = 4, isRare = true  },
+            new GachaSpecies { key = "SandCrab",      title = "沙洲横行蟹", weight = 5.0f, visualScale = 1.24f, trophyRank = 1,  rarity = 1, isRare = false },
+            new GachaSpecies { key = "ChunkyCrab",    title = "铁钳大红蟹", weight = 4.6f, visualScale = 1.36f, trophyRank = 3,  rarity = 3, isRare = false },
+            new GachaSpecies { key = "ReefSquid",     title = "珊瑚大乌贼", weight = 4.6f, visualScale = 1.52f, trophyRank = 3,  rarity = 3, isRare = false },
+            new GachaSpecies { key = "Octopus",       title = "紫电八爪鱼", weight = 4.4f, visualScale = 1.48f, trophyRank = 5,  rarity = 3, isRare = true  },
+            new GachaSpecies { key = "Turtle",        title = "铁甲大海龟", weight = 4.2f, visualScale = 1.68f, trophyRank = 5,  rarity = 4, isRare = true  },
+            new GachaSpecies { key = "Lionfish",      title = "毒刺狮子鱼", weight = 4.4f, visualScale = 1.54f, trophyRank = 5,  rarity = 3, isRare = true  },
+            new GachaSpecies { key = "GreenFrog",     title = "绿皮大青蛙", weight = 4.5f, visualScale = 1.26f, trophyRank = 2,  rarity = 2, isRare = false },
+            new GachaSpecies { key = "TreeFrog",      title = "红眼花树蛙", weight = 4.0f, visualScale = 1.14f, trophyRank = 3,  rarity = 3, isRare = true  },
+            new GachaSpecies { key = "Mallard",       title = "绿头大水鸭", weight = 3.8f, visualScale = 1.42f, trophyRank = 2,  rarity = 2, isRare = false },
+            new GachaSpecies { key = "Otter",         title = "摸鱼小水獭", weight = 3.5f, visualScale = 1.50f, trophyRank = 4,  rarity = 3, isRare = true  },
+            new GachaSpecies { key = "WaterRat",      title = "偷饵水耗子", weight = 3.2f, visualScale = 1.12f, trophyRank = 2,  rarity = 2, isRare = false },
 
             // Rare / Mythic Jackpot Beasts
-            new GachaSpecies { key = "Frog",          title = "癞皮蛤蟆王", weight = 3.8f, visualScale = 1.72f, trophyRank = 7,  rarity = 5, canPileOnGround = true,  isRare = true  },
-            new GachaSpecies { key = "Scorpion",      title = "铁钳黑帝蝎", weight = 2.8f, visualScale = 1.38f, trophyRank = 6,  rarity = 4, canPileOnGround = false, isRare = true  },
-            new GachaSpecies { key = "Axolotl",       title = "六角恐龙",   weight = 3.4f, visualScale = 1.46f, trophyRank = 6,  rarity = 3, canPileOnGround = true,  isRare = true  },
-            new GachaSpecies { key = "Lizard",        title = "花斑大蝾螈", weight = 3.0f, visualScale = 1.64f, trophyRank = 6,  rarity = 3, canPileOnGround = true,  isRare = true  },
-            new GachaSpecies { key = "Seal",          title = "呆萌斑海豹", weight = 2.8f, visualScale = 1.84f, trophyRank = 7,  rarity = 4, canPileOnGround = true,  isRare = true  },
-            new GachaSpecies { key = "Walrus",        title = "长牙大海象", weight = 2.4f, visualScale = 2.08f, trophyRank = 8,  rarity = 5, canPileOnGround = true,  isRare = true  },
-            new GachaSpecies { key = "Crocodile",     title = "沼泽大鳄鱼", weight = 2.6f, visualScale = 2.15f, trophyRank = 8,  rarity = 5, canPileOnGround = true,  isRare = true  },
-            new GachaSpecies { key = "Dolphin",       title = "跃浪海豚",   weight = 2.8f, visualScale = 2.04f, trophyRank = 8,  rarity = 4, canPileOnGround = true,  isRare = true  },
-            new GachaSpecies { key = "LanternWraith", title = "深渊灯笼鱼", weight = 3.4f, visualScale = 1.76f, trophyRank = 7,  rarity = 4, canPileOnGround = true,  isRare = true  },
-            new GachaSpecies { key = "NebulaBetta",   title = "星云斗鱼",   weight = 3.4f, visualScale = 1.74f, trophyRank = 7,  rarity = 4, canPileOnGround = true,  isRare = true  },
-            new GachaSpecies { key = "CrownKoi",      title = "皇冠锦鲤王", weight = 3.4f, visualScale = 1.98f, trophyRank = 9,  rarity = 5, canPileOnGround = true,  isRare = true  },
-            new GachaSpecies { key = "Sailfish",      title = "破浪旗鱼",   weight = 3.2f, visualScale = 2.12f, trophyRank = 8,  rarity = 4, canPileOnGround = true,  isRare = true  },
-            new GachaSpecies { key = "TideDragon",    title = "潮汐海龙王", weight = 2.6f, visualScale = 2.18f, trophyRank = 10, rarity = 5, canPileOnGround = true,  isRare = true  },
-            new GachaSpecies { key = "MantaRay",      title = "巨翼魔鬼鱼", weight = 2.4f, visualScale = 2.14f, trophyRank = 8,  rarity = 5, canPileOnGround = true,  isRare = true  },
-            new GachaSpecies { key = "PolyShark",     title = "大白鲨",     weight = 3.0f, visualScale = 2.26f, trophyRank = 9,  rarity = 5, canPileOnGround = true,  isRare = true  },
-            new GachaSpecies { key = "ReefShark",     title = "礁石狂鲨",   weight = 2.4f, visualScale = 2.22f, trophyRank = 9,  rarity = 5, canPileOnGround = true,  isRare = true  },
-            new GachaSpecies { key = "Hammerhead",    title = "双髻锤头鲨", weight = 2.2f, visualScale = 2.34f, trophyRank = 10, rarity = 5, canPileOnGround = true,  isRare = true  },
-            new GachaSpecies { key = "BabyWhale",     title = "深海小蓝鲸", weight = 2.0f, visualScale = 2.42f, trophyRank = 10, rarity = 5, canPileOnGround = false, isRare = true  },
+            new GachaSpecies { key = "Frog",          title = "癞皮蛤蟆王", weight = 3.8f, visualScale = 1.72f, trophyRank = 7,  rarity = 5, isRare = true  },
+            new GachaSpecies { key = "Scorpion",      title = "铁钳黑帝蝎", weight = 2.8f, visualScale = 1.38f, trophyRank = 6,  rarity = 4, isRare = true  },
+            new GachaSpecies { key = "Axolotl",       title = "六角恐龙",   weight = 3.4f, visualScale = 1.46f, trophyRank = 6,  rarity = 3, isRare = true  },
+            new GachaSpecies { key = "Lizard",        title = "花斑大蝾螈", weight = 3.0f, visualScale = 1.64f, trophyRank = 6,  rarity = 3, isRare = true  },
+            new GachaSpecies { key = "Seal",          title = "呆萌斑海豹", weight = 2.8f, visualScale = 1.84f, trophyRank = 7,  rarity = 4, isRare = true  },
+            new GachaSpecies { key = "Walrus",        title = "长牙大海象", weight = 2.4f, visualScale = 2.08f, trophyRank = 8,  rarity = 5, isRare = true  },
+            new GachaSpecies { key = "Crocodile",     title = "沼泽大鳄鱼", weight = 2.6f, visualScale = 2.15f, trophyRank = 8,  rarity = 5, isRare = true  },
+            new GachaSpecies { key = "Dolphin",       title = "跃浪海豚",   weight = 2.8f, visualScale = 2.04f, trophyRank = 8,  rarity = 4, isRare = true  },
+            new GachaSpecies { key = "LanternWraith", title = "深渊灯笼鱼", weight = 3.4f, visualScale = 1.76f, trophyRank = 7,  rarity = 4, isRare = true  },
+            new GachaSpecies { key = "NebulaBetta",   title = "星云斗鱼",   weight = 3.4f, visualScale = 1.74f, trophyRank = 7,  rarity = 4, isRare = true  },
+            new GachaSpecies { key = "CrownKoi",      title = "皇冠锦鲤王", weight = 3.4f, visualScale = 1.98f, trophyRank = 9,  rarity = 5, isRare = true  },
+            new GachaSpecies { key = "Sailfish",      title = "破浪旗鱼",   weight = 3.2f, visualScale = 2.12f, trophyRank = 8,  rarity = 4, isRare = true  },
+            new GachaSpecies { key = "TideDragon",    title = "潮汐海龙王", weight = 2.6f, visualScale = 2.18f, trophyRank = 10, rarity = 5, isRare = true  },
+            new GachaSpecies { key = "MantaRay",      title = "巨翼魔鬼鱼", weight = 2.4f, visualScale = 2.14f, trophyRank = 8,  rarity = 5, isRare = true  },
+            new GachaSpecies { key = "PolyShark",     title = "大白鲨",     weight = 3.0f, visualScale = 2.26f, trophyRank = 9,  rarity = 5, isRare = true  },
+            new GachaSpecies { key = "ReefShark",     title = "礁石狂鲨",   weight = 2.4f, visualScale = 2.22f, trophyRank = 9,  rarity = 5, isRare = true  },
+            new GachaSpecies { key = "Hammerhead",    title = "双髻锤头鲨", weight = 2.2f, visualScale = 2.34f, trophyRank = 10, rarity = 5, isRare = true  },
+            new GachaSpecies { key = "BabyWhale",     title = "深海小蓝鲸", weight = 2.0f, visualScale = 2.42f, trophyRank = 10, rarity = 5, isRare = true  },
         };
 
         static readonly string[] SmallThunderFishKeys =
@@ -179,13 +166,11 @@ namespace QingLan
         static readonly string[] TrashPullKeys = { "__BOOT__", "CrushedCan", "OldBottle", "MetalBucket" };
         static readonly string[] TrashPullNames = { "破靴子", "扁易拉罐", "烂酒瓶", "破铁桶" };
 
-        const int MaxGroundPileVisuals = 18;
 
         readonly Dictionary<string, GameObject> creatureCache = new Dictionary<string, GameObject>();
         readonly List<Shot> shots = new List<Shot>();
         readonly List<CatchArc> catches = new List<CatchArc>();
         readonly List<FlyingCreatureArc> flyingArcs = new List<FlyingCreatureArc>(64);
-        readonly List<GroundPileItem> groundPile = new List<GroundPileItem>(MaxGroundPileVisuals + 4);
         public readonly List<FishPopup> fishPopups = new List<FishPopup>(24);
 
         public static Color RarityColor(int rarity)
@@ -259,6 +244,13 @@ namespace QingLan
         public void Setup(LakeDirector d)
         {
             lake = d;
+            var box = GameObject.Find("钓箱");
+            if (box)
+            {
+                chest = box.transform;
+                lid = chest.Find("LidHinge");
+                latch = chest.Find("Latch");
+            }
             for (int i = 0; i < giftPools.Length; i++)
                 giftPools[i] = new Stack<PooledGiftModel>();
 
@@ -318,6 +310,13 @@ namespace QingLan
                 if (lake.koi) creatureCache["__KOI__"] = lake.koi;
                 if (lake.boot) creatureCache["__BOOT__"] = lake.boot;
             }
+            // Use the same prefab registry for catches, piles and gift effects.
+            foreach (var model in Resources.LoadAll<GameObject>("NaturalCatch"))
+            {
+                string id = model.name == "Carp" ? "__CARP__" :
+                            model.name == "Koi" ? "__KOI__" : model.name;
+                creatureCache[id] = model;
+            }
             string[] allNames =
             {
                 "CrownKoi", "LanternWraith", "Lionfish", "Puffer", "ReefSquid", "Sailfish",
@@ -334,9 +333,12 @@ namespace QingLan
             };
             foreach (string key in allNames)
             {
+                if (creatureCache.ContainsKey(key)) continue;
                 var pf = Resources.Load<GameObject>("Creatures/" + key);
                 if (pf) creatureCache[key] = pf;
             }
+            if (!creatureCache.ContainsKey("Crucian") && creatureCache.TryGetValue("Perch", out var perch))
+                creatureCache["Crucian"] = perch;
         }
 
         public GameObject GetCreaturePrefab(string key)
@@ -520,7 +522,11 @@ namespace QingLan
                 ReleaseCatchModel(flyingArcs[i].sourcePrefab, flyingArcs[i].tr);
             flyingArcs.Clear();
 
-            ClearGroundFishPile();
+            for (int i = 0; i < deposits.Count; i++)
+                ReleaseCatchModel(deposits[i].prefab, deposits[i].fish);
+            deposits.Clear();
+            holdOpenUntil = 0;
+            PoseChest(0);
             fishPopups.Clear();
 
             if (sparks) sparks.Clear();
@@ -532,142 +538,79 @@ namespace QingLan
         }
 
         // ------------------------------------------------------------------
-        // 3D Ground Fish Pile Behind Host (堆在主播身后的木栈桥地面上，非背在背上！)
-        // ------------------------------------------------------------------
-        public Vector3 GetGroundPileAnchor()
+        // Transfer the existing pooled catch from its display pose into the box.
+        struct Deposit
         {
-            if (lake == null || lake.seats == null || lake.seats.Length == 0 || lake.seats[0] == null)
-                return Vector3.zero;
-            var h = lake.seats[0];
-            Vector3 pierBase = h.transform.position;
-            Vector3 toLake = Vector3.ProjectOnPlane(h.waterSpot - pierBase, Vector3.up);
-            if (toLake.sqrMagnitude < 1e-4f) toLake = Vector3.forward;
-            toLake.Normalize();
-            Vector3 rightDir = Vector3.Cross(Vector3.up, toLake).normalized;
+            public Transform fish;
+            public GameObject prefab;
+            public Vector3 start;
+            public Quaternion rotation;
+            public float scale, begin;
+        }
+        readonly List<Deposit> deposits = new List<Deposit>(16);
+        Transform chest, lid, latch;
+        float opening, holdOpenUntil;
+        static readonly Vector3 HingeAxis = Quaternion.Euler(0, 20f, 0) * Vector3.right;
+        bool HasChest => chest && lid && latch;
 
-            // 主播脚跟正后方偏右开阔木栈桥地板：避开左侧钓箱，且在竖屏下清晰位于渔获榜面板上方！
-            return pierBase
-                 - toLake * (lake.Vertical ? 0.68f : 0.74f)
-                 + rightDir * (lake.Vertical ? 0.24f : 0.16f)
-                 + Vector3.up * 0.05f;
+        void PoseChest(float value)
+        {
+            opening = value;
+            if (!HasChest) return;
+            latch.localRotation = Quaternion.AngleAxis(-147f * SmoothStep(0, 1, value * 4), HingeAxis);
+            lid.localRotation = Quaternion.AngleAxis(99f * SmoothStep(0, 1, (value - .2f) / .8f), HingeAxis);
         }
 
-        void ComputePileSlotPose(int slotIdx, out Vector3 localOff, out Quaternion localRot)
+        void DepositFish(GameObject prefab, Transform fish, float delay = 0f)
         {
-            // 3 层金字塔式鱼堆：0..8 底层铺开，9..14 中层叠放，15..17 顶层大鱼镇场
-            int layer = slotIdx < 9 ? 0 : (slotIdx < 15 ? 1 : 2);
-            int idxInLayer = layer == 0 ? slotIdx : (layer == 1 ? slotIdx - 9 : slotIdx - 15);
-            int layerCap = layer == 0 ? 9 : (layer == 1 ? 6 : 3);
-
-            float ang = idxInLayer * (PI * 2f / layerCap) + layer * 0.85f;
-            float rad = layer == 0 ? (0.14f + 0.36f * ((idxInLayer % 3) * 0.45f + 0.1f))
-                      : layer == 1 ? (0.12f + 0.20f * (idxInLayer % 2))
-                      : 0.08f * idxInLayer;
-            float y = layer * 0.13f + (idxInLayer % 3) * 0.025f;
-
-            localOff = new Vector3(Cos(ang) * rad, y, Sin(ang) * rad * 0.84f);
-            float yaw = (slotIdx * 67f + layer * 35f) % 360f;
-            // 鱼侧躺叠放在木栈桥地板上（局部 Z 旋转 ~84° 使侧扁鱼身自然平铺）
-            localRot = Quaternion.Euler(8f * Sin(slotIdx * 2.1f), yaw, 84f + 8f * Cos(slotIdx * 1.7f));
-        }
-
-        void AddFishToGroundPile(GameObject pf, float speciesVisScale, int rank, float pillScaleBoost = 1f)
-        {
-            if (!pf || lake == null || lake.seats == null || lake.seats.Length == 0) return;
-
-            // 身后地面鱼堆保留每条鱼的真实物种与个体大小差异，能力药丸钓上的大鱼在鱼堆里也格外壮观！
-            float variedScale = Clamp(speciesVisScale * 0.36f * Random.Range(0.80f, 1.24f) * Lerp(1f, pillScaleBoost, 0.55f), 0.34f, 1.12f);
-            if (groundPile.Count >= MaxGroundPileVisuals)
+            if (!fish) return;
+            if (!HasChest || deposits.Count >= 24)
             {
-                int lowestIdx = -1;
-                int lowestRank = rank;
-                for (int i = 0; i < groundPile.Count; i++)
-                {
-                    if (groundPile[i].rank < lowestRank)
-                    {
-                        lowestRank = groundPile[i].rank;
-                        lowestIdx = i;
-                    }
-                }
-                if (lowestIdx < 0) return;
-                ReleaseCatchModel(groundPile[lowestIdx].sourcePrefab, groundPile[lowestIdx].tr);
-                groundPile.RemoveAt(lowestIdx);
+                ReleaseCatchModel(prefab, fish);
+                return;
             }
-
-            var tr = AcquireCatchModel(pf);
-            if (!tr) return;
-            int slot = groundPile.Count;
-            ComputePileSlotPose(slot, out var off, out var rot);
-            Vector3 anchor = GetGroundPileAnchor();
-            tr.position = anchor + off + Vector3.up * 0.35f;
-            tr.rotation = rot;
-            tr.localScale = Vector3.one * variedScale;
-            tr.gameObject.SetActive(true);
-
-            groundPile.Add(new GroundPileItem
+            ConfigureTrail(fish, false, Color.white);
+            deposits.Add(new Deposit
             {
-                sourcePrefab = pf,
-                tr = tr,
-                localOffset = off,
-                localRot = rot,
-                baseScale = variedScale,
-                rank = rank,
-                spawnedAt = Time.time,
-                flopSeed = Random.Range(0f, 10f)
+                fish = fish, prefab = prefab, start = fish.position,
+                rotation = fish.rotation, scale = fish.localScale.x, begin = Time.time + delay
             });
         }
 
-        public void ClearGroundFishPile()
+        void StepChest(float now)
         {
-            for (int i = groundPile.Count - 1; i >= 0; i--)
-                ReleaseCatchModel(groundPile[i].sourcePrefab, groundPile[i].tr);
-            groundPile.Clear();
-        }
-
-        void SyncAndStepGroundFishPile()
-        {
-            if (lake == null || lake.seats == null || lake.seats.Length == 0 || lake.seats[0] == null) return;
-            var h = lake.seats[0];
-            int targetCount = h.caught <= 0 ? 0 : Clamp(1 + h.caught / 16, 1, MaxGroundPileVisuals);
-
-            while (groundPile.Count > targetCount)
+            const float travel = .86f;
+            for (int i = deposits.Count - 1; i >= 0; --i)
             {
-                int last = groundPile.Count - 1;
-                ReleaseCatchModel(groundPile[last].sourcePrefab, groundPile[last].tr);
-                groundPile.RemoveAt(last);
-            }
-            while (groundPile.Count < targetCount)
-            {
-                var sp = DrawWeightedGacha(false, out var pf);
-                if (!pf) break;
-                AddFishToGroundPile(pf, sp.visualScale, sp.trophyRank);
-            }
-
-            if (groundPile.Count == 0) return;
-
-            Vector3 anchor = GetGroundPileAnchor();
-            float now = Time.time;
-            for (int i = 0; i < groundPile.Count; i++)
-            {
-                var item = groundPile[i];
-                if (!item.tr) continue;
-                ComputePileSlotPose(i, out item.localOffset, out item.localRot);
-
-                float age = now - item.spawnedAt;
-                float dropBounce = age < 0.28f ? Abs(Cos(age * 16f)) * 0.24f * (1f - age / 0.28f) : 0f;
-
-                // 堆顶最新鲜的 2 条鱼偶尔在木板上扑腾一下尾巴，极具整蛊鲜活感
-                float flop = 0f;
-                if (i >= groundPile.Count - 2)
+                var d = deposits[i];
+                float u = (now - d.begin) / travel;
+                if (!HasChest || !d.fish || u >= 1f)
                 {
-                    float w = Sin(now * 3.6f + item.flopSeed);
-                    if (w > 0.82f) flop = Sin(now * 34f + item.flopSeed) * 14f * ((w - 0.82f) / 0.18f);
+                    ReleaseCatchModel(d.prefab, d.fish);
+                    deposits.RemoveAt(i);
+                    continue;
                 }
+                if (u < 0) continue;
+                holdOpenUntil = Max(holdOpenUntil, d.begin + travel + .18f);
+                if (!d.fish.gameObject.activeSelf) d.fish.gameObject.SetActive(true);
 
-                item.tr.position = anchor + item.localOffset + Vector3.up * (dropBounce + Abs(flop) * 0.003f);
-                item.tr.rotation = item.localRot * Quaternion.Euler(flop, 0f, 0f);
-                item.tr.localScale = Vector3.one * item.baseScale;
+                // Cross the hinge above the open lid, then drop vertically through the rim.
+                float glide = SmoothStep(0f, 1f, u / .65f);
+                float fall = Clamp01((u - .65f) / .35f);
+                Vector3 above = chest.TransformPoint(Vector3.up * 1.48f);
+                Vector3 pos = Vector3.Lerp(d.start, above, glide);
+                pos.y += .32f * Sin(PI * glide);
+                pos = Vector3.Lerp(pos, chest.TransformPoint(Vector3.up * .295f), fall * fall);
+                Quaternion align = chest.rotation * Quaternion.Euler(0, 20, -12f * Sin(PI * fall));
+                d.fish.SetPositionAndRotation(pos, Quaternion.Slerp(d.rotation, align, glide));
+                float compact = Min(d.scale, .30f);
+                float size = Lerp(d.scale, compact, glide) * (1 - SmoothStep(0, 1, (fall - .76f) / .24f));
+                d.fish.localScale = Vector3.one * size;
             }
+
+            float target = now < holdOpenUntil ? 1 : 0;
+            if (opening != target)
+                PoseChest(MoveTowards(opening, target, Time.deltaTime / (target > 0 ? .32f : .4f)));
         }
 
         void Speck(Vector3 pos, Vector3 vel, Color c, float size, float life)
@@ -834,8 +777,6 @@ namespace QingLan
                     splashOnWaterLand = false
                 });
 
-                if (isHost && sp.canPileOnGround)
-                    AddFishToGroundPile(pf, sp.visualScale, sp.trophyRank, pillScaleBoost);
             }
         }
 
@@ -854,34 +795,20 @@ namespace QingLan
         }
 
         /// <summary>
-        /// 爱的爆炸：从主播身后地面的鱼堆里把大小各异的鱼沿慢速高抛物线喷泉式炸飞出屏幕外！
+        /// 爱的爆炸：从钓箱口喷出鱼获，不保留地面模型。
         /// </summary>
         public void SpawnBombFishEruption(int count)
         {
             if (lake == null || lake.main == null) return;
             float now = Time.time;
             Transform cam = lake.main.transform;
-            Vector3 pileOrigin = GetGroundPileAnchor() + Vector3.up * 0.24f;
+            Vector3 boxOrigin = HasChest ? chest.TransformPoint(Vector3.up * .57f) : lake.seats[0].HeadWorldPos;
+            if (HasChest) holdOpenUntil = Max(holdOpenUntil, now + .86f);
 
             for (int i = 0; i < count; i++)
             {
-                GameObject pf = null;
-                float fishScale = 0.56f;
-
-                if (groundPile.Count > 0)
-                {
-                    int last = groundPile.Count - 1;
-                    pf = groundPile[last].sourcePrefab;
-                    fishScale = groundPile[last].baseScale * 1.18f;
-                    ReleaseCatchModel(pf, groundPile[last].tr);
-                    groundPile.RemoveAt(last);
-                }
-                else
-                {
-                    var sp = DrawWeightedGacha(true, out pf);
-                    fishScale = sp.visualScale * 0.40f * Random.Range(0.76f, 1.30f);
-                }
-
+                var sp = DrawWeightedGacha(true, out var pf);
+                float fishScale = sp.visualScale * .40f * Random.Range(.76f, 1.30f);
                 if (!pf) continue;
                 var tr = AcquireCatchModel(pf);
                 if (!tr) continue;
@@ -897,10 +824,10 @@ namespace QingLan
                     sourcePrefab = pf,
                     tr = tr,
                     targetActor = null,
-                    startPos = pileOrigin + new Vector3(Random.Range(-0.28f, 0.28f), Random.Range(0f, 0.18f), Random.Range(-0.28f, 0.28f)),
+                    startPos = boxOrigin + new Vector3(Random.Range(-0.28f, 0.28f), Random.Range(0f, 0.18f), Random.Range(-0.28f, 0.28f)),
                     velocity = v0,
                     gravityY = -10.8f,
-                    startTime = now + (i % 5) * 0.045f,
+                    startTime = now + .32f + (i % 5) * 0.045f,
                     duration = Random.Range(1.75f, 2.35f),
                     baseScale = fishScale,
                     spinVel = new Vector3(Random.Range(160f, 320f), Random.Range(-240f, 240f), Random.Range(220f, 420f)),
@@ -914,7 +841,7 @@ namespace QingLan
             }
         }
 
-        // Visual only. Reuse the same arc pool as the initial blast, without consuming the ground pile again.
+        // Visual only. Reuse the same arc pool as the initial blast.
         public void SpawnLandingBurst(Vector3 footWorldPos)
         {
             if (!lake || !lake.main) return;
@@ -1034,7 +961,11 @@ namespace QingLan
                             vfx.EmitStars(hitPos, new Color(1f, 0.9f, 0.35f), 5, 1.8f, 0.18f, 0.34f);
                         }
                     }
-                    ReleaseCatchModel(fa.sourcePrefab, fa.tr);
+                    if (!fa.offscreenBlast && !fa.usePhysicsParabola && fa.targetActor &&
+                        lake.seats.Length > 0 && fa.targetActor == lake.seats[0] && HasChest)
+                        DepositFish(fa.sourcePrefab, fa.tr);
+                    else
+                        ReleaseCatchModel(fa.sourcePrefab, fa.tr);
                     flyingArcs.RemoveAt(i);
                     continue;
                 }
@@ -1258,10 +1189,23 @@ namespace QingLan
                     bestTitle = sp.title;
                 }
 
-                if (isHost && sp.canPileOnGround)
-                    AddFishToGroundPile(pf, sp.visualScale, sp.trophyRank + (bigBonus ? 1 : 0), pillScaleBoost);
 
-                if (isHost && lake.CollectPrize(pf, sp.title, sp.rarity, sp.trophyRank)) continue;
+                if (isHost && lake.CollectPrize(pf, sp.title, sp.rarity, sp.trophyRank))
+                {
+                    // First-person prizes use a separate camera. Leave its model and scoring alone.
+                    if (HasChest)
+                    {
+                        var copy = AcquireCatchModel(pf);
+                        if (copy)
+                        {
+                            copy.position = a.HeadWorldPos;
+                            copy.rotation = Quaternion.identity;
+                            copy.localScale = Vector3.one * .48f;
+                            DepositFish(pf, copy, 1.85f + k * .16f);
+                        }
+                    }
+                    continue;
+                }
                 var f = AcquireCatchModel(pf);
                 if (!f) continue;
                 f.gameObject.SetActive(false);
@@ -1397,7 +1341,7 @@ namespace QingLan
         public void FollowLines()
         {
             StepFlyingCreatureArcs();
-            SyncAndStepGroundFishPile();
+            StepChest(Time.time);
 
             float now = Time.time;
             for (int i = catches.Count - 1; i >= 0; i--)
@@ -1478,6 +1422,12 @@ namespace QingLan
                         }
                     }
 
+                    if (isHost && !k.isBoot && HasChest && elapsed >= k.duration - .68f)
+                    {
+                        DepositFish(k.sourcePrefab, k.fish);
+                        catches.RemoveAt(i);
+                        continue;
+                    }
                     float u = Clamp01(elapsed / Max(0.1f, k.duration));
                     float popOut = SmoothStep(0f, 1f, Clamp01((1f - u) / 0.14f));
                     k.fish.SetPositionAndRotation(targetShowcase, showcaseRot);
@@ -1956,3 +1906,4 @@ namespace QingLan
         }
     }
 }
+

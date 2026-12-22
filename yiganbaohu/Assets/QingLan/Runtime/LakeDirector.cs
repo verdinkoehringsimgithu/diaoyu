@@ -29,8 +29,13 @@ namespace QingLan
         [Range(0, 100)] public int lostFish = 15;
         [Range(0, 5)] public int bonus = 1;
 
-        [Header("镜头与声音")]
+        [Header("镜头")]
         [Range(0, 2)] public float cameraMotion = 1;
+        [Header("湖景分层")]
+        [Range(0, 2)] public float scenicDepth = 1f;
+        [Range(0, 2)] public float cloudSpeed = 1f;
+        [Range(0, 2)] public float shoreWind = 1f;
+        [Header("声音与画面")]
         [Range(0, 1)] public float volume = .5f;
         public bool autoPortrait = true, hidePanel;
         public Camera main;
@@ -485,6 +490,7 @@ namespace QingLan
                 main.transform.position += main.transform.up * (.09f * impulse);
                 main.transform.rotation *= Quaternion.Euler(.82f * impulse, 0f, 0f);
             }
+            FrameScenery(origin);
             RenderPrize();
         }
 

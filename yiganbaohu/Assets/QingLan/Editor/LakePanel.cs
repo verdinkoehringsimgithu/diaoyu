@@ -88,6 +88,7 @@ namespace QingLan.EditorTools
         }else{
             var lake=LakeSetup.Get("Lake");var sky=LakeSetup.Get("Mountain");
             GUILayout.Label("晴日布景",EditorStyles.boldLabel);
+            Row(so,"scenicDepth","远近视差");Row(so,"cloudSpeed","云层流速");Row(so,"shoreWind","岸边风力");
             Edit("远山亮度",.1f,2,sky,"_Brightness");Edit("岸边薄雾",0,1,sky,"_Mist");
             Edit("波浪幅度",0,2,lake,"_Waves");Edit("湖面流速",0,3,lake,"_Pace");Edit("日光倒影",0,3,lake,"_Glint");
             if(GUILayout.Button("选中湖面材质"))Selection.activeObject=lake;

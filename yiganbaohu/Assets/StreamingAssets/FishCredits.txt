@@ -1,0 +1,54 @@
+NaturalCatch | 一竿爆护 · 写实鱼获来源
+Converted from GLB to Unity meshes, static pose, simplified, reoriented and rescaled. Base color converted to PNG. Bronze material for Carp. Only main mesh used for multi-part sources.
+World Fish GLB — CodePawl, fish-kit by @nachat_dayo https://x.com/nachat_dayo — CC0-1.0 https://creativecommons.org/publicdomain/zero/1.0/
+https://huggingface.co/datasets/rxr1/world-fish-glb
+Other models via https://huggingface.co/datasets/rxr1/objaverse-clean-glb
+Crucian — Roach | fish-kit method by @nachat_dayo (https://x.com/nachat_dayo) | CC0-1.0 |  |  | engine/rutilus_rutilus/rutilus_rutilus.glb
+Carp — Common carp | fish-kit method by @nachat_dayo (https://x.com/nachat_dayo) | CC0-1.0 |  |  | engine/cyprinus_carpio/cyprinus_carpio.glb
+Koi — Koi Fish | lesliestowe | CC-BY-4.0 | https://creativecommons.org/licenses/by/4.0/ | https://sketchfab.com/3d-models/f7e2e4858f2f438aa2832566220199f4 | engine/koi-fish-f7e2e485/koi-fish-f7e2e485.glb
+Goldfish — Goldfish | fish-kit method by @nachat_dayo (https://x.com/nachat_dayo) | CC0-1.0 |  |  | engine/carassius_auratus/carassius_auratus.glb
+Bass — Largemouth black bass | fish-kit method by @nachat_dayo (https://x.com/nachat_dayo) | CC0-1.0 |  |  | engine/micropterus_salmoides/micropterus_salmoides.glb
+Perch — European perch | fish-kit method by @nachat_dayo (https://x.com/nachat_dayo) | CC0-1.0 |  |  | engine/perca_fluviatilis/perca_fluviatilis.glb
+RainbowTrout — Rainbow trout | fish-kit method by @nachat_dayo (https://x.com/nachat_dayo) | CC0-1.0 |  |  | engine/oncorhynchus_mykiss/oncorhynchus_mykiss.glb
+Salmon — Atlantic salmon | fish-kit method by @nachat_dayo (https://x.com/nachat_dayo) | CC0-1.0 |  |  | engine/salmo_salar/salmo_salar.glb
+Catfish — Wels catfish | fish-kit method by @nachat_dayo (https://x.com/nachat_dayo) | CC0-1.0 |  |  | engine/silurus_glanis/silurus_glanis.glb
+Flounder — Turbot | fish-kit method by @nachat_dayo (https://x.com/nachat_dayo) | CC0-1.0 |  |  | engine/scophthalmus_maximus/scophthalmus_maximus.glb
+BlueTang — Palette surgeonfish | fish-kit method by @nachat_dayo (https://x.com/nachat_dayo) | CC0-1.0 |  |  | engine/paracanthurus_hepatus/paracanthurus_hepatus.glb
+TropFishA — Mandarinfish | fish-kit method by @nachat_dayo (https://x.com/nachat_dayo) | CC0-1.0 |  |  | engine/synchiropus_splendidus/synchiropus_splendidus.glb
+TropFishB — Freshwater angelfish | fish-kit method by @nachat_dayo (https://x.com/nachat_dayo) | CC0-1.0 |  |  | engine/pterophyllum_scalare/pterophyllum_scalare.glb
+TropFishC — Regal angelfish | fish-kit method by @nachat_dayo (https://x.com/nachat_dayo) | CC0-1.0 |  |  | engine/pygoplites_diacanthus/pygoplites_diacanthus.glb
+Clownfish — Clown Fish | BlueMesh | CC-BY-4.0 | https://creativecommons.org/licenses/by/4.0/ | https://sketchfab.com/3d-models/fe11968d55574131b1bfaa8c87566a79 | engine/clown-fish-fe11968d/clown-fish-fe11968d.glb
+Tuna — Yellowfin tuna | fish-kit method by @nachat_dayo (https://x.com/nachat_dayo) | CC0-1.0 |  |  | engine/thunnus_albacares/thunnus_albacares.glb
+Puffer — Japanese pufferfish | fish-kit method by @nachat_dayo (https://x.com/nachat_dayo) | CC0-1.0 |  |  | engine/takifugu_rubripes/takifugu_rubripes.glb
+Lionfish — Red lionfish | fish-kit method by @nachat_dayo (https://x.com/nachat_dayo) | CC0-1.0 |  |  | engine/pterois_volitans/pterois_volitans.glb
+LanternWraith — Atlantic footballfish | fish-kit method by @nachat_dayo (https://x.com/nachat_dayo) | CC0-1.0 |  |  | engine/himantolophus_groenlandicus/himantolophus_groenlandicus.glb
+NebulaBetta — Siamese fighting fish | fish-kit method by @nachat_dayo (https://x.com/nachat_dayo) | CC0-1.0 |  |  | engine/betta_splendens/betta_splendens.glb
+CrownKoi — Koi Fish | SDPM Esare | CC-BY-4.0 | https://creativecommons.org/licenses/by/4.0/ | https://sketchfab.com/3d-models/3e1b80c3653f43349252aab3b4fb1d86 | engine/koi-fish-3e1b80c3/koi-fish-3e1b80c3.glb
+Sailfish — Indo-Pacific sailfish | fish-kit method by @nachat_dayo (https://x.com/nachat_dayo) | CC0-1.0 |  |  | engine/istiophorus_platypterus/istiophorus_platypterus.glb
+MantaRay — Oceanic manta ray | fish-kit method by @nachat_dayo (https://x.com/nachat_dayo) | CC0-1.0 |  |  | engine/mobula_birostris/mobula_birostris.glb
+PolyShark — Great white shark | fish-kit method by @nachat_dayo (https://x.com/nachat_dayo) | CC0-1.0 |  |  | engine/carcharodon_carcharias/carcharodon_carcharias.glb
+ReefShark — Model 9A - Blacktip Shark | DigitalLife3D | CC-BY-4.0 | https://creativecommons.org/licenses/by/4.0/ | https://sketchfab.com/3d-models/3bdfcf9c47134d4b9dc9888963622be9 | engine/model-9a-blacktip-shark-3bdfcf9c/model-9a-blacktip-shark-3bdfcf9c.glb
+Hammerhead — Great hammerhead | fish-kit method by @nachat_dayo (https://x.com/nachat_dayo) | CC0-1.0 |  |  | engine/sphyrna_mokarran/sphyrna_mokarran.glb
+BabyWhale — Game-ready Humpback Whale | Allie2k | CC-BY-4.0 | https://creativecommons.org/licenses/by/4.0/ | https://sketchfab.com/3d-models/da07e3ff73914ff28d2b8cf9da794036 | engine/game-ready-humpback-whale-da07e3ff/game-ready-humpback-whale-da07e3ff.glb
+Mallard — Duck_Walk (Free) | Nyilonelycompany | CC-BY-4.0 | https://creativecommons.org/licenses/by/4.0/ | https://sketchfab.com/3d-models/415584bc3224484fba20a482592e2157 | engine/duck-walk-free-415584bc/duck-walk-free-415584bc.glb
+Additional 19 catches — Static meshes, atlas packing, removal of scenery, rotation, rescaling and triangle reduction.
+Models via https://huggingface.co/datasets/allenai/objaverse and https://huggingface.co/datasets/rxr1/objaverse-clean-glb. CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ unless otherwise noted.
+Lobster — Cooked breton lobster | Emm (Scenario) | https://sketchfab.com/3d-models/05098e2a7ced4cde8e95fc12893681cf
+SandCrab — FIDDLER CRAB FEMALE | Sawaporn Tipparat | https://sketchfab.com/3d-models/229e0899376b4b10aa924225f0cfcb49
+ChunkyCrab — Dancing Crab - Uca Mjoebergi | Bohdan Lvov | CC-BY-4.0 | https://creativecommons.org/licenses/by/4.0/ | https://sketchfab.com/3d-models/280863886fee409ab3c8168f07caa89f | engine/dancing-crab-uca-mjoebergi-28086388/dancing-crab-uca-mjoebergi-28086388.glb
+ReefSquid — Squid | agher08 | https://sketchfab.com/3d-models/b48fc032ec0e495bbab5bcab84c6e129
+Octopus — Octopus | AIUM2 | https://sketchfab.com/3d-models/3e08df9bc33f462bafe1fb42110e8e88
+Turtle — Model 46A - Green sea turtle with shark bite | DigitalLife3D | https://sketchfab.com/3d-models/79d10dc4aa45412ca40f7cf6f099230c
+GreenFrog — Australian Green Tree Frog | AlexGiardiniere | https://sketchfab.com/3d-models/2eadaa9abb4f4c88bb916a8a7823b18e
+TreeFrog — ニホンアマガエル ♂ Tree Frog, Dryophytes japonicus | ffish.asia / floraZia.com | https://sketchfab.com/3d-models/da0406ed3bff4201b7fb86d969bf1e9a
+Otter — Otter | SDPM Esare | https://sketchfab.com/3d-models/e4a9fb32d2de4a04a765a5e52a553cde
+WaterRat — Rat | Light1108 | https://sketchfab.com/3d-models/402c3224bcff44708d7d200dca0d6377
+Frog — European Green Toad | DinoUnicorn | https://sketchfab.com/3d-models/15b7221aefcf4b0c8cf87d23996fbf81
+Scorpion — Scorpion | anthonyvanoo | CC-BY-4.0 | https://creativecommons.org/licenses/by/4.0/ | https://sketchfab.com/3d-models/4c0fd62d33ab4d2592ee0a1d985a480d | engine/scorpion-4c0fd62d/scorpion-4c0fd62d.glb
+Axolotl — Axolotl mexický | Práce pro budoucnost | https://sketchfab.com/3d-models/8305e377876a443bb6c7fea73e628151
+Lizard — Week 2 - Salamander | Spinnee | https://sketchfab.com/3d-models/458daf7c543a4cb7bf430b7063ab3d9b
+Seal — Seal for my unerwater scene | annclid | https://sketchfab.com/3d-models/dbbd4acc6cff45aca9821cf65ea06a90
+Walrus — Walrus | Wildfire Games (https://www.wildfiregames.com/) | CC BY-SA 3.0 |  | https://gitea.wildfiregames.com/0ad/0ad/src/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/art/actors/fauna/walrus.xml | engine/fauna-walrus/fauna-walrus.glb | https://huggingface.co/datasets/rxr1/0ad-art-glb | Derived Walrus mesh and texture: CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
+Crocodile — Crocodile Rig | ltorrance | https://sketchfab.com/3d-models/5de6df03df494853964845db4089809f
+Dolphin — Model 61A - Bottlenose Dolphin | DigitalLife3D | https://sketchfab.com/3d-models/2ec20f15b08c4c2fb16e4df5d837b893
+TideDragon — Water dragon（水竜） | shizukuroppi | https://sketchfab.com/3d-models/904067ee2f4b4610a6a3386216333f77
