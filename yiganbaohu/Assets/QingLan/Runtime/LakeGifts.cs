@@ -276,7 +276,8 @@ namespace QingLan
                     {
                         // 已在河里旋转时不叠加延长秒数，仅激起水花加速旋转冲击
                         donutStacks = Mathf.Min(6, donutStacks + 1);
-                        fx.PlayDonutBurst(host.rig.position, true);
+                        if (t - donutStart >= .62f && spin - t >= .88f)
+                            fx.Splash(new Vector3(host.rig.position.x, .045f, host.rig.position.z), Color.white, 80);
                     }
                     break;
 

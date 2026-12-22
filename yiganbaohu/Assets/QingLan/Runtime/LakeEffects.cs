@@ -688,18 +688,25 @@ namespace QingLan
                 vfx.EmitComicImpactBurst(pos + Vector3.up * 0.15f, new Color(1f, 0.78f, 0.28f), 1.05f * scale);
         }
 
-        public void PlayDonutBurst(Vector3 pos, bool boatCrash)
+        public void PlayDonutLaunch(Vector3 pos)
         {
             if (vfx == null) return;
-            if (boatCrash)
-            {
-                Splash(new Vector3(pos.x, .045f, pos.z), Color.white, 80);
-            }
-            else
-            {
-                vfx.EmitS17Tornado(pos, false, 2.7f, 1.1f);
-                vfx.EmitHeartPopBurst(pos + Vector3.up * 1.1f, new Color(1f, 0.52f, 0.78f), 1.9f);
-            }
+            vfx.EmitHeartPopBurst(pos + Vector3.up * .95f, new Color(1f, .58f, .78f), 1.22f);
+        }
+
+        public void DonutTrail(Vector3 centre, Vector3 offset)
+        {
+            if (vfx == null) return;
+            vfx.EmitStars(centre + offset, new Color(1f, .63f, .8f), 2, .65f, .145f, .29f);
+            vfx.EmitStars(centre - offset, new Color(1f, .88f, .55f), 2, .5f, .11f, .22f);
+        }
+
+        public void PlayDonutCollision(Vector3 contact, Vector3 normal)
+        {
+            Shader.SetGlobalVector("_QLWave", new Vector4(contact.x, contact.z, Time.time, 1f));
+            Shader.SetGlobalColor("_QLColor", new Color(.09f, .17f, .21f));
+            if (vfx != null) vfx.EmitBoatImpact(contact, normal);
+            else Splash(contact, Color.white, 112);
         }
 
         public void PlayAirdropImpact(Vector3 pos, bool floodWave)

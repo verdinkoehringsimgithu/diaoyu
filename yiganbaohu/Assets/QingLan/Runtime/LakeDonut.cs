@@ -12,7 +12,7 @@ namespace QingLan
         float[] crashPropTimes;
         LineRenderer[] stars;
         Light blush;
-        float donutStart, donutEnd, nextSpray;
+        float donutStart, donutEnd, nextSpray, nextDonutSpark;
         int donutLevel;
 
         struct Rock
@@ -102,7 +102,8 @@ namespace QingLan
             donutLevel = Max(donutLevel, level);
             donutEnd = spin;
             nextSpray = t;
-            fx.PlayDonutBurst(host.rig.position, false);
+            nextDonutSpark = t;
+            fx.PlayDonutLaunch(host.rig.position);
         }
 
         void RestoreBoats()
@@ -180,7 +181,11 @@ namespace QingLan
                 if (hit && delta.sqrMagnitude < 10.5f && (b.at == 0 || t - b.at > 1.25f))
                 {
                     b.at = t;
-                    fx.PlayDonutBurst(p.position, true);
+                    // Put the splash on the near gunwale, clear of the hull centre.
+                    Vector3 normal = delta.sqrMagnitude > .001f ? delta.normalized : Vector3.forward;
+                    Vector3 contact = p.position - normal * Min(.86f, delta.magnitude * .45f);
+                    contact.y = .045f;
+                    fx.PlayDonutCollision(contact, normal);
                     PlaySfx(SfxKind.DonutBoatBump);
                     SpawnBoatCrashDebris(p.position);
                     shock = Max(shock, .82f);
@@ -257,6 +262,13 @@ namespace QingLan
                 centre = Vector3.Lerp(pierOrigin + Vector3.up * 0.9f, riverEntry + Vector3.up * 0.55f, dU)
                        + Vector3.up * (3.1f * Sin(PI * dU));
                 spinTurn = Quaternion.Euler(22f * Sin(dU * PI), donutSpinAngle, 25f * Sin(dU * 10f));
+                if (dU < .84f && t >= nextDonutSpark)
+                {
+                    nextDonutSpark = t + .045f;
+                    float arc = dU * PI * 2.4f;
+                    Vector3 offset = V(Cos(arc), .24f * Sin(arc), Sin(arc)) * (.38f + .62f * dU);
+                    fx.DonutTrail(centre - Vector3.up * .2f, offset);
+                }
                 if (dU > 0.92f && t >= nextSpray)
                 {
                     nextSpray = t + 0.12f;

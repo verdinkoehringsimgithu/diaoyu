@@ -1303,6 +1303,37 @@ namespace QingLan
                 EmitRipple(pos, foamCol, 1.85f, 0.6f);
         }
 
+        // A fast, tall splash breaks into two fans along the hull. The lower
+        // sheet spreads more slowly and stays visible after the boat lifts.
+        public void EmitBoatImpact(Vector3 pos, Vector3 normal)
+        {
+            Vector3 along = Vector3.Cross(Vector3.up, normal);
+            Color foam = new Color(.92f, .99f, 1f);
+            Color water = new Color(.49f, .87f, .98f);
+            SpawnWaterCrown(pos, .32f, 1.55f, 2.35f, .64f, 10f, .58f, foam);
+            SpawnWaterCrown(pos - normal * .32f, .55f, 2.48f, .95f, .42f, 13f, .89f, water);
+            EmitRipple(pos, foam, 6.8f, 1.55f);
+            EmitRipple(pos, water, 4.9f, .96f);
+
+            if (!sprayPs) return;
+            float gravity = Mathf.Max(.1f, -Physics.gravity.y);
+            for (int i = 0; i < 56; i++)
+            {
+                Vector3 side = (i % 2 == 0) ? along : -along;
+                float spread = Random.value;
+                float up = Mathf.Lerp(6.65f, 2.65f, spread) * Random.Range(.82f, 1.07f);
+                Vector3 outward = side * Mathf.Lerp(1.25f, 5.1f, spread)
+                    - normal * Random.Range(-.5f, 2.2f);
+                sprayPs.Emit(new ParticleSystem.EmitParams {
+                    position = pos + side * Random.Range(.14f, .86f),
+                    velocity = outward + Vector3.up * up,
+                    startLifetime = 2f * up / gravity,
+                    startSize = Random.Range(.07f, .17f),
+                    startColor = Color.Lerp(foam, water, Random.value * .55f)
+                }, 1);
+            }
+        }
+
         public void EmitWaterSplash(Vector3 pos, Color tint, int intensity, float volume)
         {
             Vector3 waterPos = new Vector3(pos.x, 0.045f, pos.z);
