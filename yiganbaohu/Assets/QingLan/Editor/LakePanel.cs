@@ -1,4 +1,4 @@
-﻿using UnityEditor;
+using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
@@ -49,8 +49,8 @@ namespace QingLan.EditorTools
         scroll=EditorGUILayout.BeginScrollView(scroll);
         var so=new SerializedObject(d);so.Update();
         if(tab==0){
-            Row(so,"duration","时长（秒）");Row(so,"goal","主播目标（条）");Row(so,"reelSeconds","每竿秒数");
-            Row(so,"likeBoost","点赞收线比例");Row(so,"speedBoost","电池加速倍率");Row(so,"bigFish","大鱼计数");
+            Row(so,"goal","初始目标（条）");Row(so,"reelSeconds","每竿秒数");
+            Row(so,"speedBoost","电池加速倍率");Row(so,"bigFish","大鱼计数");
             Row(so,"lostFish","炸飞损失条数");Row(so,"bonus","空投奖励条数");Row(so,"volume","礼物音量");
             Row(so,"cameraMotion","镜头冲击");Row(so,"autoPortrait","竖屏自动构图");Row(so,"hidePanel","隐藏控制台");
             if(d.main){
@@ -67,23 +67,18 @@ namespace QingLan.EditorTools
             string[] choices=new string[9];
             for(int i=0;i<8;i++)choices[i]=(1+i)+"  "+d.Gift(LakeDirector.GiftAt(i)).title;
             choices[8]="L  点赞";
-            gift=GUILayout.SelectionGrid(gift,choices,2,GUILayout.Height(121));
+            gift=GUILayout.SelectionGrid(gift,choices,2,GUILayout.Height(147));
             if(gift>=0&&gift<choices.Length){
                 int id=gift==8?0:LakeDirector.GiftAt(gift);
-                var node=id==LakeDirector.Mirror?so.FindProperty("mirror"):so.FindProperty("gifts").GetArrayElementAtIndex(id);
+                var node=id==LakeDirector.GreenWand?so.FindProperty("greenWand"):id==LakeDirector.Mirror?so.FindProperty("mirror"):so.FindProperty("gifts").GetArrayElementAtIndex(id);
                 string[] keys={"title","caption","model","color","seconds","scale","power","sound"};
                 string[] labels={"礼物名","演出名","模型预制体","特效色","生效时长（秒）","模型大小","光照强度","音效"};
                 for(int i=0;i<keys.Length;i++)EditorGUILayout.PropertyField(node.FindPropertyRelative(keys[i]),new GUIContent(labels[i]));
                 using(new EditorGUI.DisabledScope(!Application.isPlaying||!d.fx)){
-                    using(new EditorGUILayout.HorizontalScope()){
-                        foreach(int n in new[]{1,5,10}){
-                            if(id==0&&n>1)break;
-                            if(GUILayout.Button("触发 ×"+n,GUILayout.Height(33)))d.PlayGift(id,"调校台",n);
-                        }
-                    }
+                    if(GUILayout.Button("触发一次",GUILayout.Height(33)))d.PlayGift(id,"调校台");
                 }
                 if(d.Gift(id).model&&GUILayout.Button("在 Project 中定位预制体"))EditorGUIUtility.PingObject(d.Gift(id).model);
-                EditorGUILayout.HelpBox("空投模型保留 lid、cords、canopy。苍龙保留 dragon_head、segment_1 至 segment_52。能量电池的电弧最长 4.2 秒，加速按生效时长。",MessageType.None);
+                EditorGUILayout.HelpBox("单件送礼，数值即时结算。同类演出合并，前后演出至少间隔 3 秒。",MessageType.Info);
             }
         }else{
             var lake=LakeSetup.Get("Lake");var sky=LakeSetup.Get("Mountain");

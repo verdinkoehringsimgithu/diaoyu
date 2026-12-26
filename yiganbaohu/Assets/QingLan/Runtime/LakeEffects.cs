@@ -551,6 +551,9 @@ namespace QingLan
         Transform chest, lid, latch;
         float opening, holdOpenUntil;
         static readonly Vector3 HingeAxis = Quaternion.Euler(0, 20f, 0) * Vector3.right;
+        internal Transform GiftBox => chest;
+        internal Vector3 GiftBoxPoint => HasChest ? chest.TransformPoint(Vector3.up*.32f) : lake.seats[0].HeadWorldPos;
+        internal void OpenGiftBox(){ if(HasChest) holdOpenUntil=Max(holdOpenUntil,Time.time+.22f); }
         bool HasChest => chest && lid && latch;
 
         void PoseChest(float value)
@@ -894,6 +897,10 @@ namespace QingLan
         /// <summary>
         /// 组刷电池：召唤天雷劈中湖面，把大小各异的 3D 鱼群高高炸飞上高空（峰值 6m~11m！）再抛物线落水！
         /// </summary>
+        public void StormCloud(Vector3 center,float diameter)
+        {
+            vfx?.RollCloud(center,diameter);
+        }
         public void SpawnLakeThunderFishBurst(Vector3 skyFrom, Vector3 waterHitPos, int smallFishCount)
         {
             if (vfx != null)
@@ -912,8 +919,8 @@ namespace QingLan
 
                 float ang = (i / (float)cnt) * PI * 2f + Random.Range(-0.35f, 0.35f);
                 float hSpd = Random.Range(2.2f, 5.2f);
-                // 大幅提升垂直初速度至 11.8~16.8 m/s，使鱼被雷电高高炸上 6m~11m 半空，视觉冲击极强！
-                Vector3 v0 = new Vector3(Cos(ang) * hSpd, Random.Range(11.8f, 16.8f), Sin(ang) * hSpd);
+                // 电鱼弧线留在云底和湖面之间。
+                Vector3 v0 = new Vector3(Cos(ang) * hSpd, Random.Range(6.4f, 9.6f), Sin(ang) * hSpd);
 
                 flyingArcs.Add(new FlyingCreatureArc
                 {

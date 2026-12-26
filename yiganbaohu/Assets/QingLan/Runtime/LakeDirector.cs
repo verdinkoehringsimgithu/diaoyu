@@ -20,13 +20,11 @@ namespace QingLan
     public partial class LakeDirector : MonoBehaviour
     {
         [Header("对局规则")]
-        [Min(5)] public float duration = 240;
-        [Min(1)] public int goal = 1000;
+        [Min(1)] public int goal = 50000;
         [Min(.5f)] public float reelSeconds = 8.5f;
-        [Range(.01f, 1)] public float likeBoost = .25f;
         [Range(1, 6)] public float speedBoost = 2;
         [Range(1, 5)] public int bigFish = 2;
-        [Range(0, 100)] public int lostFish = 15;
+        [Range(0, 10000)] public int lostFish = 1000;
         [Range(0, 5)] public int bonus = 1;
 
         [Header("镜头")]
@@ -59,7 +57,7 @@ namespace QingLan
         int strong, shoe, pillStacks, donutStacks, bangTier;
         float t, fast, spin, bang, bangStart, bangSpan, jet, jetStart, jetSpan, donutSpinAngle, next, toastEnd, shock, camVerticalFollow;
         int nextIndex;
-        int[] order = { 2, Mirror, 1, 3, 4, 5 };
+        int[] order = { 1, 2, Mirror, 6, 3, 4, 5, GreenWand };
         string nickname = "摸鱼小王", chat = "加入", message;
         Vector3[] widePos, wideFloats, wideScale;
         Quaternion[] wideAngle;
@@ -128,6 +126,7 @@ namespace QingLan
 
         void Start()
         {
+            for(int cell=0;cell<ActiveGiftCount;cell++){ int id=GiftAt(cell); Gift(id).seconds=ShowLength(id); }
             audioOut = GetComponent<AudioSource>();
             InitAudioSystem();
             home = main.transform.position; angle = main.transform.rotation; fov = main.fieldOfView;
@@ -201,17 +200,20 @@ namespace QingLan
         float frenzyEnd;
         bool landing;
         public bool Closing => finished || landing;
-        bool Rush => duration - t <= Mathf.Min(45, duration * .2f);
+        bool Halfway => host.caught >= CurrentGoal * .5f;
+        bool Rush => host.caught >= CurrentGoal * .8f;
         readonly System.Random haulRolls = new System.Random();
         bool paired, steady;
-        int compensation;
+        int compensation, haulThirds;
         readonly HashSet<string> raiders = new HashSet<string>(StringComparer.Ordinal);
 
         int Haul()
         {
-            int variation = paired ? compensation : haulRolls.Next(-4, 5);
+            int variation = paired ? compensation : haulRolls.Next(-50, 51);
             compensation = -variation; paired = !paired;
-            return (Rush ? 37 : t >= duration * .5f ? 30 : 26) + variation;
+            // 2,000 条/分钟，每 8.5 秒收竿。余数每三竿补一条。
+            haulThirds = (haulThirds + 1) % 3;
+            return 283 + (haulThirds == 0 ? 1 : 0) + variation;
         }
 
         void NewCast() { steady = false; raiders.Clear(); }
@@ -221,8 +223,8 @@ namespace QingLan
 
         public void Steady()
         {
-            if (Closing || FrogActive || steady) return;
-            if (t < jet || t < drain || t < spin || t < bang) return;
+            if (Closing || steady) return;
+            if (Interrupted) return;
             if (host.progress < .75f) return;
             steady = true;
             if (fx) fx.PlaySteadyResolve(host.transform.position);
@@ -235,12 +237,13 @@ namespace QingLan
             var v = Fleet.Find(who);
             bool ready = v != null && v.progress >= .7f;
             string result = Fleet.Reel(who, t, fx, carp);
-            if (!ready) { Hint(result, 1.2f); return; }
+            if (Interrupted || !ready) { Hint(result, 1.2f); return; }
             if (steady || host.progress >= .9f) { Hint(result, 1.3f); return; }
             if (host.progress < .35f || raiders.Count >= 2 || !raiders.Add(who)) { Hint(result, 1.3f); return; }
+            if (WaitingStrike || (PlayingFish && fishLeft >= 1f)) { Hint(result); return; }
             if (PlayingFish) fishLeft = Mathf.Min(1f, fishLeft + .06f);
             else if (!WaitingStrike) host.progress -= .06f;
-            Fleet.AddPoints(who, 240);
+            Fleet.AddPoints(who, 30);
             if (who == "老周") who = host.nickname;
             PlaySfx(SfxKind.StealFish);
             Hint(who + "  抢走 2 条！", 1.4f);
@@ -251,10 +254,15 @@ namespace QingLan
         void Bait(string who)
         {
             if (who.Length == 0) { Hint("先填昵称再上船！", 1.4f); return; }
-            if (baitTimes.TryGetValue(who, out float ready) && ready > t) return;
+            if (baitTimes.TryGetValue(who, out float ready) && ready > t)
+            {
+                Hint("打窝冷却中，再等 " + Mathf.CeilToInt(ready - t) + " 秒");
+                return;
+            }
             if (frenzyEnd > t) { Hint("鱼群狂暴中，快抢！", 1.4f); return; }
             baitTimes[who] = t + 8;
-            Fleet.AddPoints(who, 220);
+            baitCounts.TryGetValue(who,out int uses);
+            if (uses<10) { baitCounts[who]=uses+1; Fleet.AddPoints(who,10); }
             if (++bait == 3)
             {
                 bait = 0; frenzyEnd = t + 12;
@@ -263,13 +271,18 @@ namespace QingLan
                 fx.Splash(host.Lure, new Color(.34f, .84f, 1), 36);
                 fx.PlayBaitBarrage(host.rig.position + Vector3.up * 1.3f, host.Lure);
             }
-            else { PlaySfx(SfxKind.BaitToss); Hint(who + " 打窝聚鱼 (" + bait + "/3)", 1.3f); }
+            else
+            {
+                PlaySfx(SfxKind.BaitToss);
+                fx.Splash(host.Lure, new Color(.34f, .84f, 1), 12);
+                Hint(who + " 打窝成功 " + bait + (uses<10 ? "/3 · 积分 +10" : "/3 · 本局打窝积分已满"), 3f);
+            }
         }
 
         public void RestartRound()
         {
             kickStrength = 0f;
-            ResetFight(); ClearPrize(); StopDonut(); NewCast(); paired = false; baitTimes.Clear(); bait = 0; frenzyEnd = 0; landing = false;
+            ResetFight(); ClearPrize(); StopDonut(); NewCast(); paired = false; haulThirds = 0; baitTimes.Clear(); bait = 0; frenzyEnd = 0; landing = false;
             playingTour = finished = roundSettled = false;
             t = fast = spin = bang = bangStart = bangSpan = jet = jetStart = jetSpan = donutSpinAngle = shock = camVerticalFollow = 0;
             strong = shoe = pillStacks = donutStacks = bangTier = 0;
@@ -277,6 +290,7 @@ namespace QingLan
             ResetAudioRoundState();
             seats[0].ClearCharredSoot();
             seats[0].ResetForNewRound(0f);
+            hud?.ResetCounters();
             for (int i = 1; i < seats.Length; i++) seats[i].ResetForNewRound(((i) * 0.381966f) % 0.64f);
             Fleet.Reset();
             if (fx) fx.ClearAll();
@@ -298,6 +312,7 @@ namespace QingLan
                 Hint(id + " 登船参战！", 1.4f);
                 fx.Splash(actor.transform.position, Color.cyan, 36);
             }
+            else Hint(id + " 已在船上，正在自动钓鱼");
         }
 
         public void Submit(string who, string s)
@@ -305,24 +320,45 @@ namespace QingLan
             if (Closing || !fx) return;
             who = (who ?? "").Trim();
             s = (s ?? "").Trim();
-            if (s == "加入" || s == "钓鱼" || s == "")
+            if (who.Length == 0) { Hint("请先填写昵称"); return; }
+            if (s == "") { Hint("请输入弹幕，例如 加入、提竿、打窝"); return; }
+            if (s == "加入" || s == "钓鱼" || s == "上船")
             {
                 JoinViewer(who); return;
             }
+            if (s == "关注") { Follow(who); return; }
+            if (s == "点赞") { PlayGift(0, who); if (LikeProgress > 0) Hint("点赞进度 " + LikeProgress + "/" + LikesPerWave); return; }
+            if (s == "点赞x300" || s == "点赞×300" || s == "点赞300") { PlayGift(0, who, 300); return; }
+            if (s == "打赏") { Hint("请输入礼物名，例如 仙女棒 或 能力药丸", 3f); return; }
             if (s == "打窝") { Bait(who); return; }
-            if (s == "提竿" || s == "起竿" || s == "起杆") { Contest(who); return; }
+            if (s == "提竿" || s == "提杆" || s == "起竿" || s == "起杆") { Contest(who); return; }
             if (s == "排行" || s == "渔获")
             {
                 Fleet.Rank(); var leader = Fleet.Leader(0);
                 Hint(leader == null ? "暂无钓友" : "钓友第一  " + leader.id + "  " + leader.caught + " 条"); return;
             }
             if (TryGift(who, s)) return;
-            Hint(who + "  " + s);
+            Hint(who + " 说：" + s, 3f);
         }
+
+        // Some desktop shortcuts consume the F8 press but still forward its release.
+        bool victoryRequested;
 
         void Update()
         {
-            StepRound();
+            bool win = victoryRequested || Input.GetKeyUp(KeyCode.F8);
+            victoryRequested = false;
+            if (fx && Fleet != null && Input.GetKeyDown(KeyCode.F9))
+                RestartRound();
+            else if (fx && Fleet != null && !finished && win)
+            {
+                host.caught = System.Math.Max(host.caught, CurrentGoal);
+                hud?.ResetCounters();
+                BeginVictory(skipLanding: true);
+            }
+            else
+                StepRound();
+            hud?.TickCounters(Time.deltaTime);
             StepAudioMix(Time.deltaTime);
             if (fx) StepAnglerView();
         }
@@ -336,36 +372,30 @@ namespace QingLan
                 for (int i = 0; i < seats.Length; i++) if (seats[i].gameObject.activeSelf)
                         seats[i].Pose(t, i, 1f, 0f, false, 0f, 0f, 0f, 1, fx);
                 fx.FollowLines();
-                if (host.Age >= LakeActor.Cycle)
-                {
-                    landing = false;
-                    finished = true;
-                    if (!roundSettled) { roundSettled = true; bool won = host.caught >= goal; Fleet.SettleRound(won); PlaySfx(won ? SfxKind.RoundVictory : SfxKind.RoundOver); }
-                    fx.ClearAll();
-                }
+                if (host.Age >= LakeActor.Cycle) FinishVictory();
                 return;
             }
-            float dt = Mathf.Min(Time.deltaTime, Mathf.Max(0, duration - t));
+            float dt = Time.deltaTime;
             t += dt;
-            if (playingTour && t >= next)
+            if (playingTour && waiting.Count==0 && t>=curtain && host.caught < CurrentGoal && t >= next)
             {
                 if (nextIndex >= order.Length) playingTour = false;
                 else { int k = order[nextIndex++]; SendGift("演示", k); next = Mathf.Max(t + ShowLength(k), Mathf.Max(spin, Mathf.Max(jet, drain))) + .45f; }
             }
-            ResolveGifts();
+            if (host.caught < CurrentGoal) ResolveGifts();
             fx.Fast = fast > t;
             fx.Step(t);
 
             float mirrorShowFade = ShieldActive ? Mathf.Clamp01(ShieldRemaining / 0.6f) : 0f;
             bool hasGoldAura = strong > 0 || t < goldAuraEnd;
             host.SetVisualBuffState(0, hasGoldAura);
-            fx.StepBuffAuras(t < rainUntil, hasGoldAura ? Mathf.Max(1, strong) : 0, pillStacks, ShieldActive ? 2 : 0, mirrorShowFade, fx.Fast, FrogActive);
+            fx.StepBuffAuras(t < rainUntil, hasGoldAura ? Mathf.Max(1, strong) : 0, pillStacks, ShieldActive ? 2 : 0, mirrorShowFade, fx.Fast, performing==1);
 
             // 推进甜甜圈河中旋转积分
             StepDonutSpin(dt);
 
             float batteryMul = fast > t ? speedBoost * 1.85f : 1f;
-            float rate = batteryMul * (Rush ? 1.5f : 1f) * (frenzyEnd > t ? 1.5f : 1f);
+            float rate = batteryMul * (frenzyEnd > t ? 1.5f : 1f);
             float advance = dt * Mathf.Min(1 / 3f, rate / Mathf.Max(.5f, reelSeconds));
             Fleet.Step(t, advance, dt, fx, carp, boot);
 
@@ -377,18 +407,19 @@ namespace QingLan
             {
                 var a = seats[i]; if (!a.gameObject.activeSelf) continue;
                 bool h = i == 0;
-                if (h && !Interrupted)
+                if (h && !Interrupted && host.caught < CurrentGoal)
                 {
-                    StepFishing(advance, dt);
+                    // 校准主播抛竿、鱼挣扎和收鱼动画的完整周期。
+                    StepFishing(advance * .883f, dt);
                     if (a.progress >= 1 && a.Age >= LakeActor.Cycle)
                     {
                         bool fail = shoe > 0;
                         bool controlled = PlayingFish;
                         bool king = controlled && pattern == 3;
                         bool isBig = !fail && (Rush || strong > 0 || king);
-                        int add = fail ? 0 : (controlled ? ManualHaul() : Haul()) * (strong > 0 ? bigFish : 1) + (steady && !controlled ? 8 : 0);
+                        int add = fail ? 0 : (controlled ? ManualHaul() : Haul()) * (strong > 0 ? bigFish : 1) + (steady && !controlled ? 130 : 0);
                         ResetFight();
-                        if (Manual) BeginPrize(add, king);
+                        if (AnglerView) BeginPrize(add, king);
                         NewCast();
                         a.caught += add;
                         a.PullWithResult(fail, isBig);
@@ -413,7 +444,12 @@ namespace QingLan
                     }
                 }
 
-                bool donutActive = h && spin > t;
+                bool donutActive = h && spin-t > 2f;
+                if(h)
+                {
+                    a.GiftPose=performing;
+                    a.GiftAge=performing==0 ? 0 : ShowLength(performing)-(curtain-t);
+                }
                 a.Pose(
                     t, i,
                     h ? HostBodyScale : 1f,
@@ -431,17 +467,28 @@ namespace QingLan
             SpringStep();
             fx.FollowLines();
 
-            if (host.caught >= goal || t >= duration)
-            {
-                ClearShows(); StopDonut();
-                host.Pose(t, 0, 1f, 0f, false, 0f, 0f, 0f, 1, fx);
-                playingTour = false; Fleet.Rank(); landing = host.Age < LakeActor.Cycle; finished = !landing;
-                if (finished)
-                {
-                    if (!roundSettled) { roundSettled = true; bool won = host.caught >= goal; Fleet.SettleRound(won); PlaySfx(won ? SfxKind.RoundVictory : SfxKind.RoundOver); }
-                    fx.ClearAll();
-                }
-            }
+            if (host.caught >= CurrentGoal) BeginVictory(skipLanding: false);
+        }
+
+        void BeginVictory(bool skipLanding)
+        {
+            ClearShows(); StopDonut();
+            host.Pose(t, 0, 1f, 0f, false, 0f, 0f, 0f, 1, fx);
+            playingTour = false;
+            Fleet.Rank();
+            landing = !skipLanding && host.Age < LakeActor.Cycle;
+            if (!landing) FinishVictory();
+        }
+
+        void FinishVictory()
+        {
+            landing = false;
+            finished = true;
+            if (roundSettled) return;
+            roundSettled = true;
+            Fleet.SettleRound();
+            PlaySfx(SfxKind.RoundVictory);
+            fx.ClearAll();
         }
 
         float kickStart, kickStrength;
@@ -482,6 +529,12 @@ namespace QingLan
             Quaternion baseRot = v ? portrait.rotation : angle;
             main.transform.SetPositionAndRotation(origin + new Vector3(0f, camVerticalFollow, 0f) + shakeVec, baseRot);
             FlightCamera();
+            if(shows[9]!=null)
+            {
+                float age=t-shows[9].start;
+                float wide=Blend(0,1.3f,age)*Blend(12f,10.8f,age);
+                main.transform.position += (main.transform.right*.6f-main.transform.forward*1.7f)*wide;
+            }
             main.fieldOfView = (v ? Mathf.Clamp(2 * Mathf.Rad2Deg * Mathf.Atan(.345f / main.aspect), 58, 93) : fov) * (1 - Mathf.Clamp(fx.zoom * cameraMotion, 0, .25f));
             UpdateAnglerView();
             // Apply after both camera modes. A short vertical impulse returns to zero, without lateral drift.
@@ -501,7 +554,7 @@ namespace QingLan
         {
             get
             {
-                if (finished) return host.caught >= goal ? (host.nickname + "爆护 胜利！") : "抢鱼船队 胜利！";
+                if (finished) return host.nickname + "爆护 胜利！";
                 if (t < toastEnd && !string.IsNullOrEmpty(message)) return message;
                 return "";
             }
@@ -512,6 +565,13 @@ namespace QingLan
         void OnGUI()
         {
             if (!fx || !main) return;
+            var e = Event.current;
+            if (e.type == EventType.KeyUp && e.keyCode == KeyCode.F8)
+            {
+                victoryRequested = !finished;
+                e.Use();
+                return;
+            }
             if (hud == null) hud = new LakeHud(this);
             hud.Draw(ref nickname, ref chat, finished);
         }

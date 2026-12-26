@@ -4278,13 +4278,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 14f2c07fc7b0e24409b5cfd754531b1a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  duration: 240
-  goal: 1000
+  goal: 50000
   reelSeconds: 8.5
-  likeBoost: 0.25
   speedBoost: 2
   bigFish: 2
-  lostFish: 15
+  lostFish: 1000
   bonus: 1
   cameraMotion: 1
   volume: 0.5

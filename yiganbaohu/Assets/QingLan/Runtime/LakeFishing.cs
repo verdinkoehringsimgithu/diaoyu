@@ -8,8 +8,7 @@ namespace QingLan
         enum Fight { Cast, Bite, Control, Assist }
         Fight fight;
         public bool Manual { get; private set; }
-        bool FrogActive => shows[1] != null && shows[1].end > t;
-        bool Interrupted => FrogActive || t < jet || t < spin || t < drain || t < bang;
+        bool Interrupted => performing!=0 || t < jet || t < spin || t < drain || t < bang;
         public bool AnglerView => Manual && !finished && !Interrupted;
         public bool PlayingFish => fight == Fight.Control;
         public bool WaitingStrike => fight == Fight.Bite;
@@ -24,14 +23,14 @@ namespace QingLan
         public string Miss { get; private set; }
         public bool Assisted => fight == Fight.Assist;
         static readonly string[] types = { "温顺鱼", "冲刺鱼", "顽强鱼", "鱼王" };
-        static readonly int[] rewards = { 38, 46, 58, 88 };
+        static readonly int[] rewards = { 630, 760, 960, 1460 };
         int pattern, bursts, lastKeyFrame = -1;
         float elapsed, phase, slack, fishLeft, endurance, calm;
         AudioClip bell;
 
         public void FishingKey(KeyCode key)
         {
-            if (FrogActive || Closing || lastKeyFrame == Time.frameCount) return;
+            if (Closing || Interrupted || lastKeyFrame == Time.frameCount) return;
             lastKeyFrame = Time.frameCount;
             if (key == KeyCode.V)
             {
@@ -67,7 +66,7 @@ namespace QingLan
             }
         }
 
-        int ManualHaul() => RoundToInt(rewards[pattern] * (Rush ? 1.37f : t >= duration / 2 ? 1.13f : 1f));
+        int ManualHaul() => RoundToInt(rewards[pattern] * (Rush ? 1.37f : Halfway ? 1.13f : 1f));
 
         void ResetFight()
         {
@@ -81,6 +80,7 @@ namespace QingLan
 
         void StepFishing(float advance, float dt)
         {
+            if (Interrupted) return;
             if (!Manual || Assisted || fight == Fight.Cast)
             {
                 host.StepHostProgress(advance, dt, fx.Fast);

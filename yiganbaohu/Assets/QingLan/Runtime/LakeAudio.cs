@@ -75,7 +75,6 @@ namespace QingLan
         bool hostWasThrowing;
         bool hostWasAutoFighting;
         bool wasRush;
-        int lastCountdownSec = -1;
         readonly Dictionary<SfxKind, float> sfxCooldowns = new Dictionary<SfxKind, float>(48);
         readonly Dictionary<string, AudioClip> sfxCache = new Dictionary<string, AudioClip>(80);
 
@@ -218,7 +217,6 @@ namespace QingLan
             sfxCooldowns.Clear();
             duckUntil = 0f;
             wasRush = false;
-            lastCountdownSec = -1;
             hostWasThrowing = false;
             hostWasAutoFighting = false;
             lastHostCheerAge = 99f;
@@ -691,24 +689,13 @@ namespace QingLan
                 lastHostCheerAge = cAge;
             }
 
-            // 5. 仙女棒 ×5 变蛙期间偶发蛙鸣点缀
-            if (shows[1] != null && shows[1].level == 2 && shows[1].end > t && Random.value < dt * 2.2f)
-            {
-                PlaySfx(SfxKind.FrogSwarm);
-            }
-
-            // 6. 最后 45 秒冲刺提示 & 最后 5 秒倒计时提示音
+            // 6. 首次达到目标的 80% 时提示冲刺
             if (Rush && !wasRush)
             {
                 wasRush = true;
                 ShotPitched(clipBigStinger, 0.85f, 1.12f, true);
             }
-            int remainSec = CeilToInt(Max(0f, duration - t));
-            if (remainSec >= 1 && remainSec <= 5 && remainSec != lastCountdownSec)
-            {
-                lastCountdownSec = remainSec;
-                ShotPitched(LoadLocalSfx("ui_select"), 0.70f, 1.05f + (5 - remainSec) * 0.05f, false);
-            }
+
         }
     }
 }

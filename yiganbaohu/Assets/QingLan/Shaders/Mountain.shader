@@ -18,7 +18,7 @@ Shader "QingLan/Mountain" {
    #include "DayView.cginc"
    struct v2f {float4 pos:SV_POSITION;float3 ray:TEXCOORD0;};
    sampler2D _MainTex;
-   float _QLSpace;
+   float _QLSpace, _QLShowNight;
    float hash21(float2 v){v=frac(v*float2(.1031,.1030));v+=dot(v,v.yx+33.33);return frac((v.x+v.y)*v.x);}
    float hash31(float3 v){v=frac(v*.1031);v+=dot(v,v.zyx+31.32);return frac((v.x+v.y)*v.z);}
    float cloud(float2 p){
@@ -38,10 +38,11 @@ Shader "QingLan/Mountain" {
     float seed=hash21(g+float2(19.7,53.1));
     float2 jitter=float2(hash21(g+7.3),hash21(g+31.8))*.72+.14;
     float radius=length(f-jitter);
-    float size=lerp(.012,.034,hash21(g+13.9));
+    float size=lerp(.034,.078,hash21(g+13.9));
     float disk=1-smoothstep(size*.34,size,radius);
     float twinkle=.76+.24*sin(time*(1.3+4.2*seed)+seed*6.2831);
-    return disk*step(sparse,seed)*twinkle*(.55+.65*seed);
+    float halo=.3*exp(-radius*11);
+    return (disk+halo)*step(sparse,seed)*twinkle*(.68+.65*seed);
    }
    float _Mist,_Brightness,_Shift;
    v2f vert(appdata_base v){
@@ -71,15 +72,26 @@ Shader "QingLan/Mountain" {
      float band=exp(-pow((q.y+q.x*.24+.035)*3.1,2));
      float nebDensity=smoothstep(.38,.70,nebNoise)*band;
      float3 nebTint=lerp(float3(.11,.025,.25),float3(.025,.15,.34),saturate(n1*.8+n2*.35-.22));
-     float star=starLayer(q,48,.972,t)+starLayer(q+float2(.37,.16),101,.989,t)*.82;
-     float3 space=float3(.003,.006,.019)+nebTint*nebDensity*.72+float3(.19,.23,.50)*star;
-     float2 earth=(q-float2(.21,-.76))/.59;
+     float star=starLayer(q,33,.891,t)+starLayer(q+float2(.37,.16),67,.938,t)*.82;
+     float dust=starLayer(q+float2(t*.002,0),98,.947,t)*.32;
+     float lane=exp(-pow((q.y+q.x*.52+.08+(.5-n1)*.18)*9,2));
+     float3 space=float3(.004,.008,.031)+nebTint*nebDensity*.88;
+     space+=lane*(.16+n2*.65)*lerp(float3(.08,.15,.32),float3(.42,.19,.38),n0);
+     space+=float3(.94,.92,1)*(star+dust*(.35+lane));
+     for(int k=0;k<3;k++){
+       float f=frac(t*.26+k*.339);
+       float2 p=q-float2(.48-f*.97,.42-k*.182-f*.47);
+       float h=dot(p,float2(.9,.436));
+       float r=abs(dot(p,float2(-.436,.9)));
+       space+=float3(.44,.77,1)*exp(-r*740-abs(h)*19)*step(0,h)*smoothstep(.1,.38,f)*(1-smoothstep(.64,.95,f));
+     }
+     float2 earth=(q-float2(.17,-.87))/.62;
      float radius=length(earth);
      if(radius<1){
        float3 N=float3(earth,sqrt(saturate(1-radius*radius)));
        float ca=cos(t*.012),sa=sin(t*.012);
        float3 P=float3(N.x*ca+N.z*sa,N.y,-N.x*sa+N.z*ca);
-       float continental=noise3(P*4.2+17.3)*.72+noise3(P*8.7-5.1)*.28;
+       float continental=noise3(P*4.2+17.3)*.58+noise3(P*8.7-5.1)*.24+noise3(P*22.0)*.12+noise3(P*64.0)*.06;
        float land=smoothstep(.505,.565,continental);
        float detail=noise3(P*28.0+3.2);
        float3 ocean=lerp(float3(.006,.035,.13),float3(.015,.24,.43),smoothstep(.39,.69,continental));
@@ -88,8 +100,8 @@ Shader "QingLan/Mountain" {
        float3 sunDir=normalize(float3(-.51,.38,.77));
        float daylight=smoothstep(-.19,.30,dot(N,sunDir));
        float3 globe=lerp(ocean,ground,land);
-       float cloudField=noise3(P*11.0+float3(2.1,4.7,t*.012));
-       float clouds=smoothstep(.635,.755,cloudField);
+       float cloudField=noise3(P*11.0+float3(2.1,4.7,t*.012))*.52+noise3(P*26+4)*.28+noise3(P*75)*.20;
+       float clouds=smoothstep(.564,.746,cloudField);
        globe=lerp(globe,float3(.73,.84,.94),clouds*.86);
        globe=globe*(.045+.955*daylight);
        float spec=pow(saturate(dot(reflect(-sunDir,N),float3(0,0,1))),28)*(.20+.80*(1-land));
@@ -99,9 +111,10 @@ Shader "QingLan/Mountain" {
        space=globe;
      }
      float limbGlow=exp(-abs(radius-1)*46);
-     space+=float3(.025,.28,.98)*limbGlow*.45;
-     c=lerp(c,space,smoothstep(.56,.93,_QLSpace));
+     space+=float3(.14,.52,1)*limbGlow*.67;
+     c=lerp(c,space,smoothstep(.07,.19,_QLSpace));
     }
+    c*=lerp(float3(1,1,1),float3(.12,.21,.43),saturate(_QLShowNight));
     return half4(c*_Brightness,1);
    }
    ENDCG

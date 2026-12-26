@@ -52,6 +52,7 @@ namespace QingLan
 
         void BeginDonut(int level)
         {
+            returning=ashore=false;
             if (!pastry)
             {
                 pastry = new GameObject("甜蜜陷阱");
@@ -67,7 +68,7 @@ namespace QingLan
                 blush.range = 6.5f;
                 blush.color = new Color(1, .42f, .65f);
 
-                stars = new LineRenderer[5];
+                stars = new LineRenderer[3];
                 for (int i = 0; i < stars.Length; i++)
                     stars[i] = LakeEffects.Ribbon("眩晕星", pastry.transform, lineMaterial, new Color(1, .80f, .16f), .052f, 11);
 
@@ -120,7 +121,6 @@ namespace QingLan
         {
             if (!pastry || donutLevel == 0) return;
             RestoreBoats();
-            if (t >= spin && spin > 0.1f && !Closing) PlaySfx(SfxKind.DonutReturnPier);
             host.Stow(false);
             stowed = false;
             pastry.SetActive(false);
@@ -205,7 +205,7 @@ namespace QingLan
             for (int i = 0; i < dizzyPets.Length; i++)
             {
                 var pet = dizzyPets[i];
-                pet.gameObject.SetActive(active);
+                pet.gameObject.SetActive(active && !ashore);
                 if (!active) continue;
                 float a = i * (PI * 0.5f) + t * 5.2f;
                 pet.position = head + new Vector3(Cos(a) * 0.65f, 0.18f + 0.10f * Sin(a * 2f), Sin(a) * 0.65f);
@@ -218,15 +218,18 @@ namespace QingLan
                 star.enabled = active;
                 if (!star.enabled) continue;
                 float a = i * 2 * PI / stars.Length + t * 5.0f;
-                var c = head + new Vector3(Cos(a) * .88f, .32f + .16f * Sin(a * 2), Sin(a) * .74f);
+                var c = head + new Vector3(Cos(a) * .59f, .16f + .13f * Sin(a * 2), Sin(a) * .48f)*(2-fade);
                 for (int j = 0; j <= 10; j++)
                 {
                     float v = PI * j / 5 + t * 3f;
-                    star.SetPosition(j, c + new Vector3(Sin(v), Cos(v), 0) * (j % 2 == 0 ? .18f : .08f));
+                    star.SetPosition(j, c + new Vector3(Sin(v), Cos(v), 0) * (j % 2 == 0 ? .18f : .08f)*fade);
                 }
             }
         }
 
+        Vector3 returnFrom;
+        Quaternion returnSpin;
+        bool returning, ashore;
         void UpdateDonut()
         {
             if (donutLevel == 0) return;
@@ -243,16 +246,27 @@ namespace QingLan
             var rig = host.rig;
             float fullWorldH = Max(0.95f, host.HeadTopWorldPos.y - rig.position.y);
 
-            // 甜甜圈：直接把主播从栈桥丢进河水里高速旋转 10 秒（不叠时长），在湖面冲撞钓船激起水浪！
+            // 甜甜圈：直接把主播从栈桥丢进河水里旋转，最后两秒上岸（不叠时长），在湖面冲撞钓船激起水浪！
             Vector3 pierOrigin = host.transform.position;
             Vector3 riverEntry = new Vector3(Vertical ? -0.6f : 1.2f, 0.16f, 6.2f);
             Vector3 centre;
 
             float elapsed = t - donutStart;
-            float remain = spin - t;
+            float remain = spin - t - 2f;
+            if(remain<=0){
+                if(!ashore){
+                    ashore=true;
+                    RestoreBoats();
+                    PlaySfx(SfxKind.DonutReturnPier);
+                    foreach(var r in rings)r.gameObject.SetActive(false);
+                    blush.intensity=0;
+                }
+                Dizzy(true,fade);
+                return;
+            }
 
             Quaternion spinTurn;
-            float ringScale = (Max(1.35f, fullWorldH * 0.70f) + Min(0.35f, donutStacks * 0.05f)) * fade;
+            float ringScale = Blend(0,.35f,remain)*(Max(1.35f, fullWorldH * 0.70f) + Min(0.35f, donutStacks * 0.05f)) * fade;
             bool inRiverSpin = elapsed >= 0.62f && remain >= 0.88f;
 
             if (elapsed < 0.62f)
@@ -279,10 +293,10 @@ namespace QingLan
             {
                 // 最后 0.88s：从河里狼狈弹回木栈桥
                 float rU = 1f - Clamp01(remain / 0.88f);
-                Vector3 lastRiver = new Vector3(Vertical ? -1.4f : -0.8f, 0.55f, 5.2f);
-                centre = Vector3.Lerp(lastRiver, pierOrigin + Vector3.up * (fullWorldH * 0.50f), rU)
-                       + Vector3.up * (2.9f * Sin(PI * rU));
-                spinTurn = Quaternion.Euler(0f, donutSpinAngle * (1f - rU), -720f * (1f - rU));
+                if(!returning){returnFrom=rings[0].position;returning=true;}
+                centre = Vector3.Lerp(returnFrom,rig.position+Vector3.up*(fullWorldH*.48f),rU)
+                       + Vector3.up * (2.25f * Sin(PI * rU));
+                spinTurn = Quaternion.AngleAxis(360*rU,Vector3.up)*Quaternion.Slerp(returnSpin,rig.rotation,rU);
             }
             else
             {
@@ -317,6 +331,7 @@ namespace QingLan
 
             rig.position = centre + Vector3.down * (fullWorldH * 0.48f);
             rig.rotation = spinTurn;
+            if(!returning)returnSpin=spinTurn;
 
             for (int i = 0; i < rings.Length; i++)
             {

@@ -17,7 +17,7 @@ namespace QingLan
 
         public string nickname;
         public Transform hook;
-        [HideInInspector] public int caught;
+        [HideInInspector] public long caught;
         [HideInInspector] public float progress;
         [HideInInspector] public Transform rig;
 
@@ -65,6 +65,8 @@ namespace QingLan
         public bool FishPulling => IsHooked && fishPulling;
         public float HookedElapsed => IsHooked ? (Time.time - hookedAtTime) : 0f;
 
+        public Transform ArmRoot => rightUpperArmBone;
+        public Transform Elbow => rightLowerArmBone;
         public Transform ChestBone => chestBone != null ? chestBone : rig;
         public Transform HeadBone => headBone != null ? headBone : (head != null ? head : rig);
         public Transform LeftHandBone => leftHandBone != null ? leftHandBone : rig;
@@ -187,6 +189,12 @@ namespace QingLan
 
         bool hookAttachedToTip;
         bool stowed;
+        internal int GiftPose;
+        internal float GiftAge;
+        float EelTime => LakeDirector.EelBeat(GiftAge);
+        internal LineRenderer WhaleThread;
+        internal Vector3 WhaleEye;
+
         bool hasWaterSpot;
 
         float currentBend;
@@ -1155,7 +1163,14 @@ namespace QingLan
 
             if (animator != null)
             {
-                if (forceAPose || bangProgress > 0.001f || spaceFlightFactor > 0.05f)
+                if (host && (GiftPose==2 || (GiftPose==LakeDirector.Mirror && GiftAge<.78f)))
+                {
+                    animator.speed=1;
+                    desiredReelWeight=.78f;
+                    reelCrankSpeed=3;
+                    PlayAnim("Spin_Waiting_Up",.14f);
+                }
+                else if (forceAPose || bangProgress > 0.001f || spaceFlightFactor > 0.05f || (host && GiftPose!=0))
                 {
                     animator.speed = 1.0f;
                     desiredReelWeight = 0f;
@@ -1180,7 +1195,7 @@ namespace QingLan
                     float env = ShowcaseEnvelope(age);
                     if (host && isFemaleStreamer && !lastCatchWasBoot)
                     {
-                        desiredTurnToCam = 24f * env;
+                        desiredTurnToCam = 24f * env * Mathf.Clamp01(CheerHeight(age)*6);
                         if (!eyeCamera && !stowed)
                             rigBounceY += CheerHeight(age);
                     }
@@ -1379,6 +1394,9 @@ namespace QingLan
                 PoseLegacyNodes(t, id, now, idle, spinYaw, spaceFlightFactor, bangProgress, ref rigBounceY, ref targetFloat, ref lineSag);
             }
 
+            if(seatId==0 && GiftPose==LakeDirector.Mirror)
+                desiredTurnToCam=65f*Mathf.SmoothStep(0,1,Mathf.InverseLerp(1.28f,1.83f,EelTime))
+                    *Mathf.SmoothStep(0,1,Mathf.InverseLerp(3.36f,2.72f,EelTime));
             smoothTurnToCam = Mathf.Lerp(smoothTurnToCam, desiredTurnToCam, 1f - Mathf.Exp(-7.5f * Time.deltaTime));
 
             if (ring >= 1f && now - castRippleStart < 0.68f)
@@ -1455,12 +1473,32 @@ namespace QingLan
 
         [NonSerialized] public float lift, resistance, biteJolt, sidePull;
         SkinnedMeshRenderer bodySkin;
-        Mesh fullBody, armsOnly;
+        Mesh fullBody, armsOnly, hatless;
+
+        // Only the personal demo's StrawHat_Mesh has this normalized crown and brim.
+        void PrepareHatless()
+        {
+            if(hatless || !fullBody || !fullBody.name.StartsWith("StrawHat_Mesh"))return;
+            hatless=Instantiate(fullBody);
+            hatless.name="电鳗演出临时去帽";
+            var v=fullBody.vertices;
+            for(int sub=0;sub<fullBody.subMeshCount;sub++){
+                var src=fullBody.GetTriangles(sub);
+                var keep=new List<int>(src.Length);
+                for(int i=0;i<src.Length;i+=3){
+                    var center=(v[src[i]]+v[src[i+1]]+v[src[i+2]])/3f;
+                    if(center.y>.89f || (center.y>.828f && center.x*center.x+center.z*center.z>.012f))continue;
+                    keep.Add(src[i]);keep.Add(src[i+1]);keep.Add(src[i+2]);
+                }
+                hatless.SetTriangles(keep,sub,false);
+            }
+        }
 
         // The hat, hair and body share one skin. Keep only limb triangles for the local view.
-        void SetArmView(bool firstPerson)
+        internal void SetArmView(bool firstPerson)
         {
-            if (!bodySkin && firstPerson && isFemaleStreamer && rightUpperArmBone)
+            bool showHair=GiftPose==LakeDirector.Mirror && EelTime>1.03f && EelTime<3.18f && isActiveAndEnabled;
+            if (!bodySkin && (firstPerson || showHair) && isFemaleStreamer && rightUpperArmBone)
             {
                 foreach (var skin in rig.GetComponentsInChildren<SkinnedMeshRenderer>(true))
                 {
@@ -1489,12 +1527,13 @@ namespace QingLan
                 }
             }
             if (!bodySkin) return;
-            var desired = firstPerson ? armsOnly : fullBody;
+            if(showHair)PrepareHatless();
+            var desired = firstPerson ? armsOnly : showHair && hatless ? hatless : fullBody;
             if (bodySkin.sharedMesh != desired) bodySkin.sharedMesh = desired;
         }
 
         void OnDisable() { SetArmView(false); }
-        void OnDestroy() { if (armsOnly) Destroy(armsOnly); }
+        void OnDestroy() { if (armsOnly) Destroy(armsOnly); if(hatless) Destroy(hatless); }
 
         // Pose the wrist after the humanoid animation, before bending the rod and tracing the line.
         void PoseFirstPerson()
@@ -1517,6 +1556,27 @@ namespace QingLan
             rightHandBone.rotation = Quaternion.FromToRotation(shaft, aim) * rightHandBone.rotation;
         }
 
+        // Match the first strike, second run and final lift to the whale animation.
+        internal Transform[] ShockJoints() => new[]{
+            hipsBone,chestBone,headBone,
+            leftUpperArmBone,leftLowerArmBone,leftHandBone,
+            rightUpperArmBone,rightLowerArmBone,rightHandBone,
+            leftUpperLegBone,leftLowerLegBone,leftFootBone,
+            rightUpperLegBone,rightLowerLegBone,rightFootBone
+        };
+        internal Vector3 MirrorMouth;
+        internal Vector3 MirrorFace => headBone ? headBone.position : HeadWorldPos;
+        internal LineRenderer MirrorLine;
+        float WhaleLoad {
+            get {
+                float t=GiftAge*1.25f;
+                float hit=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.26f,.73f,t));
+                float slack=Mathf.SmoothStep(0,1,Mathf.InverseLerp(4.25f,3.11f,t));
+                return hit*slack*(.82f+.18f*Mathf.Cos((t-.71f)*4.1f));
+            }
+        }
+
+        internal Transform GiftTip => tip ? tip : RightHandBone;
         void LateUpdate()
         {
             if (rig == null || rod == null || tip == null || hook == null) return;
@@ -1525,7 +1585,32 @@ namespace QingLan
             if (animator != null)
             {
                 ApplyCharacterExpression();
-
+                if(seatId==0) PlantFeet();
+                if(seatId==0 && GiftPose==LakeDirector.Mirror && MirrorLine)
+                {
+                    bool hooked=GiftAge<.78f;
+                    rod.gameObject.SetActive(hooked);
+                    MirrorLine.enabled=hooked;
+                    if(hooked){
+                        currentFloatPos=MirrorMouth;
+                        currentBend=.6f;
+                        ApplyMultiJointRodBend();
+                        MirrorLine.SetPosition(0,tip.position);
+                        MirrorLine.SetPosition(1,MirrorMouth);
+                    }
+                }
+                if (seatId==0 && GiftPose==2 && WhaleThread)
+                {
+                    if (!rod.gameObject.activeSelf) rod.gameObject.SetActive(true);
+                    currentFloatPos=WhaleEye;
+                    currentBend=.22f+1.23f*WhaleLoad;
+                    ApplyMultiJointRodBend();
+                    ApplyReelMechanics();
+                    for(int j=0;j<=8;j++){
+                        float f=j/8f;
+                        WhaleThread.SetPosition(j,Vector3.Lerp(tip.position,WhaleEye,f)-Vector3.up*(.042f*Mathf.Sin(f*Mathf.PI)));
+                    }
+                }
                 if (!stowed)
                 {
                     float bend = eyeCamera && (givingLine || lift > .02f || biteJolt > .01f)
@@ -1637,6 +1722,118 @@ namespace QingLan
             if (leftThumbBone) leftThumbBone.localRotation = leftThumbRestRot * Quaternion.Euler(-22f * blend, 0, -28f * blend);
         }
 
+        // Cache support points relative to the rig, so a camera reframe never pins feet in world space.
+        Vector3 leftRest,rightRest;
+        Quaternion leftSole,rightSole;
+        bool planted;
+        float contact;
+        void PlantFeet()
+        {
+            if(!leftFootBone || !rightFootBone || !hipsBone || !rig) return;
+            bool airborne=GiftPose==3 && GiftAge<8 || GiftPose==5 && GiftAge>=2 && GiftAge<9.18f
+                || GiftPose==6 && GiftAge>=3.38f && GiftAge<10.47f || GiftPose==1 && GiftAge>1.29f && GiftAge<2.95f
+                || GiftPose==LakeDirector.GreenWand || GiftPose==0 && Age<Cycle && (lastCatchWasBoot || CheerHeight(Age)>.002f);
+            if(footShadowRenderer && airborne && GiftPose!=0) footShadowRenderer.enabled=false;
+            if(airborne || eyeCamera){contact=0;return;}
+            if(!planted){
+                leftRest=rig.InverseTransformPoint(leftFootBone.position);
+                rightRest=rig.InverseTransformPoint(rightFootBone.position);
+                leftSole=Quaternion.Inverse(rig.rotation)*leftFootBone.rotation;
+                rightSole=Quaternion.Inverse(rig.rotation)*rightFootBone.rotation;
+                planted=true;
+            }
+            contact=Mathf.MoveTowards(contact,1,Time.deltaTime*8);
+            var l=rig.TransformPoint(leftRest);
+            var r=rig.TransformPoint(rightRest);
+            // A pair of short alternating steps during the eel turn, not a planted spin.
+            if(GiftPose==LakeDirector.Mirror && Mathf.Abs(smoothTurnToCam)>.1f){
+                float step=Mathf.Clamp01(smoothTurnToCam/65f);
+                var basis=rig.rotation*Quaternion.Inverse(Quaternion.Euler(0,smoothTurnToCam,0));
+                float strideL=Ease(0,.5f,step),strideR=Ease(.5f,1,step);
+                Vector3 StepPoint(Vector3 rest,float stride){
+                    return rig.position + basis*Quaternion.Euler(0,65*stride,0)*Vector3.Scale(rig.lossyScale,rest)
+                        + Vector3.up*(.094f*Mathf.Sin(Mathf.PI*stride));
+                }
+                l=StepPoint(leftRest,strideL);r=StepPoint(rightRest,strideR);
+            }
+            var shift=(l+r-leftFootBone.position-rightFootBone.position)*.5f;
+            hipsBone.position+=Vector3.ClampMagnitude(shift,.17f)*contact;
+            float Slack(Transform thigh,Transform knee,Transform ankle,Vector3 target){
+                if(!thigh || !knee)return 0;
+                return Vector3.Distance(thigh.position,target)-Vector3.Distance(thigh.position,knee.position)-Vector3.Distance(knee.position,ankle.position);
+            }
+            float extra=Mathf.Max(Slack(leftUpperLegBone,leftLowerLegBone,leftFootBone,l),Slack(rightUpperLegBone,rightLowerLegBone,rightFootBone,r));
+            hipsBone.position-=Vector3.up*(contact*Mathf.Clamp(extra*1.12f+.003f,0,.12f));
+            CushionLeg(leftUpperLegBone,leftLowerLegBone,leftFootBone,(leftFootBone.position-l)*contact,rig.forward);
+            CushionLeg(rightUpperLegBone,rightLowerLegBone,rightFootBone,(rightFootBone.position-r)*contact,rig.forward);
+            leftFootBone.rotation=Quaternion.Slerp(leftFootBone.rotation,rig.rotation*leftSole,contact);
+            rightFootBone.rotation=Quaternion.Slerp(rightFootBone.rotation,rig.rotation*rightSole,contact);
+        }
+
+        void React(Vector3 right,Vector3 up)
+        {
+            float s=GiftAge;
+            Vector3 front=Vector3.Cross(right,up).normalized;
+            float duck=0,lean=0,tilt=0,twist=0;
+            float wave=Mathf.Sin(s*6);
+            bool flight=false;
+            void Arm(int side,Vector3 upper,Vector3 fore,float w){
+                var shoulder=side<0?leftUpperArmBone:rightUpperArmBone;
+                var elbow=side<0?leftLowerArmBone:rightLowerArmBone;
+                var hand=side<0?leftHandBone:rightHandBone;
+                AimLimb(shoulder,elbow,null,upper.normalized,w);
+                AimLimb(elbow,hand,null,fore.normalized,w);
+            }
+            if(GiftPose==1){
+                float brace=Ease(.36f,1.12f,s)*Ease(2.71f,2.23f,s);
+                lean=-16*Ease(0,.32f,s)+43*brace+16*Ease(2.7f,2.34f,s);
+                duck=.19f*brace;tilt=4*brace*Mathf.Sin(32*s);
+                for(int k=-1;k<=1;k+=2)Arm(k,front+right*k*.59f+up*.44f,up-right*k*.52f-front*.45f,brace);
+            }else if(GiftPose==3){
+                if(s<8){
+                    lean=13+10*wave;tilt=19*Mathf.Sin(8*s);
+                    for(int k=-1;k<=1;k+=2)Arm(k,right*k-up*.75f,front-right*k*.5f-up*.34f,.9f);
+                }else{
+                    float wobble=Ease(10,9.51f,s);
+                    duck=(.09f+.06f*wave)*wobble;tilt=21*Mathf.Sin(6*(s-8))*wobble;
+                    lean=14*wobble;twist=15*wave*wobble;
+                    Arm(1,right*.6f+front,up-right*.66f, Ease(8,8.32f,s)*wobble);
+                    Arm(-1,-right-up*.34f,-right+front*.33f,wobble);
+                    if(headBone)headBone.rotation=Quaternion.AngleAxis(23*Mathf.Sin(30*s)*Ease(9.41f,9.63f,s)*wobble,up)*headBone.rotation;
+                }
+            }else if(GiftPose==5 || GiftPose==6){
+                bool bomb=GiftPose==5;
+                float lift=bomb?2:3.38f, land=bomb?9.18f:10.47f;
+                flight=s>=lift && s<land;
+                if(flight){
+                    float rate=bomb?4.2f:8.3f;
+                    float beat=Mathf.Sin(s*rate);
+                    lean=18*beat;tilt=14*wave;twist=18*Mathf.Cos(s*rate);
+                    for(int k=-1;k<=1;k+=2){
+                        float w=beat*k;
+                        Arm(k,right*k+up*(.46f+w)+front*.31f,up*(.6f-w)+front-right*k*.39f,.94f);
+                        var thigh=k<0?leftUpperLegBone:rightUpperLegBone;
+                        var knee=k<0?leftLowerLegBone:rightLowerLegBone;
+                        var ankle=k<0?leftFootBone:rightFootBone;
+                        AimLimb(thigh,knee,null,-up+front*(.71f+w)+right*k*.28f,.93f);
+                        AimLimb(knee,ankle,null,-up-front*(.69f-.46f*w),.92f);
+                    }
+                    if(bomb)Arm(1,right+up*.48f,up-right*.87f,Ease(4.4f,5,s)*Ease(6.6f,5.6f,s));
+                }else{
+                    float w=s<lift?Ease(lift-1.26f,lift,s):Ease(land+(bomb?.81f:1.48f),land,s);
+                    duck=.24f*w;lean=(bomb||s>=land?28:-24)*w;
+                    for(int k=-1;k<=1;k+=2)Arm(k,front+right*k*.49f-up*.31f,front+up*.47f,w);
+                }
+            }else duck=.21f*Ease(0,.31f,s)*Ease(3.5f,3.03f,s);
+            ApplyTorsoTilt(right,front,lean,tilt,twist);
+            if(hipsBone && duck>0){
+                var drop=Vector3.down*duck;
+                hipsBone.position+=drop;
+                CushionLeg(leftUpperLegBone,leftLowerLegBone,leftFootBone,drop,front);
+                CushionLeg(rightUpperLegBone,rightLowerLegBone,rightFootBone,drop,front);
+            }
+        }
+
         void ApplyCharacterExpression()
         {
             if (spineBone == null || chestBone == null) return;
@@ -1659,6 +1856,10 @@ namespace QingLan
                 if (leftThumbBone) leftThumbBone.localRotation = leftThumbRestRot;
             }
 
+            if(seatId==0 && (GiftPose==1 || GiftPose==3 || GiftPose==5 || GiftPose==6 || GiftPose==LakeDirector.GreenWand)){
+                React(bodyRight,bodyUp);
+                return;
+            }
             // 1. 【甜甜圈丢入河中 A-Pose 高速水上飞轮】 或 【炸飞空中翻滚】
             if (activeForceAPose || (activeBangProgress > 0.001f && activeBangProgress < 0.92f))
             {
@@ -1700,6 +1901,52 @@ namespace QingLan
                 return;
             }
 
+            if (seatId==0 && GiftPose==2)
+            {
+                float phase=GiftAge*1.25f;
+                float weight=WhaleLoad;
+                float pull=Mathf.Sin((phase-1.04f)*4.1f);
+                var direction=Vector3.ProjectOnPlane(waterSpot-rig.position,Vector3.up).normalized;
+                var axis=Vector3.Cross(direction,Vector3.up);
+                ApplyTorsoTilt(axis, direction,weight*(5+29*pull),4*weight,weight*(10*pull-5));
+                if(hipsBone){
+                    var drop=(Vector3.down*(.18f-.07f*pull)-direction*(.12f+.08f*pull))*weight;
+                    hipsBone.position+=drop;
+                    CushionLeg(leftUpperLegBone,leftLowerLegBone,leftFootBone,drop,direction);
+                    CushionLeg(rightUpperLegBone,rightLowerLegBone,rightFootBone,drop,direction);
+                }
+                return;
+            }
+            if (seatId==0 && GiftPose==LakeDirector.Mirror)
+            {
+                float shock=CheerBeat(EelTime,.79f,.99f,1.82f);
+                float jerk=Mathf.Sin(53*GiftAge)*shock;
+                float rub=Mathf.SmoothStep(0,1,Mathf.InverseLerp(1.74f,2.15f,EelTime))
+                    *Mathf.SmoothStep(0,1,Mathf.InverseLerp(3.06f,2.71f,EelTime));
+                ApplyTorsoTilt(bodyRight,rig.forward,jerk*10,jerk*6+rub*7,jerk*7+rub*32);
+                if(headBone)headBone.rotation=Quaternion.AngleAxis(jerk*14-12* rub,rig.forward)*headBone.rotation;
+                if(shock>0){
+                    AimLimb(leftUpperArmBone,leftLowerArmBone,leftHandBone,-bodyRight+bodyUp*(.58f-jerk*.5f),shock);
+                    AimLimb(rightUpperArmBone,rightLowerArmBone,rightHandBone,bodyRight+bodyUp*(.58f+jerk*.5f),shock);
+                }
+                if(rub>0 && rightHandBone && headBone){
+                    AimLimb(rightUpperArmBone,rightLowerArmBone,null,bodyRight+bodyUp*.65f,rub);
+                    var target=headBone.position+bodyUp*(.28f+.06f*Mathf.Sin(GiftAge*21))+bodyRight*.32f;
+                    AimLimb(rightLowerArmBone,rightHandBone,null,(target-rightLowerArmBone.position).normalized,rub);
+                }
+                return;
+            }
+            if (seatId==0 && GiftPose==4)
+            {
+                // Follow the net from the lake toward the chest.
+                float turn=Mathf.SmoothStep(0,1,Mathf.InverseLerp(4f,5.9f,GiftAge))
+                    * Mathf.SmoothStep(0,1,Mathf.InverseLerp(7.2f,6.3f,GiftAge));
+                float reach=Mathf.Sin(Mathf.PI*Mathf.InverseLerp(2.9f,6.6f,GiftAge));
+                ApplyTorsoTilt(bodyRight,rig.forward,7f*turn-6f*reach,3f*Mathf.Sin(4*GiftAge),-35f*turn);
+                AimLimb(rightUpperArmBone,rightLowerArmBone,rightHandBone,
+                    (Vector3.Cross(bodyRight,bodyUp)+bodyRight*.45f+bodyUp*(reach-.4f)).normalized,.8f*reach);
+                return;
+            }
             if (stowed) return;
 
             // 草帽女主播持竿时右手四指 (+Z 旋向掌心) 与拇指自然合拢握紧鱼竿手柄，不累加无漂移
@@ -1894,6 +2141,7 @@ namespace QingLan
 
             int n = rodJoints.Length;
             float maxAnglePerJoint = n > 12 ? 3.8f : 7.5f;
+            if(seatId==0 && GiftPose==2)maxAnglePerJoint*=1.46f;
 
             for (int i = 1; i < n; i++)
             {

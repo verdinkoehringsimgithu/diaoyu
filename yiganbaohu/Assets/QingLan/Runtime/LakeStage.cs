@@ -19,11 +19,20 @@ namespace QingLan
             public Transform root;
             public string target;
             public bool fired, landed;
+            public int variant;
+            public Transform box;
+            public Vector3 boxScale;
+            public Mesh skin;
+            public Vector3[] rest, vertices;
+            public Transform[] bones;
+            public Transform[] props;
+            public Transform[] fish;
+            public LineRenderer[] strings, weave;
             public List<Transform> parts = new List<Transform>();
             public Transform Add(Transform p) { parts.Add(p); return p; }
         }
 
-        readonly Act[] shows = new Act[9];
+        readonly Act[] shows = new Act[11];
         readonly Dictionary<int, Material> palette = new Dictionary<int, Material>();
         bool stowed;
         Renderer[] hiddenHost;
@@ -83,12 +92,13 @@ namespace QingLan
         {
             switch (id)
             {
-                case 1: return 3.2f;
-                case 2: return 5.2f;
+                case GreenWand: return 3.5f;
+                case 1: return 3f;
+                case 2: return 4f;
                 case 4: return BatteryDrainSeconds;
                 case 5: return BombSpaceSeconds;
-                case Mirror: return MirrorShieldSeconds;
-                case 6: return BatteryDrainSeconds;
+                case Mirror: return 5.5f;
+                case 6: return 12f;
                 case 7: return BombSpaceSeconds;
                 default: return FixedDonutSeconds;
             }
@@ -112,15 +122,17 @@ namespace QingLan
                 return;
             }
             EndShow(id);
-            a = shows[id] = new Act { id = id, level = tier, start = t, end = t + duration, target = sender, root = Node(transform, Gift(id).title + " · " + tier) };
+            a = shows[id] = new Act { id = id, level = tier, start = t, end = t + duration, target = sender, root = Node(transform, Gift(id==9 ? 6 : id).title + " · " + tier) };
             switch (id)
             {
+                case 9: BuildDrop(a); break;
                 case 1: BuildSpell(a); break;
                 case 2: BuildPower(a); break;
                 case Mirror: BuildMirror(a); break;
-                case 4: BuildStorm(a); break;
+                case GreenWand: BuildFrog(a); break;
+                case 4: BuildPump(a); break;
                 case 5: BuildBlast(a); break;
-                case 6: BuildPump(a); break;
+
                 case 7: BuildRocket(a); break;
             }
             a.root.gameObject.SetActive(false);
@@ -129,11 +141,18 @@ namespace QingLan
         void EndShow(int id)
         {
             var a = shows[id]; if (a == null) return;
+            if (a.skin) Destroy(a.skin);
             if (a.root) { a.root.gameObject.SetActive(false); Destroy(a.root.gameObject); }
             shows[id] = null;
-            if (id == 1) RevealHost();
-            if (id == 6) Shader.SetGlobalFloat("_QLDrain", 0);
-            if (id == 7) { donutFlight = false; orbit = skyLift = 0; Shader.SetGlobalFloat("_QLSpace", 0); }
+            if(id==GreenWand)foreach(int key in PreyIds)Shader.SetGlobalVector(key,Vector4.zero);
+            if(id==2 && host)host.WhaleThread=null;
+            if (id == 1 || id==9 || id==GreenWand) RevealHost();
+            if(id==9 && host && host.rig) host.rig.localScale=a.boxScale;
+            if (id==9 && seats!=null && seats.Length>1 && seats[1]) RestoreBoats();
+            if((id==1 || id==2) && a.box) a.box.localScale=a.boxScale;
+            if(id==9 || id==Mirror || id==4) Shader.SetGlobalFloat("_QLShowNight",0f);
+            if (id == 9 || id==4) Shader.SetGlobalFloat("_QLDrain", 0);
+            if (id == 7) { SetFleetHidden(false); orbit = skyLift = 0; Shader.SetGlobalFloat("_QLSpace", 0); }
         }
 
         void RevealHost()
@@ -147,9 +166,10 @@ namespace QingLan
 
         void ClearShows()
         {
+            waiting.Clear(); performing=0; resumeAt=0; curtain=blastAt=rainUntil=goldAuraEnd=drain=jet=spin=0;
             for (int i = 0; i < shows.Length; i++) EndShow(i);
-            donutFlight = false; stowed = false; RestoreLake();
-            if (seats != null && seats.Length > 0 && host && host.rig) host.Stow(false);
+            stowed = false; RestoreLake();
+            if (seats != null && seats.Length > 0 && host && host.rig) {host.GiftPose=0;host.Stow(false);}
         }
 
         void RunShows()
@@ -157,7 +177,7 @@ namespace QingLan
             for (int i = 0; i < shows.Length; i++) if (shows[i] != null && t >= shows[i].end) EndShow(i);
             if (spin > t || jet > t || t < bang) RevealHost();
 
-            bool stow = spin > t || jet > t || t < bang || FrogActive;
+            bool stow = Interrupted;
             if (stow != stowed) { host.Stow(stow); stowed = stow; }
 
             for (int i = 0; i < shows.Length; i++)
@@ -170,12 +190,14 @@ namespace QingLan
                 float fade = Blend(0, .10f, u) * Blend(1, .88f, u);
                 switch (i)
                 {
+                    case 9: Drop(a,u,fade); break;
                     case 1: Spell(a, u, fade); break;
                     case 2: Power(a, u, fade); break;
                     case Mirror: Reflect(a, u, fade); break;
-                    case 4: Storm(a, u, fade); break;
+                    case GreenWand: FrogSnack(a,u); break;
+                    case 4: Pump(a,u); break;
                     case 5: Blast(a, u, fade); break;
-                    case 6: Pump(a, u, fade); break;
+
                     case 7: Rocket(a, u, fade); break;
                 }
             }

@@ -703,6 +703,15 @@ namespace QingLan
         // ------------------------------------------------------------------
         // Persistent Character Buff / Debuff Body Auras & Slapstick Storm
         // ------------------------------------------------------------------
+        public void RollCloud(Vector3 center, float size)
+        {
+            if (!gloomCloudPs) return;
+            gloomCloudPs.Emit(new ParticleSystem.EmitParams {
+                position=center, velocity=new Vector3(.24f,-.06f,0), startSize=size,
+                startLifetime=.95f, startColor=Color.white
+            },1);
+        }
+
         public void EmitDejectionStorm(Vector3 headPos, Vector3 footPos, float scale = 1f, bool isHost = false)
         {
             float s = Mathf.Max(0.85f, scale);
@@ -1033,7 +1042,7 @@ namespace QingLan
 
         public void SpawnLakeThunderStrike(Vector3 skyFrom, Vector3 waterHitPos, float radius = 2.4f)
         {
-            SpawnStormBolt(skyFrom, waterHitPos, 0.98f);
+            // The stage draws the cloud-to-water bolt and its branches.
             SpawnStormThunderclap(waterHitPos, radius, 0.92f);
             EmitOne(electricRingPs, waterHitPos + Vector3.up * 0.15f, radius * 0.85f, 0.36f, new Color(0.45f, 0.98f, 1f, 1f));
         }

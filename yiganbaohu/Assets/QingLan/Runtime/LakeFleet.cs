@@ -11,7 +11,7 @@ namespace QingLan
         {
             public string id;
             public int avatar;
-            public int value;
+            public long value;
             public int winStreak;
             public int streakGain;
             public int weeklyRank;
@@ -22,11 +22,11 @@ namespace QingLan
             public readonly string id;
             public readonly int avatar;
             public int caught;
-            public int roundPoints;
+            public long roundPoints;
             public int baseWeekCatch;
             public int baseMonthCatch;
-            public int baseWeekPoints;
-            public int baseMonthPoints;
+            public long baseWeekPoints;
+            public long baseMonthPoints;
             public int winStreak;
             public int lastStreakGain;
 
@@ -41,8 +41,8 @@ namespace QingLan
 
             public int TotalWeekCatch => baseWeekCatch + caught;
             public int TotalMonthCatch => baseMonthCatch + caught;
-            public int TotalWeekPoints => baseWeekPoints + roundPoints;
-            public int TotalMonthPoints => baseMonthPoints + roundPoints;
+            public long TotalWeekPoints => baseWeekPoints + roundPoints;
+            public long TotalMonthPoints => baseMonthPoints + roundPoints;
 
             public Viewer(string id, int indexSeed)
             {
@@ -74,7 +74,7 @@ namespace QingLan
             public string id;
             public int avatar;
             public int weekCatch, monthCatch;
-            public int weekPoints, monthPoints;
+            public long weekPoints, monthPoints;
             public int winStreak;
         }
 
@@ -89,7 +89,7 @@ namespace QingLan
 
         public static int AvatarFor(string id) => StableHash(id) % 9;
 
-        public static string FormatScore(int val)
+        public static string FormatScore(long val)
         {
             if (val >= 10000)
                 return (val / 10000f).ToString("0.0") + "万";
@@ -179,7 +179,7 @@ namespace QingLan
             return idx;
         }
 
-        public void AddPoints(string id, int pts)
+        public void AddPoints(string id, long pts)
         {
             if (pts <= 0 || string.IsNullOrWhiteSpace(id)) return;
             id = id.Trim();
@@ -236,7 +236,7 @@ namespace QingLan
             Rank();
         }
 
-        public void SettleRound(bool hostWon)
+        public void SettleRound()
         {
             Rank();
             for (int i = 0; i < people.Count; i++)
@@ -244,11 +244,11 @@ namespace QingLan
                 var v = people[i];
                 bool participated = v.caught > 0 || v.roundPoints > 0;
                 if (!participated) { v.lastStreakGain = 0; continue; }
-                if (!hostWon || v.roundPoints >= 500)
+                if (v.roundPoints >= 500)
                 {
                     v.winStreak++;
                     v.lastStreakGain = 1;
-                    v.roundPoints += 800;
+
                 }
                 else
                 {
@@ -262,7 +262,7 @@ namespace QingLan
                 {
                     v.winStreak++;
                     v.lastStreakGain = 1;
-                    v.roundPoints += 800;
+
                 }
             }
         }
@@ -272,8 +272,9 @@ namespace QingLan
             public string id;
             public int avatar;
             public int weekCatch, monthCatch;
-            public int weekPoints, monthPoints;
-            public int roundScore;
+            public long weekPoints, monthPoints;
+            public long roundScore;
+            public int roundCatch;
             public int winStreak, streakGain;
             public bool activeInRound;
         }
@@ -303,15 +304,15 @@ namespace QingLan
             {
                 int wc = v.TotalWeekCatch;
                 int mc = v.TotalMonthCatch;
-                int wp = v.TotalWeekPoints;
-                int mp = v.TotalMonthPoints;
+                long wp = v.TotalWeekPoints;
+                long mp = v.TotalMonthPoints;
                 int st = v.winStreak;
                 if (map.TryGetValue(v.id, out var prev))
                 {
                     wc = Mathf.Max(wc, prev.weekCatch + v.caught);
                     mc = Mathf.Max(mc, prev.monthCatch + v.caught);
-                    wp = Mathf.Max(wp, prev.weekPoints + v.roundPoints);
-                    mp = Mathf.Max(mp, prev.monthPoints + v.roundPoints);
+                    wp = System.Math.Max(wp, prev.weekPoints + v.roundPoints);
+                    mp = System.Math.Max(mp, prev.monthPoints + v.roundPoints);
                     st = Mathf.Max(st, prev.winStreak + v.lastStreakGain);
                 }
                 map[v.id] = new MergedRecord
@@ -322,7 +323,8 @@ namespace QingLan
                     monthCatch = mc,
                     weekPoints = wp,
                     monthPoints = mp,
-                    roundScore = v.roundPoints + v.caught * 150,
+                    roundScore = v.roundPoints,
+                    roundCatch = v.caught,
                     winStreak = st,
                     streakGain = v.lastStreakGain,
                     activeInRound = onBoat || v.roundPoints > 0 || v.caught > 0
@@ -343,8 +345,8 @@ namespace QingLan
             var weekOrder = new List<MergedRecord>(pool);
             weekOrder.Sort((a, b) =>
             {
-                int va = byPoints ? a.weekPoints : a.weekCatch;
-                int vb = byPoints ? b.weekPoints : b.weekCatch;
+                long va = byPoints ? a.weekPoints : a.weekCatch;
+                long vb = byPoints ? b.weekPoints : b.weekCatch;
                 int cmp = vb.CompareTo(va);
                 return cmp != 0 ? cmp : string.CompareOrdinal(a.id, b.id);
             });
@@ -354,8 +356,8 @@ namespace QingLan
 
             pool.Sort((a, b) =>
             {
-                int va = byPoints ? (monthly ? a.monthPoints : a.weekPoints) : (monthly ? a.monthCatch : a.weekCatch);
-                int vb = byPoints ? (monthly ? b.monthPoints : b.weekPoints) : (monthly ? b.monthCatch : b.weekCatch);
+                long va = byPoints ? (monthly ? a.monthPoints : a.weekPoints) : (monthly ? a.monthCatch : a.weekCatch);
+                long vb = byPoints ? (monthly ? b.monthPoints : b.weekPoints) : (monthly ? b.monthCatch : b.weekCatch);
                 int cmp = vb.CompareTo(va);
                 return cmp != 0 ? cmp : string.CompareOrdinal(a.id, b.id);
             });
@@ -365,7 +367,7 @@ namespace QingLan
             for (int i = 0; i < n; i++)
             {
                 var m = pool[i];
-                int val = byPoints ? (monthly ? m.monthPoints : m.weekPoints) : (monthly ? m.monthCatch : m.weekCatch);
+                long val = byPoints ? (monthly ? m.monthPoints : m.weekPoints) : (monthly ? m.monthCatch : m.weekCatch);
                 res.Add(new RankEntry
                 {
                     id = m.id,
@@ -379,7 +381,7 @@ namespace QingLan
             return res;
         }
 
-        public List<RankEntry> GetRoundSettlement(int maxCount = 6)
+        public List<RankEntry> GetRoundSettlement(int maxCount = 6, bool byPoints = true)
         {
             var pool = BuildMergedPool();
 
@@ -393,14 +395,12 @@ namespace QingLan
             for (int i = 0; i < weekOrder.Count; i++)
                 weekRankMap[weekOrder[i].id] = i + 1;
 
-            // Active participants first sorted by roundScore + weekPoints tie-break, padded by top rivals if < maxCount
+            pool.RemoveAll(m => !m.activeInRound || (!byPoints && m.roundCatch == 0));
             pool.Sort((a, b) =>
             {
-                int act = b.activeInRound.CompareTo(a.activeInRound);
-                if (act != 0) return act;
-                int rs = b.roundScore.CompareTo(a.roundScore);
+                int rs = byPoints ? b.roundScore.CompareTo(a.roundScore) : b.roundCatch.CompareTo(a.roundCatch);
                 if (rs != 0) return rs;
-                return b.weekPoints.CompareTo(a.weekPoints);
+                return string.CompareOrdinal(a.id, b.id);
             });
 
             int n = Mathf.Min(maxCount, pool.Count);
@@ -412,7 +412,7 @@ namespace QingLan
                 {
                     id = m.id,
                     avatar = m.avatar,
-                    value = Mathf.Max(m.roundScore, m.weekPoints),
+                    value = byPoints ? m.roundScore : m.roundCatch,
                     winStreak = m.winStreak,
                     streakGain = m.streakGain,
                     weeklyRank = weekRankMap[m.id]
@@ -460,7 +460,7 @@ namespace QingLan
             if (added)
             {
                 people[index].progress = 0f;
-                people[index].roundPoints += 100;
+
             }
             FocusId = id;
             FocusUntil = now + 3;
@@ -496,7 +496,7 @@ namespace QingLan
             v.showcaseUntil = now + LakeActor.Cycle;
             v.RollNextCast();
             v.caught += 2;
-            v.roundPoints += 420;
+            v.roundPoints += 40;
             if (v.slot != 0)
             {
                 var a = seats[v.slot];
@@ -516,7 +516,7 @@ namespace QingLan
             foreach (var v in people)
             {
                 v.caught += n;
-                v.roundPoints += n * 150;
+                v.roundPoints += n * 10;
             }
             for (int i = 1; i < seats.Length; i++)
                 if (seats[i].gameObject.activeSelf) seats[i].caught += n;
@@ -565,12 +565,12 @@ namespace QingLan
                         isBig = true;
                         streak = roll > 0.90f ? 3 : 2;
                         v.caught += streak;
-                        v.roundPoints += streak * 150;
+                        v.roundPoints += streak * 10;
                     }
                     else
                     {
                         v.caught += 1;
-                        v.roundPoints += 150;
+                        v.roundPoints += 10;
                     }
                 }
 
@@ -601,7 +601,7 @@ namespace QingLan
             {
                 for (int i = 0; i < leaders.Length; i++)
                 {
-                    if (leaders[i] != null && leaders[i].caught >= v.caught) continue;
+                    if (leaders[i] != null && (leaders[i].caught > v.caught || (leaders[i].caught == v.caught && string.CompareOrdinal(leaders[i].id,v.id)<=0))) continue;
                     for (int j = leaders.Length - 1; j > i; j--) leaders[j] = leaders[j - 1];
                     leaders[i] = v;
                     break;
